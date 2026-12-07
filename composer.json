@@ -1,0 +1,12 @@
+{
+    "name": "liantsoa/veterinaire",
+    "authors": [
+        {
+            "name": "FENOHERILIANTSOA Ny Aina Andreane",
+            "email": "liantsoaandreane@gmail.com"
+        }
+    ],
+    "require": {
+        "flightphp/core": "^3.19"
+    }
+}
