@@ -2,8 +2,9 @@
 
 require __DIR__ . '/../vendor/autoload.php';
 
-Flight::route('/', function () {
-    echo 'Hello, World !';
-});
+use App\Controllers\HelloController;
+
+Flight::route('/', [HelloController::class, 'hello']);
+Flight::route('/hello', [HelloController::class, 'hello']);
 
 Flight::start();

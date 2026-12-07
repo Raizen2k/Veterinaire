@@ -1,94 +1,86 @@
--- Schema SQLite de base pour une clinique veterinaire.
--- client = proprietaire, Animal = patient, Product = produit ou prestation,
--- Order = commande/facture et OrderLine = produit ou prestation facture(e).
--- Les rendez-vous et dossiers medicaux pourront etre ajoutes dans une evolution.
+-- Structure de base de la clinique vétérinaire (SQLite).
 
 PRAGMA foreign_keys = ON;
 
-CREATE TABLE role(
+CREATE TABLE role (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    lib TEXT 
-);
-CREATE TABLE users (
-    id              INTEGER PRIMARY KEY AUTOINCREMENT,
-    username        TEXT NOT NULL COLLATE NOCASE UNIQUE,
-    email           TEXT NOT NULL COLLATE NOCASE UNIQUE,
-    password_hash   TEXT NOT NULL,
-    role_id         INTEGER ,
-    FOREIGN KEY (role_id) REFERENCES role(id)
+    nom TEXT NOT NULL UNIQUE
 );
 
-
-
-CREATE TABLE clients (
-    id              INTEGER PRIMARY KEY AUTOINCREMENT,
-    nom      TEXT NOT NULL,
-    prenom       TEXT NOT NULL,
-    phone           TEXT,
-    email           TEXT COLLATE NOCASE,
-    address         TEXT
+CREATE TABLE utilisateur (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom_utilisateur TEXT NOT NULL COLLATE NOCASE UNIQUE,
+    courriel TEXT NOT NULL COLLATE NOCASE UNIQUE,
+    mot_de_passe TEXT NOT NULL,
+    role_id INTEGER,
+    FOREIGN KEY (role_id) REFERENCES role(id) ON DELETE SET NULL
 );
 
-CREATE TABLE animaux (
-    id              INTEGER PRIMARY KEY AUTOINCREMENT,
-    client_id     INTEGER NOT NULL,
-    name            TEXT NOT NULL,
-    espece          TEXT NOT NULL,
-    race            TEXT NOT NULL,
-    sex             TEXT CHECK (sex IN ('male', 'female', 'unknown')),     
-    FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE RESTRICT
+CREATE TABLE client (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom TEXT NOT NULL,
+    prenom TEXT NOT NULL,
+    telephone TEXT,
+    courriel TEXT COLLATE NOCASE,
+    adresse TEXT
 );
 
-CREATE TABLE categories (
-    id              INTEGER PRIMARY KEY AUTOINCREMENT,
-    name            TEXT NOT NULL COLLATE NOCASE UNIQUE,
-    description     TEXT,
-    created_at      TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+CREATE TABLE animal (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    client_id INTEGER NOT NULL,
+    nom TEXT NOT NULL,
+    espece TEXT NOT NULL,
+    race TEXT,
+    sexe TEXT CHECK (sexe IN ('male', 'femelle', 'inconnu')),
+    FOREIGN KEY (client_id) REFERENCES client(id) ON DELETE RESTRICT
 );
 
-CREATE TABLE products (
-    id              INTEGER PRIMARY KEY AUTOINCREMENT,
-    category_id     INTEGER,
-    name            TEXT NOT NULL,
-    item_type       TEXT NOT NULL
-                    CHECK (item_type IN ('product', 'service')),
-    description     TEXT,
-    unit_price      NUMERIC NOT NULL CHECK (unit_price >= 0),
-    stock_quantity  INTEGER NOT NULL DEFAULT 0 CHECK (stock_quantity >= 0),
-    is_active       INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
-    created_at      TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at      TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL
+CREATE TABLE categorie (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom TEXT NOT NULL COLLATE NOCASE UNIQUE,
+    description TEXT
 );
 
-CREATE TABLE orders (
-    id              INTEGER PRIMARY KEY AUTOINCREMENT,
-    client_id     INTEGER NOT NULL,
-    created_by      INTEGER NOT NULL,
-    order_date      TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    status          TEXT NOT NULL DEFAULT 'draft'
-                    CHECK (status IN ('draft', 'confirmed', 'completed', 'cancelled')),
-    notes           TEXT,
-    FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE RESTRICT,
-    FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE RESTRICT
+CREATE TABLE produit (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    categorie_id INTEGER,
+    nom TEXT NOT NULL,
+    type TEXT NOT NULL CHECK (type IN ('produit', 'prestation')),
+    description TEXT,
+    prix_unitaire NUMERIC NOT NULL CHECK (prix_unitaire >= 0),
+    quantite_stock INTEGER NOT NULL DEFAULT 0 CHECK (quantite_stock >= 0),
+    actif INTEGER NOT NULL DEFAULT 1 CHECK (actif IN (0, 1)),
+    FOREIGN KEY (categorie_id) REFERENCES categorie(id) ON DELETE SET NULL
 );
 
-CREATE TABLE order_lines (
-    id              INTEGER PRIMARY KEY AUTOINCREMENT,
-    order_id        INTEGER NOT NULL,
-    product_id      INTEGER NOT NULL,
-    animal_id       INTEGER,
-    quantity        INTEGER NOT NULL DEFAULT 1 CHECK (quantity > 0),
-    unit_price      NUMERIC NOT NULL CHECK (unit_price >= 0),
-    FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
-    FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE RESTRICT,
-    FOREIGN KEY (animal_id) REFERENCES animaux(id) ON DELETE SET NULL
+CREATE TABLE facture (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    client_id INTEGER NOT NULL,
+    cree_par INTEGER NOT NULL,
+    date_creation TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    statut TEXT NOT NULL DEFAULT 'brouillon'
+        CHECK (statut IN ('brouillon', 'confirmee', 'payee', 'annulee')),
+    notes TEXT,
+    FOREIGN KEY (client_id) REFERENCES client(id) ON DELETE RESTRICT,
+    FOREIGN KEY (cree_par) REFERENCES utilisateur(id) ON DELETE RESTRICT
 );
 
-CREATE INDEX idx_animaux_client_id ON animaux(client_id);
-CREATE INDEX idx_products_category_id ON products(category_id);
-CREATE INDEX idx_orders_client_date ON orders(client_id, order_date);
-CREATE INDEX idx_orders_created_by ON orders(created_by);
-CREATE INDEX idx_order_lines_order_id ON order_lines(order_id);
-CREATE INDEX idx_order_lines_product_id ON order_lines(product_id);
-CREATE INDEX idx_order_lines_animal_id ON order_lines(animal_id);
+CREATE TABLE ligne_facture (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    facture_id INTEGER NOT NULL,
+    produit_id INTEGER NOT NULL,
+    animal_id INTEGER,
+    quantite INTEGER NOT NULL DEFAULT 1 CHECK (quantite > 0),
+    prix_unitaire NUMERIC NOT NULL CHECK (prix_unitaire >= 0),
+    FOREIGN KEY (facture_id) REFERENCES facture(id) ON DELETE CASCADE,
+    FOREIGN KEY (produit_id) REFERENCES produit(id) ON DELETE RESTRICT,
+    FOREIGN KEY (animal_id) REFERENCES animal(id) ON DELETE SET NULL
+);
+
+CREATE INDEX idx_animal_client ON animal(client_id);
+CREATE INDEX idx_produit_categorie ON produit(categorie_id);
+CREATE INDEX idx_facture_client_date ON facture(client_id, date_creation);
+CREATE INDEX idx_facture_utilisateur ON facture(cree_par);
+CREATE INDEX idx_ligne_facture_facture ON ligne_facture(facture_id);
+CREATE INDEX idx_ligne_facture_produit ON ligne_facture(produit_id);
+CREATE INDEX idx_ligne_facture_animal ON ligne_facture(animal_id);
