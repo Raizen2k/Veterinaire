@@ -1,4 +1,4 @@
--- Structure de base de la clinique vétérinaire (SQLite).
+-- Schéma SQLite de la clinique vétérinaire.
 
 PRAGMA foreign_keys = ON;
 
