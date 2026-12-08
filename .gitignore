@@ -3,4 +3,16 @@ Cahier_des_charges_application.pdf
 Flightphp-Avancement-20260712.md
 /vendor/
 note.md
-database/clinique.sqlite
+/.vscode/
+/.vagrant/
+/.runway-creds.json
+/app/config/config.php
+/app/cache/*
+!/app/cache/.gitkeep
+/app/log/*
+!/app/log/.gitkeep
+/.phpunit.result.cache
+/phpunit.xml
+/coverage/
+/clover.xml
+/database/clinique.sqlite
