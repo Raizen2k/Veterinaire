@@ -34,6 +34,14 @@ class AuthController{
             $this->app->halt(401, 'Identifiant ou mot de passe incorrect.');
             return;
         }
-        echo "Connexion réussie pour l'utilisateur : " . $utilisateur['nom_utilisateur'];
+        // Regenerer l'identifiant de session
+        $this->session->regenerate(true);
+
+        //Enregistrer les info de l'user
+        $this->session->set('user_id', $utilisateur['id']);
+        $this->session->set('user_role', $utilisateur['role']);
+        $this->session->set('user_nom_utilisateur', $utilisateur['nom_utilisateur']);
+
+        echo 'Connexion reussi . Bienvenue depuis la session '. $this->session->get('user_nom_utilisateur') . ' avec le role ' . $this->session->get('user_role');
     }
 }
