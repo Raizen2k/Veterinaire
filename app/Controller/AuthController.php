@@ -25,8 +25,8 @@ class AuthController{
     }
 
     public function seConnecter(): void{
-        $identifiant = $this->app->request()->data->identifiant;
-        $motDePasse = $this->app->request()->data->mot_de_passe;
+   $identifiant = $this->app->request()->data['identifiant'];
+$motDePasse = $this->app->request()->data['mot_de_passe'];
 
         $utilisateur = $this->utilisateurModel->findByIdentifiant($identifiant);
 

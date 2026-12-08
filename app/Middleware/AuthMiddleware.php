@@ -17,7 +17,9 @@ class AuthMiddleware
         $this->app = $app;
         $this->session = $session;
     }
-
+    /**
+ * @param array<string, mixed> $params
+ */
     public function before(array $params): void
     {
         $userId = $this->session->get('user_id');

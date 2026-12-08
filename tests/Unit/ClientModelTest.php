@@ -41,12 +41,15 @@ class ClientModelTest extends TestCase
         );
     }
 
-    protected function tearDown(): void
-    {
-        if (is_file($this->dbPath)) {
-            unlink($this->dbPath);
-        }
+ protected function tearDown(): void
+{
+    unset($this->db);
+    gc_collect_cycles();
+
+    if (is_file($this->dbPath)) {
+        unlink($this->dbPath);
     }
+}
 
     public function testClientCrudSearchAndPagination(): void
     {
