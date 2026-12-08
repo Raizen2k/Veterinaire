@@ -1,161 +1,87 @@
 <?php
-declare(strict_types=1);
 
 namespace App\models;
 
+use App\Config\Database;
+use PDO;
+
 class Client
 {
+    private static function db(): PDO
+    {
+        return Database::getConnection();
+    }
+
     public static function getAllClients(): array
     {
-        $db = \Flight::db();
-        $stmt = $db->query(
-            'SELECT id, nom, prenom, telephone, courriel, adresse
-             FROM client
-             ORDER BY nom, prenom, id'
-        );
-
-        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+        return self::db()->query('SELECT * FROM client ORDER BY nom, prenom')->fetchAll();
     }
 
     public static function getClientById(int $id): ?array
     {
-        $db = \Flight::db();
-        $stmt = $db->prepare(
-            'SELECT id, nom, prenom, telephone, courriel, adresse
-             FROM client
-             WHERE id = :id'
-        );
-        $stmt->execute(['id' => $id]);
-        $client = $stmt->fetch(\PDO::FETCH_ASSOC);
-
-        return $client === false ? null : $client;
+        $query = self::db()->prepare('SELECT * FROM client WHERE id = ?');
+        $query->execute([$id]);
+        return $query->fetch() ?: null;
     }
 
-    /**
-     * @param array{nom: string, prenom: string, telephone?: ?string, courriel?: ?string, adresse?: ?string} $data
-     */
     public static function createClient(array $data): int
     {
-        $donnees = self::normaliserDonnees($data);
-        $db = \Flight::db();
-        $stmt = $db->prepare(
-            'INSERT INTO client (nom, prenom, telephone, courriel, adresse)
-             VALUES (:nom, :prenom, :telephone, :courriel, :adresse)'
+        $query = self::db()->prepare(
+            'INSERT INTO client (nom, prenom, telephone, courriel, adresse) VALUES (?, ?, ?, ?, ?)'
         );
-        $stmt->execute($donnees);
+        $query->execute([
+            $data['nom'],
+            $data['prenom'],
+            $data['telephone'] ?? null,
+            $data['courriel'] ?? null,
+            $data['adresse'] ?? null,
+        ]);
 
-        return (int) $db->lastInsertId();
+        return (int) self::db()->lastInsertId();
     }
 
-    /**
-     * @param array{nom: string, prenom: string, telephone?: ?string, courriel?: ?string, adresse?: ?string} $data
-     */
     public static function updateClient(int $id, array $data): bool
     {
-        $donnees = self::normaliserDonnees($data);
-        $donnees['id'] = $id;
-        $db = \Flight::db();
-        $stmt = $db->prepare(
-            'UPDATE client
-             SET nom = :nom,
-                 prenom = :prenom,
-                 telephone = :telephone,
-                 courriel = :courriel,
-                 adresse = :adresse
-             WHERE id = :id'
+        $query = self::db()->prepare(
+            'UPDATE client SET nom = ?, prenom = ?, telephone = ?, courriel = ?, adresse = ? WHERE id = ?'
         );
 
-        return $stmt->execute($donnees);
+        return $query->execute([
+            $data['nom'],
+            $data['prenom'],
+            $data['telephone'] ?? null,
+            $data['courriel'] ?? null,
+            $data['adresse'] ?? null,
+            $id,
+        ]);
     }
 
     public static function deleteClient(int $id): bool
     {
-        $db = \Flight::db();
-        $stmt = $db->prepare('DELETE FROM client WHERE id = :id');
-
-        return $stmt->execute(['id' => $id]);
+        $query = self::db()->prepare('DELETE FROM client WHERE id = ?');
+        return $query->execute([$id]);
     }
 
-    public static function searchClients(string $searchTerm): array
+    public static function searchClients(string $term): array
     {
-        $terme = '%' . trim($searchTerm) . '%';
-        $db = \Flight::db();
-        $stmt = $db->prepare(
-            'SELECT id, nom, prenom, telephone, courriel, adresse
-             FROM client
-             WHERE nom LIKE :nom
-                OR prenom LIKE :prenom
-                OR telephone LIKE :telephone
-                OR courriel LIKE :courriel
-             ORDER BY nom, prenom, id'
+        $query = self::db()->prepare(
+            'SELECT * FROM client
+             WHERE nom LIKE ? OR prenom LIKE ? OR courriel LIKE ? OR telephone LIKE ?
+             ORDER BY nom, prenom'
         );
-        $stmt->execute([
-            'nom' => $terme,
-            'prenom' => $terme,
-            'telephone' => $terme,
-            'courriel' => $terme,
-        ]);
-
-        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+        $like = '%' . $term . '%';
+        $query->execute([$like, $like, $like, $like]);
+        return $query->fetchAll();
     }
 
     public static function getClientsWithPagination(int $limit, int $offset): array
     {
-        if ($limit < 1 || $offset < 0) {
-            throw new \InvalidArgumentException(
-                'La limite doit être positive et le décalage ne peut pas être négatif.'
-            );
-        }
-
-        $db = \Flight::db();
-        $stmt = $db->prepare(
-            'SELECT id, nom, prenom, telephone, courriel, adresse
-             FROM client
-             ORDER BY nom, prenom, id
-             LIMIT :limite OFFSET :decalage'
+        $query = self::db()->prepare(
+            'SELECT * FROM client ORDER BY nom, prenom LIMIT ? OFFSET ?'
         );
-        $stmt->bindValue(':limite', $limit, \PDO::PARAM_INT);
-        $stmt->bindValue(':decalage', $offset, \PDO::PARAM_INT);
-        $stmt->execute();
-
-        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
-    }
-
-    /**
-     * @param array{nom: string, prenom: string, telephone?: ?string, courriel?: ?string, adresse?: ?string} $data
-     * @return array{nom: string, prenom: string, telephone: ?string, courriel: ?string, adresse: ?string}
-     */
-    private static function normaliserDonnees(array $data): array
-    {
-        foreach (['nom', 'prenom'] as $champ) {
-            if (!isset($data[$champ]) || !is_string($data[$champ]) || trim($data[$champ]) === '') {
-                throw new \InvalidArgumentException("Le champ « {$champ} » est obligatoire.");
-            }
-        }
-
-        $donnees = [
-            'nom' => trim($data['nom']),
-            'prenom' => trim($data['prenom']),
-            'telephone' => self::normaliserChampOptionnel($data['telephone'] ?? null),
-            'courriel' => self::normaliserChampOptionnel($data['courriel'] ?? null),
-            'adresse' => self::normaliserChampOptionnel($data['adresse'] ?? null),
-        ];
-
-        if ($donnees['courriel'] !== null && filter_var($donnees['courriel'], FILTER_VALIDATE_EMAIL) === false) {
-            throw new \InvalidArgumentException('Le courriel fourni est invalide.');
-        }
-
-        return $donnees;
-    }
-
-    private static function normaliserChampOptionnel(?string $valeur): ?string
-    {
-        if ($valeur === null) {
-            return null;
-        }
-
-        $valeur = trim($valeur);
-
-        return $valeur === '' ? null : $valeur;
+        $query->bindValue(1, max(1, $limit), PDO::PARAM_INT);
+        $query->bindValue(2, max(0, $offset), PDO::PARAM_INT);
+        $query->execute();
+        return $query->fetchAll();
     }
 }
