@@ -71,6 +71,7 @@ class ClientModelTest extends TestCase
         $this->assertSame('Miora', $client->prenom);
         $this->assertCount(1, $model->searchClients('miora@example'));
         $this->assertCount(1, $model->getClientsWithPagination(1, 0));
+        $this->assertSame(2, $model->countClients());
         $this->assertCount(2, $model->getAllClients());
 
         $this->assertTrue($model->updateClient($rakotoId, [

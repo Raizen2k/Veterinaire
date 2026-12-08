@@ -5,6 +5,10 @@
 {% block body %}
 <div class="card">
     <h1>Clients de la clinique</h1>
+    <p><a href="{{ base_url }}clients/nouveau">Nouveau client</a></p>
+    <p class="muted">
+        {{ totalClients }} client enregistré{% if totalClients > 1 %}s{% endif %}
+    </p>
     {% if clients is empty %}
         <p>Aucun client enregistré.</p>
     {% else %}
@@ -16,6 +20,7 @@
                     <th>Téléphone</th>
                     <th>Courriel</th>
                     <th>Adresse</th>
+                    <th>Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -26,10 +31,23 @@
                         <td>{{ client.telephone|default('') }}</td>
                         <td>{{ client.courriel|default('') }}</td>
                         <td>{{ client.adresse|default('') }}</td>
+                        <td><a href="{{ base_url }}clients/{{ client.id }}">Détails</a></td>
                     </tr>
                 {% endfor %}
             </tbody>
         </table>
+    {% endif %}
+
+    {% if totalPages > 1 %}
+        <nav aria-label="Pagination des clients">
+            {% if currentPage > 1 %}
+                <a href="{{ base_url }}clients?page={{ previousPage }}">← Précédent</a>
+            {% endif %}
+            <span>Page {{ currentPage }} sur {{ totalPages }}</span>
+            {% if currentPage < totalPages %}
+                <a href="{{ base_url }}clients?page={{ nextPage }}">Suivant →</a>
+            {% endif %}
+        </nav>
     {% endif %}
 </div>
 {% endblock %}
