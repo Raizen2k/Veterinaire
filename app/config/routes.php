@@ -15,10 +15,13 @@ use App\Controller\PostController;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\DatabaseFactory;
 use flight\net\Router;
+use App\Controller\AuthController;
 
 $router->group('', function (Router $router) use ($config) {
     $router->get('/', [HomeController::class, 'index']);
     $router->get('/hello', [HelloController::class, 'hello']);
+    $router->get('/login', [AuthController::class, 'afficherFormulaire']);
+    $router->post('/login', [AuthController::class, 'seConnecter']);
 
     if (DatabaseFactory::isEnabled($config)) {
         $router->get('/clients', [ClientController::class, 'listeClient']);
