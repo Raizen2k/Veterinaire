@@ -25,6 +25,8 @@ $router->group('', function (Router $router) use ($config) {
         $router->get('/clients/nouveau', [ClientController::class, 'createForm']);
         $router->get('/clients/@id:[0-9]+', [ClientController::class, 'detailClient']);
         $router->post('/clients/nouveau', [ClientController::class, 'storeClient']);
+        $router->get('/clients/@id:[0-9]+/modifier', [ClientController::class, 'editForm']);
+        $router->post('/clients/@id:[0-9]+/modifier', [ClientController::class, 'updateClient']);
         $router->get('/posts', [PostController::class, 'index']);
         $router->get('/posts/@id:[0-9]+', [PostController::class, 'show']);
 

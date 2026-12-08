@@ -129,4 +129,62 @@ class ClientController
 
         $this->app->redirect('/clients');
     }
+
+    public function editForm($id): void
+    {
+        $clientModel = new Client($this->db);
+        $client = $clientModel->getClientById((int) $id);
+
+        if ($client === null) {
+            $this->app->response()->status(404);
+            $this->app->render('errors/404', [
+                'message' => 'Client introuvable',
+            ]);
+            return;
+        }
+
+        $this->app->render('clients/modifier', [
+            'client' => $client,
+            'old' => $client,
+            'errors' => [],
+        ]);
+    }
+
+    public function updateClient($id): void
+    {
+        $clientModel = new Client($this->db);
+        $client = $clientModel->getClientById((int) $id);
+
+        if ($client === null) {
+            $this->app->response()->status(404);
+            $this->app->render('errors/404', [
+                'message' => 'Client introuvable',
+            ]);
+            return;
+        }
+
+        $data = [
+            'nom' => trim($this->app->request()->data->nom ?? ''),
+            'prenom' => trim($this->app->request()->data->prenom ?? ''),
+            'telephone' => trim($this->app->request()->data->telephone ?? ''),
+            'courriel' => trim($this->app->request()->data->courriel ?? ''),
+            'adresse' => trim($this->app->request()->data->adresse ?? ''),
+        ];
+
+        $errors = $this->validateClientData($data);
+
+        if (!empty($errors)) {
+            $this->app->response()->status(422);
+            $this->app->render('clients/modifier', [
+                'client' => $client,
+                'old' => $data,
+                'errors' => $errors,
+            ]);
+            return;
+        }
+
+        $clientModel->updateClient((int) $id, $data);
+
+        $this->app->redirect('/clients/' . (int) $id);
+    }
 }

@@ -18,5 +18,9 @@
         <dt>Adresse</dt>
         <dd>{{ client.adresse|default('—') }}</dd>
     </dl>
+    <p>
+        <a href="{{ base_url }}clients/{{ client.id }}/modifier">Modifier</a>
+        {# <a href="{{ base_url }}clients/{{ client.id }}/supprimer" onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce client ?');">Supprimer</a> #}
+    </p>
 </div>
 {% endblock %}
