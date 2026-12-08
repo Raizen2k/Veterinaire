@@ -22,7 +22,9 @@ $router->group('', function (Router $router) use ($config) {
 
     if (DatabaseFactory::isEnabled($config)) {
         $router->get('/clients', [ClientController::class, 'listeClient']);
+        $router->get('/clients/nouveau', [ClientController::class, 'createForm']);
         $router->get('/clients/@id:[0-9]+', [ClientController::class, 'detailClient']);
+        $router->post('/clients/nouveau', [ClientController::class, 'storeClient']);
         $router->get('/posts', [PostController::class, 'index']);
         $router->get('/posts/@id:[0-9]+', [PostController::class, 'show']);
 

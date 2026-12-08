@@ -65,4 +65,68 @@ class ClientController
             'client' => $client,
         ]);
     }
+
+    public function createForm(): void
+    {
+        $this->app->render('clients/nouveau', [
+            'old' => [],
+            'errors' => [],
+        ]);
+    }
+
+    private function validateClientData(array $data): array
+    {
+        $errors = [];
+
+        if (empty($data['nom'])) {
+            $errors[] = 'Le nom est obligatoire.';
+        }
+
+        if (empty($data['prenom'])) {
+            $errors[] = 'Le prénom est obligatoire.';
+        }
+
+        if (empty($data['telephone'])) {
+            $errors[] = 'Le téléphone est obligatoire.';
+        }
+
+        if (empty($data['courriel'])) {
+            $errors[] = 'Le courriel est obligatoire.';
+        } elseif (!filter_var($data['courriel'], FILTER_VALIDATE_EMAIL)) {
+            $errors[] = 'Le courriel n\'est pas valide.';
+        }
+
+        if (empty($data['adresse'])) {
+            $errors[] = 'L\'adresse est obligatoire.';
+        }
+
+        return $errors;
+    }
+
+    public function storeClient(): void
+    {
+        $data = [
+            'nom' => trim($this->app->request()->data->nom ?? ''),
+            'prenom' => trim($this->app->request()->data->prenom ?? ''),
+            'telephone' => trim($this->app->request()->data->telephone ?? ''),
+            'courriel' => trim($this->app->request()->data->courriel ?? ''),
+            'adresse' => trim($this->app->request()->data->adresse ?? ''),
+        ];
+
+        $errors = $this->validateClientData($data);
+
+        if (!empty($errors)) {
+            $this->app->response()->status(422);
+            $this->app->render('clients/nouveau', [
+                'old' => $data,
+                'errors' => $errors,
+            ]);
+            return;
+        }
+
+        $clientModel = new Client($this->db);
+        $clientModel->createClient($data);
+
+        $this->app->redirect('/clients');
+    }
 }

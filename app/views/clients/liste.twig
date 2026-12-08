@@ -5,6 +5,7 @@
 {% block body %}
 <div class="card">
     <h1>Clients de la clinique</h1>
+    <p><a href="{{ base_url }}clients/nouveau">Nouveau client</a></p>
     <p class="muted">
         {{ totalClients }} client enregistré{% if totalClients > 1 %}s{% endif %}
     </p>
