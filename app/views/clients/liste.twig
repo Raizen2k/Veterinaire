@@ -5,6 +5,9 @@
 {% block body %}
 <div class="card">
     <h1>Clients de la clinique</h1>
+    <p class="muted">
+        {{ totalClients }} client enregistré{% if totalClients > 1 %}s{% endif %}
+    </p>
     {% if clients is empty %}
         <p>Aucun client enregistré.</p>
     {% else %}
@@ -30,6 +33,18 @@
                 {% endfor %}
             </tbody>
         </table>
+    {% endif %}
+
+    {% if totalPages > 1 %}
+        <nav aria-label="Pagination des clients">
+            {% if currentPage > 1 %}
+                <a href="{{ base_url }}clients?page={{ previousPage }}">← Précédent</a>
+            {% endif %}
+            <span>Page {{ currentPage }} sur {{ totalPages }}</span>
+            {% if currentPage < totalPages %}
+                <a href="{{ base_url }}clients?page={{ nextPage }}">Suivant →</a>
+            {% endif %}
+        </nav>
     {% endif %}
 </div>
 {% endblock %}

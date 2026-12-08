@@ -10,6 +10,8 @@ use flight\Engine;
 
 class ClientController
 {
+    private const CLIENTS_PER_PAGE = 10;
+
     /** @var Engine */
     private $app;
 
@@ -27,10 +29,27 @@ class ClientController
 
     public function listeClient(): void
     {
-        $clients = (new Client($this->db))->getAllClients();
+        $clientModel = new Client($this->db);
+        $totalClients = $clientModel->countClients();
+        $totalPages = max(1, (int) ceil($totalClients / self::CLIENTS_PER_PAGE));
+
+        $requestedPage = $this->app->request()->query->page ?? 1;
+        $page = filter_var(
+            $requestedPage,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        );
+        $currentPage = max(1, min(is_int($page) ? $page : 1, $totalPages));
+        $offset = ($currentPage - 1) * self::CLIENTS_PER_PAGE;
+        $clients = $clientModel->getClientsWithPagination(self::CLIENTS_PER_PAGE, $offset);
 
         $this->app->render('clients/liste', [
             'clients' => $clients,
+            'currentPage' => $currentPage,
+            'totalPages' => $totalPages,
+            'totalClients' => $totalClients,
+            'previousPage' => $currentPage - 1,
+            'nextPage' => $currentPage + 1,
         ]);
     }
 }
