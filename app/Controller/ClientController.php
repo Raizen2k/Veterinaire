@@ -12,15 +12,10 @@ class ClientController
 {
     private const CLIENTS_PER_PAGE = 10;
 
-    /** @var Engine */
     private $app;
 
-    /** @var SimplePdo */
     private $db;
 
-    /**
-     * @param Engine $app
-     */
     public function __construct(Engine $app, SimplePdo $db)
     {
         $this->app = $app;
@@ -53,16 +48,16 @@ class ClientController
         ]);
     }
 
-    /**
-     * @param string|int $id
-     */
     public function detailClient($id): void
     {
         $clientModel = new Client($this->db);
         $client = $clientModel->getClientById((int) $id);
 
         if ($client === null) {
-            $this->app->halt(404, 'Client introuvable');
+            $this->app->response()->status(404);
+            $this->app->render('errors/404', [
+                'message' => 'Client introuvable',
+            ]);
             return;
         }
 
