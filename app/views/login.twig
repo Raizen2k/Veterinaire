@@ -1,0 +1,25 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Connexion</title>
+</head>
+<body>
+    <h1>Connexion</h1>
+
+    <form method="POST" action="{{ base_url }}login">
+        <div>
+            <label for="identifiant">Nom d'utilisateur ou courriel</label>
+            <input type="text" id="identifiant" name="identifiant" required>
+        </div>
+
+        <div>
+            <label for="mot_de_passe">Mot de passe</label>
+            <input type="password" id="mot_de_passe" name="mot_de_passe" required>
+        </div>
+
+        <button type="submit">Se connecter</button>
+    </form>
+</body>
+</html>
