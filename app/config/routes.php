@@ -17,6 +17,7 @@ use App\Utils\DatabaseFactory;
 use flight\net\Router;
 use App\Controller\AuthController;
 use App\Middleware\AuthMiddleware;
+use App\Middleware\RoleMiddleware;
 
 $router->group('', function (Router $router) use ($config) {
     $router->get('/', [HomeController::class, 'index']);
@@ -48,5 +49,7 @@ $router->group('/test-role', function (Router $router) {
     $router->get('', function () {
         echo 'Accès autorisé : administrateur.';
     });
-}, [RoleMiddleware::class, ['role' => 'administrateur']]);
+}, [
+    new RoleMiddleware($app, $session, 'administrateur')
+]);
 
