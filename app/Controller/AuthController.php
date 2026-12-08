@@ -43,5 +43,16 @@ class AuthController{
         $this->session->set('user_nom_utilisateur', $utilisateur['nom_utilisateur']);
 
         echo 'Connexion reussi . Bienvenue depuis la session '. $this->session->get('user_nom_utilisateur') . ' avec le role ' . $this->session->get('user_role');
+
+        var_dump($this->session->getAll());
     }
+
+    public function seDeconnecter(): void
+{
+    $this->session->clear();
+
+    $this->session->regenerate(true);
+
+    $this->app->redirect('/login');
+}
 }
