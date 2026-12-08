@@ -1,0 +1,26 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Accueil — Clinique vétérinaire{% endblock %}
+
+{% block body %}
+<div class="card">
+    <h1>Clinique vétérinaire</h1>
+    {% if message %}
+        <p>{{ message }}</p>
+    {% endif %}
+    <p class="muted">
+        Environment: <code>{{ env }}</code>
+        · Debug: <code>{{ debug ? 'on' : 'off' }}</code>
+    </p>
+</div>
+<div class="card">
+    <h2>Next steps</h2>
+    <ol>
+        {% if database_enabled %}
+            <li><a href="{{ base_url }}clients">Consulter les clients</a></li>
+            <li>Les pages <a href="{{ base_url }}posts">Posts</a> et <a href="{{ base_url }}api/posts">API</a> sont conservées comme exemples FlightPHP.</li>
+        {% endif %}
+        <li>La route <a href="{{ base_url }}hello">Hello</a> est conservée pour vérifier le démarrage de FlightPHP.</li>
+    </ol>
+</div>
+{% endblock %}

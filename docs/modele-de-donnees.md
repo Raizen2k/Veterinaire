@@ -4,7 +4,7 @@
 
 Ce document décrit les données enregistrées par l’application de la clinique vétérinaire, leurs liens et les règles à respecter lors des opérations. Il sert de référence pour développer les écrans, les contrôleurs et les requêtes SQL.
 
-Le modèle est implémenté avec SQLite. Le schéma exécutable se trouve dans [`database/migrations/schema.sql`](../database/migrations/schema.sql). Les enregistrements d’exemple se trouvent dans [`database/seeds/donnees_exemple.sql`](../database/seeds/donnees_exemple.sql).
+Le modèle est implémenté avec SQLite. Le schéma exécutable se trouve dans [`migrations/20261208090000_create_clinic_schema.sql`](../migrations/20261208090000_create_clinic_schema.sql). Les enregistrements d’exemple se trouvent dans [`database/seeds/donnees_exemple.sql`](../database/seeds/donnees_exemple.sql).
 
 ## 2. Périmètre fonctionnel
 
@@ -167,10 +167,10 @@ Des index accélèrent les recherches par propriétaire d’animal, catégorie d
 
 ## 7. Initialisation des données
 
-Créer d’abord une base avec le schéma, puis importer les données d’exemple :
+Appliquer d’abord les migrations FlightPHP, puis importer au besoin les données d’exemple :
 
 ```bash
-sqlite3 database/clinique.sqlite < database/migrations/schema.sql
+php runway migrate
 sqlite3 database/clinique.sqlite < database/seeds/donnees_exemple.sql
 ```
 

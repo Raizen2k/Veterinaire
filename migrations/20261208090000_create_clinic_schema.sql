@@ -1,13 +1,9 @@
--- Schéma SQLite de la clinique vétérinaire.
-
-PRAGMA foreign_keys = ON;
-
-CREATE TABLE role (
+CREATE TABLE IF NOT EXISTS role (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nom TEXT NOT NULL UNIQUE
 );
 
-CREATE TABLE utilisateur (
+CREATE TABLE IF NOT EXISTS utilisateur (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nom_utilisateur TEXT NOT NULL COLLATE NOCASE UNIQUE,
     courriel TEXT NOT NULL COLLATE NOCASE UNIQUE,
@@ -16,7 +12,7 @@ CREATE TABLE utilisateur (
     FOREIGN KEY (role_id) REFERENCES role(id) ON DELETE SET NULL
 );
 
-CREATE TABLE client (
+CREATE TABLE IF NOT EXISTS client (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nom TEXT NOT NULL,
     prenom TEXT NOT NULL,
@@ -25,7 +21,7 @@ CREATE TABLE client (
     adresse TEXT
 );
 
-CREATE TABLE animal (
+CREATE TABLE IF NOT EXISTS animal (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     client_id INTEGER NOT NULL,
     nom TEXT NOT NULL,
@@ -35,13 +31,13 @@ CREATE TABLE animal (
     FOREIGN KEY (client_id) REFERENCES client(id) ON DELETE RESTRICT
 );
 
-CREATE TABLE categorie (
+CREATE TABLE IF NOT EXISTS categorie (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nom TEXT NOT NULL COLLATE NOCASE UNIQUE,
     description TEXT
 );
 
-CREATE TABLE produit (
+CREATE TABLE IF NOT EXISTS produit (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     categorie_id INTEGER,
     nom TEXT NOT NULL,
@@ -53,7 +49,7 @@ CREATE TABLE produit (
     FOREIGN KEY (categorie_id) REFERENCES categorie(id) ON DELETE SET NULL
 );
 
-CREATE TABLE facture (
+CREATE TABLE IF NOT EXISTS facture (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     client_id INTEGER NOT NULL,
     cree_par INTEGER NOT NULL,
@@ -65,7 +61,7 @@ CREATE TABLE facture (
     FOREIGN KEY (cree_par) REFERENCES utilisateur(id) ON DELETE RESTRICT
 );
 
-CREATE TABLE ligne_facture (
+CREATE TABLE IF NOT EXISTS ligne_facture (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     facture_id INTEGER NOT NULL,
     produit_id INTEGER NOT NULL,
@@ -77,10 +73,10 @@ CREATE TABLE ligne_facture (
     FOREIGN KEY (animal_id) REFERENCES animal(id) ON DELETE SET NULL
 );
 
-CREATE INDEX idx_animal_client ON animal(client_id);
-CREATE INDEX idx_produit_categorie ON produit(categorie_id);
-CREATE INDEX idx_facture_client_date ON facture(client_id, date_creation);
-CREATE INDEX idx_facture_utilisateur ON facture(cree_par);
-CREATE INDEX idx_ligne_facture_facture ON ligne_facture(facture_id);
-CREATE INDEX idx_ligne_facture_produit ON ligne_facture(produit_id);
-CREATE INDEX idx_ligne_facture_animal ON ligne_facture(animal_id);
+CREATE INDEX IF NOT EXISTS idx_animal_client ON animal(client_id);
+CREATE INDEX IF NOT EXISTS idx_produit_categorie ON produit(categorie_id);
+CREATE INDEX IF NOT EXISTS idx_facture_client_date ON facture(client_id, date_creation);
+CREATE INDEX IF NOT EXISTS idx_facture_utilisateur ON facture(cree_par);
+CREATE INDEX IF NOT EXISTS idx_ligne_facture_facture ON ligne_facture(facture_id);
+CREATE INDEX IF NOT EXISTS idx_ligne_facture_produit ON ligne_facture(produit_id);
+CREATE INDEX IF NOT EXISTS idx_ligne_facture_animal ON ligne_facture(animal_id);
