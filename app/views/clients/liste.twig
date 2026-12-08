@@ -19,6 +19,7 @@
                     <th>Téléphone</th>
                     <th>Courriel</th>
                     <th>Adresse</th>
+                    <th>Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -29,6 +30,7 @@
                         <td>{{ client.telephone|default('') }}</td>
                         <td>{{ client.courriel|default('') }}</td>
                         <td>{{ client.adresse|default('') }}</td>
+                        <td><a href="{{ base_url }}clients/{{ client.id }}">Détails</a></td>
                     </tr>
                 {% endfor %}
             </tbody>

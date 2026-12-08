@@ -52,4 +52,22 @@ class ClientController
             'nextPage' => $currentPage + 1,
         ]);
     }
+
+    /**
+     * @param string|int $id
+     */
+    public function detailClient($id): void
+    {
+        $clientModel = new Client($this->db);
+        $client = $clientModel->getClientById((int) $id);
+
+        if ($client === null) {
+            $this->app->halt(404, 'Client introuvable');
+            return;
+        }
+
+        $this->app->render('clients/detail', [
+            'client' => $client,
+        ]);
+    }
 }

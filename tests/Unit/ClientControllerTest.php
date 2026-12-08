@@ -81,6 +81,46 @@ class ClientControllerTest extends TestCase
         $this->assertSame('Client 01', $data['clients'][0]->nom);
     }
 
+    public function testDetailClientRendersExistingClient(): void
+    {
+        $renderedClient = null;
+        $app = $this->getMockBuilder(Engine::class)
+            ->disableOriginalConstructor()
+            ->addMethods(['render'])
+            ->getMock();
+
+        $app->expects($this->once())
+            ->method('render')
+            ->with(
+                'clients/detail',
+                $this->callback(static function (array $data) use (&$renderedClient): bool {
+                    $renderedClient = $data['client'] ?? null;
+                    return $renderedClient instanceof Client;
+                })
+            );
+
+        (new ClientController($app, $this->db))->detailClient(1);
+
+        $this->assertInstanceOf(Client::class, $renderedClient);
+        $this->assertSame('Client 01', $renderedClient->nom);
+    }
+
+    public function testDetailClientHaltsWith404ForMissingClient(): void
+    {
+        $app = $this->getMockBuilder(Engine::class)
+            ->disableOriginalConstructor()
+            ->addMethods(['halt', 'render'])
+            ->getMock();
+
+        $app->expects($this->once())
+            ->method('halt')
+            ->with(404, 'Client introuvable');
+        $app->expects($this->never())
+            ->method('render');
+
+        (new ClientController($app, $this->db))->detailClient(999);
+    }
+
     /**
      * @param array<string, string> $query
      * @return array<string, mixed>
