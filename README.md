@@ -2,6 +2,22 @@
 
 Clinique vétérinaire
 
+## Installation et démarrage
+
+Le projet utilise maintenant la structure FlightPHP du squelette fourni. Les étapes
+d'installation et les éléments qui restent à configurer sont décrits dans
+[docs/migration-flightphp.md](docs/migration-flightphp.md).
+
+```bash
+composer install
+cp app/config/config_sample.php app/config/config.php
+php runway migrate
+composer start
+```
+
+Ouvrir ensuite `http://localhost:8000`. La route `/clients` affiche les clients;
+les données de démonstration peuvent être importées séparément.
+
 ## Règles de travail Git
 
 ### Branches

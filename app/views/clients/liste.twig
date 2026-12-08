@@ -1,0 +1,35 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Clients — Clinique vétérinaire{% endblock %}
+
+{% block body %}
+<div class="card">
+    <h1>Clients de la clinique</h1>
+    {% if clients is empty %}
+        <p>Aucun client enregistré.</p>
+    {% else %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Prénom</th>
+                    <th>Téléphone</th>
+                    <th>Courriel</th>
+                    <th>Adresse</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for client in clients %}
+                    <tr>
+                        <td>{{ client.nom }}</td>
+                        <td>{{ client.prenom }}</td>
+                        <td>{{ client.telephone|default('') }}</td>
+                        <td>{{ client.courriel|default('') }}</td>
+                        <td>{{ client.adresse|default('') }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+</div>
+{% endblock %}
