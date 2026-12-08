@@ -155,4 +155,45 @@ class ClientControllerTest extends TestCase
 
         return $renderedData;
     }
+
+    public function testDeleteClientRemovesClientAndRedirects(): void
+    {
+        $app = $this->getMockBuilder(Engine::class)
+            ->disableOriginalConstructor()
+            ->addMethods(['redirect'])
+            ->getMock();
+
+        $app->expects($this->once())
+            ->method('redirect')
+            ->with('/clients');
+
+        (new ClientController($app, $this->db))->deleteClient(1);
+
+        $this->assertNull((new Client($this->db))->getClientById(1));
+    }
+
+    public function testDeleteClientRenders404ForMissingClient(): void
+    {
+        $response = $this->getMockBuilder(\flight\net\Response::class)
+            ->disableOriginalConstructor()
+            ->onlyMethods(['status'])
+            ->getMock();
+        $response->expects($this->once())
+            ->method('status')
+            ->with(404);
+
+        $app = $this->getMockBuilder(Engine::class)
+            ->disableOriginalConstructor()
+            ->addMethods(['response', 'render'])
+            ->getMock();
+
+        $app->expects($this->once())
+            ->method('response')
+            ->willReturn($response);
+        $app->expects($this->once())
+            ->method('render')
+            ->with('errors/404', ['message' => 'Client introuvable']);
+
+        (new ClientController($app, $this->db))->deleteClient(999);
+    }
 }

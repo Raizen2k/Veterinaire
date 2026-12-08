@@ -187,4 +187,34 @@ class ClientController
 
         $this->app->redirect('/clients/' . (int) $id);
     }
+
+    /**
+     * @param string|int $id
+     */
+    public function deleteClient($id): void
+    {
+        $clientModel = new Client($this->db);
+        $client = $clientModel->getClientById((int) $id);
+
+        if ($client === null) {
+            $this->app->response()->status(404);
+            $this->app->render('errors/404', [
+                'message' => 'Client introuvable',
+            ]);
+            return;
+        }
+
+        try {
+            $clientModel->deleteClient((int) $id);
+        } catch (\PDOException $e) {
+            $this->app->response()->status(409);
+            $this->app->render('clients/detail', [
+                'client' => $client,
+                'error' => 'Impossible de supprimer ce client car il est lié à des enregistrements existants.',
+            ]);
+            return;
+        }
+
+        $this->app->redirect('/clients');
+    }
 }
