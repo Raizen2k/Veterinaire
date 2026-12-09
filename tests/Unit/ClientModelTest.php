@@ -41,12 +41,15 @@ class ClientModelTest extends TestCase
         );
     }
 
-    protected function tearDown(): void
-    {
-        if (is_file($this->dbPath)) {
-            unlink($this->dbPath);
-        }
+ protected function tearDown(): void
+{
+    unset($this->db);
+    gc_collect_cycles();
+
+    if (is_file($this->dbPath)) {
+        unlink($this->dbPath);
     }
+}
 
     public function testClientCrudSearchAndPagination(): void
     {
@@ -68,6 +71,7 @@ class ClientModelTest extends TestCase
         $this->assertSame('Miora', $client->prenom);
         $this->assertCount(1, $model->searchClients('miora@example'));
         $this->assertCount(1, $model->getClientsWithPagination(1, 0));
+        $this->assertSame(2, $model->countClients());
         $this->assertCount(2, $model->getAllClients());
 
         $this->assertTrue($model->updateClient($rakotoId, [

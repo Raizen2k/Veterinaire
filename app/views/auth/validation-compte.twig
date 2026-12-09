@@ -1,0 +1,41 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Validation du compte — Clinique vétérinaire{% endblock %}
+
+{% block head %}
+    <link rel="stylesheet" href="{{ base_url }}css/auth.css">
+{% endblock %}
+
+{% block body %}
+<section class="auth-page" aria-labelledby="auth-title">
+    <div class="card auth-card">
+        <div class="auth-heading">
+            <h1 id="auth-title">Vérification du nouveau compte</h1>
+            <p class="muted">Veuillez vérifier les informations avant de confirmer la création.</p>
+        </div>
+
+        <dl class="auth-summary">
+            <div>
+                <dt>Nom d'utilisateur</dt>
+                <dd>{{ nom_utilisateur|e }}</dd>
+            </div>
+            <div>
+                <dt>Adresse e-mail</dt>
+                <dd>{{ courriel|e }}</dd>
+            </div>
+            <div>
+                <dt>Rôle</dt>
+                <dd>{{ role|e }}</dd>
+            </div>
+        </dl>
+
+        <form class="auth-form" method="POST" action="{{ base_url }}utilisateurs/confirmer">
+            <button type="submit">Confirmer la création</button>
+        </form>
+
+        <div class="auth-secondary">
+            <a href="{{ base_url }}utilisateurs/nouveau">Modifier les informations</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

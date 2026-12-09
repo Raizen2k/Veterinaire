@@ -1,0 +1,33 @@
+{% extends 'layout.twig' %}
+
+{% block title %}{{ client.prenom }} {{ client.nom }} — Clinique vétérinaire{% endblock %}
+
+{% block body %}
+<div class="card">
+    <p><a href="{{ base_url }}clients">← Retour à la liste des clients</a></p>
+    <h1>{{ client.prenom }} {{ client.nom }}</h1>
+    {% if error is defined and error %}
+        <div class="error-messages" role="alert">
+            <p>{{ error }}</p>
+        </div>
+    {% endif %}
+    <dl>
+        <dt>Nom</dt>
+        <dd>{{ client.nom }}</dd>
+        <dt>Prénom</dt>
+        <dd>{{ client.prenom }}</dd>
+        <dt>Téléphone</dt>
+        <dd>{{ client.telephone|default('—') }}</dd>
+        <dt>Courriel</dt>
+        <dd>{{ client.courriel|default('—') }}</dd>
+        <dt>Adresse</dt>
+        <dd>{{ client.adresse|default('—') }}</dd>
+    </dl>
+    <p>
+        <a href="{{ base_url }}clients/{{ client.id }}/modifier">Modifier</a>
+    </p>
+    <form method="post" action="{{ base_url }}clients/{{ client.id }}/supprimer" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce client ?');">
+        <button type="submit">Supprimer</button>
+    </form>
+</div>
+{% endblock %}

@@ -112,6 +112,11 @@ class Client extends ActiveRecord
         return self::onlyClients($client->findAll());
     }
 
+    public function countClients(): int
+    {
+        return (new self($this->getDatabaseConnection()))->count();
+    }
+
     /**
      * @param array<string, mixed> $data
      */
