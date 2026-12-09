@@ -152,10 +152,10 @@ Le cahier des charges décrit le rôle général de chaque profil, mais laisse l
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Inscription | [ ] | … | … |
-| Connexion avec mot de passe haché | [ ] | … | … |
-| Déconnexion | [ ] | … | … |
-| Protection des pages selon le rôle | [ ] | … | … |
+| Inscription | [x] | 08/12/26 | ETU 1 |
+| Connexion avec mot de passe haché | [x] | 08/12/26 | ETU 1 |
+| Déconnexion | [x] | 08/12/26 | ETU 1 |
+| Protection des pages selon le rôle | [] | … | … |
 | Contrôle des droits sur chaque route | [ ] | … | … |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
