@@ -3,51 +3,82 @@
 {% block title %}Clients — Clinique vétérinaire{% endblock %}
 
 {% block body %}
-<div class="card">
-    <h1>Clients de la clinique</h1>
-    <p><a href="{{ base_url }}clients/nouveau">Nouveau client</a></p>
-    <p class="muted">
-        {{ totalClients }} client enregistré{% if totalClients > 1 %}s{% endif %}
-    </p>
-    {% if clients is empty %}
-        <p>Aucun client enregistré.</p>
-    {% else %}
-        <table>
-            <thead>
-                <tr>
-                    <th>Nom</th>
-                    <th>Prénom</th>
-                    <th>Téléphone</th>
-                    <th>Courriel</th>
-                    <th>Adresse</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for client in clients %}
-                    <tr>
-                        <td>{{ client.nom }}</td>
-                        <td>{{ client.prenom }}</td>
-                        <td>{{ client.telephone|default('') }}</td>
-                        <td>{{ client.courriel|default('') }}</td>
-                        <td>{{ client.adresse|default('') }}</td>
-                        <td><a href="{{ base_url }}clients/{{ client.id }}">Détails</a></td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    {% endif %}
+<div class="page-stack">
+    <header class="page-heading">
+        <div>
+            <span class="eyebrow">Dossiers de la clinique</span>
+            <h1>Clients</h1>
+            <p>Les coordonnées et informations des personnes qui prennent soin de leurs animaux.</p>
+        </div>
+        <a class="btn btn--primary" href="{{ base_url }}clients/nouveau">Nouveau client</a>
+    </header>
 
-    {% if totalPages > 1 %}
-        <nav aria-label="Pagination des clients">
-            {% if currentPage > 1 %}
-                <a href="{{ base_url }}clients?page={{ previousPage }}">← Précédent</a>
-            {% endif %}
-            <span>Page {{ currentPage }} sur {{ totalPages }}</span>
-            {% if currentPage < totalPages %}
-                <a href="{{ base_url }}clients?page={{ nextPage }}">Suivant →</a>
-            {% endif %}
-        </nav>
-    {% endif %}
+    <section class="card" aria-labelledby="clients-title">
+        <div class="card__header">
+            <div>
+                <h2 id="clients-title">Répertoire des clients</h2>
+                <p class="muted">La liste actuelle des dossiers enregistrés.</p>
+            </div>
+            <span class="count-badge">
+                {{ totalClients }} client{% if totalClients > 1 %}s{% endif %}
+            </span>
+        </div>
+
+        {% if clients is empty %}
+            <div class="empty-state" role="status">
+                <span class="empty-state__icon" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" fill="none">
+                        <path d="M16 17.2c-2.7 0-7.1 3.2-7.1 6.2 0 2.2 2 3.6 4.3 2.8 1.8-.6 3.8-.6 5.6 0 2.3.8 4.3-.6 4.3-2.8 0-3-4.4-6.2-7.1-6.2Z" fill="currentColor"/>
+                        <ellipse cx="7.5" cy="13" rx="3.1" ry="4" transform="rotate(-20 7.5 13)" fill="currentColor"/>
+                        <ellipse cx="14" cy="8.5" rx="3.1" ry="4" transform="rotate(-5 14 8.5)" fill="currentColor"/>
+                        <ellipse cx="21" cy="8.8" rx="3.1" ry="4" transform="rotate(8 21 8.8)" fill="currentColor"/>
+                        <ellipse cx="26" cy="13.6" rx="3.1" ry="4" transform="rotate(22 26 13.6)" fill="currentColor"/>
+                    </svg>
+                </span>
+                <h3>Aucun client enregistré</h3>
+                <p>Les nouveaux dossiers apparaîtront ici une fois enregistrés.</p>
+                <a class="btn btn--primary" href="{{ base_url }}clients/nouveau">Créer un dossier client</a>
+            </div>
+        {% else %}
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Nom</th>
+                            <th scope="col">Prénom</th>
+                            <th scope="col">Téléphone</th>
+                            <th scope="col">Courriel</th>
+                            <th scope="col">Adresse</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for client in clients %}
+                            <tr>
+                                <td>{{ client.nom }}</td>
+                                <td>{{ client.prenom }}</td>
+                                <td>{{ client.telephone|default('') }}</td>
+                                <td>{{ client.courriel|default('') }}</td>
+                                <td>{{ client.adresse|default('') }}</td>
+                                <td><a class="btn btn--ghost btn--sm" href="{{ base_url }}clients/{{ client.id }}">Détails</a></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+
+        {% if totalPages > 1 %}
+            <nav class="pagination" aria-label="Pagination des clients">
+                {% if currentPage > 1 %}
+                    <a href="{{ base_url }}clients?page={{ previousPage }}">← Précédent</a>
+                {% endif %}
+                <span aria-current="page">Page {{ currentPage }} sur {{ totalPages }}</span>
+                {% if currentPage < totalPages %}
+                    <a href="{{ base_url }}clients?page={{ nextPage }}">Suivant →</a>
+                {% endif %}
+            </nav>
+        {% endif %}
+    </section>
 </div>
 {% endblock %}

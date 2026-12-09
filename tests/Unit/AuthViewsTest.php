@@ -26,7 +26,8 @@ class AuthViewsTest extends TestCase
         $this->assertStringContainsString('method="POST" action="/login"', $html);
         $this->assertStringContainsString('name="identifiant"', $html);
         $this->assertStringContainsString('name="mot_de_passe"', $html);
-        $this->assertStringContainsString('href="/css/auth.css"', $html);
+        $this->assertStringContainsString('href="/css/app.css"', $html);
+        $this->assertStringContainsString('src="/js/app.js"', $html);
     }
 
     public function testAccountCreationFormKeepsItsPostTargetAndFields(): void

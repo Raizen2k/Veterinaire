@@ -3,20 +3,44 @@
 {% block title %}Posts — FlightPHP Skeleton{% endblock %}
 
 {% block body %}
-<div class="card">
-    <h1>Posts</h1>
-    <p class="muted">Loaded via ActiveRecord from SimplePdo (run <code>php runway migrate</code> if empty).</p>
-    {% if posts is empty %}
-        <p>No posts yet.</p>
-    {% else %}
-        <ul class="posts">
-            {% for post in posts %}
-                <li>
-                    <a href="{{ base_url }}posts/{{ post.id }}"><strong>{{ post.title }}</strong></a>
-                    <div class="muted">#{{ post.id }}{% if post.created_at %} · {{ post.created_at }}{% endif %}</div>
-                </li>
-            {% endfor %}
-        </ul>
-    {% endif %}
+<div class="page-stack">
+    <header class="page-heading">
+        <div>
+            <span class="eyebrow">Exemple FlightPHP</span>
+            <h1>Posts</h1>
+            <p>Contenus de démonstration chargés depuis la base de données.</p>
+        </div>
+        <span class="badge badge--info">Exemple technique</span>
+    </header>
+
+    <section class="card" aria-labelledby="posts-title">
+        <div class="card__header">
+            <div>
+                <h2 id="posts-title">Contenus disponibles</h2>
+                <p class="muted">Données gérées par ActiveRecord et SimplePdo.</p>
+            </div>
+        </div>
+        {% if posts is empty %}
+            <div class="empty-state" role="status">
+                <span class="empty-state__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M5 4.75A1.75 1.75 0 0 1 6.75 3h10.5A1.75 1.75 0 0 1 19 4.75v14.5A1.75 1.75 0 0 1 17.25 21H6.75A1.75 1.75 0 0 1 5 19.25V4.75Z" stroke="currentColor" stroke-width="1.7"/>
+                        <path d="M8.5 8h7M8.5 12h7M8.5 16h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                    </svg>
+                </span>
+                <h3>Aucun post pour le moment</h3>
+                <p>Cette page d'exemple n'affichera les contenus qu'une fois enregistrés.</p>
+            </div>
+        {% else %}
+            <ul class="posts-list">
+                {% for post in posts %}
+                    <li>
+                        <a href="{{ base_url }}posts/{{ post.id }}"><strong>{{ post.title }}</strong></a>
+                        <p class="posts-list__meta">#{{ post.id }}{% if post.created_at %} · {{ post.created_at }}{% endif %}</p>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </section>
 </div>
 {% endblock %}

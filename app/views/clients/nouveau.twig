@@ -3,41 +3,58 @@
 {% block title %}Nouveau client — Clinique vétérinaire{% endblock %}
 
 {% block body %}
-<div class="card">
-    <h1>Nouveau client</h1>
+<div class="page-stack">
+    <header class="page-heading">
+        <div>
+            <span class="eyebrow">Dossiers de la clinique</span>
+            <h1>Nouveau client</h1>
+            <p>Ajoutez les coordonnées d'un nouveau client de la clinique.</p>
+        </div>
+        <a class="btn btn--secondary" href="{{ base_url }}clients">Retour aux clients</a>
+    </header>
 
-    {% if errors is defined and errors is not empty %}
-        <div class="error-messages" role="alert">
-            <ul>
-                {% for error in errors %}
-                    <li>{{ error }}</li>
-                {% endfor %}
-            </ul>
-        </div>
-    {% endif %}
+    <section class="card" aria-label="Formulaire de création d'un client">
+        {% if errors is defined and errors is not empty %}
+            <div class="error-messages" role="alert">
+                <span class="alert__icon" aria-hidden="true">!</span>
+                <div class="alert__content">
+                    <ul>
+                        {% for error in errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        {% endif %}
 
-    <form method="post" action="{{ base_url }}clients/nouveau">
-        <div class="form-group">
-            <label for="nom">Nom</label>
-            <input type="text" id="nom" name="nom" value="{{ old.nom|default('') }}" required>
-        </div>
-        <div class="form-group">
-            <label for="prenom">Prénom</label>
-            <input type="text" id="prenom" name="prenom" value="{{ old.prenom|default('') }}" required>
-        </div>
-        <div class="form-group">
-            <label for="telephone">Téléphone</label>
-            <input type="text" id="telephone" name="telephone" value="{{ old.telephone|default('') }}">
-        </div>
-        <div class="form-group">
-            <label for="courriel">Courriel</label>
-            <input type="email" id="courriel" name="courriel" value="{{ old.courriel|default('') }}">
-        </div>
-        <div class="form-group">
-            <label for="adresse">Adresse</label>
-            <input type="text" id="adresse" name="adresse" value="{{ old.adresse|default('') }}">
-        </div>
-        <button type="submit">Créer le client</button>
-    </form>
+        <form class="form-stack" data-submit-feedback method="post" action="{{ base_url }}clients/nouveau">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="nom">Nom</label>
+                    <input type="text" id="nom" name="nom" value="{{ old.nom|default('') }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="prenom">Prénom</label>
+                    <input type="text" id="prenom" name="prenom" value="{{ old.prenom|default('') }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="telephone">Téléphone</label>
+                    <input type="text" id="telephone" name="telephone" value="{{ old.telephone|default('') }}">
+                </div>
+                <div class="form-group">
+                    <label for="courriel">Courriel</label>
+                    <input type="email" id="courriel" name="courriel" value="{{ old.courriel|default('') }}">
+                </div>
+                <div class="form-group">
+                    <label for="adresse">Adresse</label>
+                    <input type="text" id="adresse" name="adresse" value="{{ old.adresse|default('') }}">
+                </div>
+            </div>
+            <div class="form-actions">
+                <button class="btn btn--primary" type="submit">Créer le client</button>
+                <a class="btn btn--secondary" href="{{ base_url }}clients">Annuler</a>
+            </div>
+        </form>
+    </section>
 </div>
 {% endblock %}

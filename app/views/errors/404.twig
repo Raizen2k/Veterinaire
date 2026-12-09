@@ -3,9 +3,10 @@
 {% block title %}Page non trouvée — Clinique vétérinaire{% endblock %}
 
 {% block body %}
-<div class="card">
-    <h1>404 — {{ message }}</h1>
-    <p>La page que vous recherchez n'existe pas.</p>
-    <p><a href="{{ base_url }}">← Retour à l'accueil</a></p>
-</div>
+<section class="empty-state card" role="status">
+    <span class="badge badge--warning">Erreur 404</span>
+    <h1>Cette page est introuvable</h1>
+    <p>{{ message }}. Vérifiez l'adresse ou revenez à l'accueil.</p>
+    <a class="btn btn--primary" href="{{ base_url }}">Retour à l'accueil</a>
+</section>
 {% endblock %}

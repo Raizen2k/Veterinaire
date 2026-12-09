@@ -180,20 +180,19 @@ Test 4 : Modification directe de l'URL
 
 ## Étape 8 : Maquettes et retours visuels
 
-- [ ] Croquis ou maquettes des écrans principaux ajoutés au dépôt
-- [ ] Messages de succès et d'erreur présents
-- [ ] État « liste vide » présent
-- [ ] Indicateur de chargement ou retour après une action
+- [x] Croquis ou maquettes des écrans principaux ajoutés au dépôt
+- [x] Messages de succès et d'erreur présents
+- [x] État « liste vide » présent
+- [x] Indicateur de chargement ou retour après une action
 
 **Décisions de design prises (couleurs, polices, composants) :**
-- Couleurs : vert sarcelle #0F6E66 (action principale), fond #F4F7F6, cartes blanches, texte #17252A, texte secondaire #4F6266, bordures #D5DEDC. Rouge #B42318 pour erreurs et suppression, vert #1E6B3A pour succès, brun #7A4D00 pour alertes.
-- Contraste : tous les couples texte/fond mesurés atteignent au moins 5,26:1 (minimum AA : 4,5:1, WCAG 2.2 critère 1.4.3).
-- Police : Inter. Titre 26-28 gras, sous-titre 20 semi-gras, corps 14, aide 12.
-- Espacements : 4, 8, 12, 16, 24, 32, 48 px. Rayons : 8 px (champs, boutons), 16 px (cartes).
-- Zones cliquables : boutons, champs et entrées du menu de 44 px de haut (WCAG 2.2 : minimum 24×24 px en AA, critère 2.5.8).
-- Composants réutilisables : bouton (primaire, secondaire, danger, désactivé), champ (normal, erreur), badge de statut (succès, alerte, neutre, danger), menu latéral.
-- Statuts de facture : couleur et texte ensemble (jamais la couleur seule).
-- Suppression : confirmation obligatoire ; suppression refusée si le client a des animaux ou des factures.
+
+Identité **Serein** : une interface douce et professionnelle, inspirée des tons végétaux. Le fond ivoire-sauge est `#F5F8F5`, les surfaces sont blanches (`#FFFFFF`), le texte principal est vert profond (`#183330`) et la couleur d’action est pétrole (`#21786D`, survol `#175C54`), avec un accent corail (`#D27B59`). Les états utilisent des variantes dédiées de succès, erreur, avertissement et information.
+
+La typographie privilégie **Inter** lorsqu’elle est disponible, avec une pile système (`ui-sans-serif`, `system-ui`, `Segoe UI`) en repli; les tailles vont de 12 px pour les repères à 28 px pour les titres de page, avec une échelle fluide pour le titre d’accueil. Les composants partagés comprennent navigation, cartes arrondies, boutons (principal, secondaire, danger), champs et formulaires, alertes, badges, tableaux défilables, pagination, fiches de détail, états vides, styles de modale et indicateur de traitement. Les espacements suivent une échelle de 4 à 64 px; les rayons vont de 8 à 28 px et les ombres restent discrètes.
+
+Le contenu s’adapte à trois paliers (900 px et 680 px) : grilles et formulaires passent en une colonne sur téléphone, la navigation s’enroule et les tableaux restent accessibles par défilement horizontal. Les écrans animaux et consultations de la planche sont des concepts visuels uniquement, ces fonctionnalités n’existant pas encore dans l’application.
+
 ---
 
 ## Étape 9 : Jalon de fin de séance

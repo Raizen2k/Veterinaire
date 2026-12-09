@@ -1,77 +1,43 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Clinique vétérinaire{% endblock %}</title>
-    <style nonce="{{ csp_nonce }}">
-        :root {
-            --bg: #0f1419;
-            --panel: #1a2332;
-            --text: #e7ecf3;
-            --muted: #8b9bb4;
-            --accent: #3d8bfd;
-            --border: #2a3548;
-        }
-        * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            line-height: 1.5;
-            min-height: 100vh;
-        }
-        a { color: var(--accent); text-decoration: none; }
-        a:hover { text-decoration: underline; }
-        header {
-            border-bottom: 1px solid var(--border);
-            padding: 1rem 1.5rem;
-            display: flex;
-            gap: 1.5rem;
-            align-items: center;
-            background: var(--panel);
-        }
-        header .brand { font-weight: 700; letter-spacing: 0.02em; }
-        header nav { display: flex; gap: 1rem; font-size: 0.95rem; }
-        main { max-width: 720px; margin: 2rem auto; padding: 0 1.5rem; }
-        .card {
-            background: var(--panel);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 1.5rem;
-            margin-bottom: 1rem;
-        }
-        h1 { margin-top: 0; font-size: 1.75rem; }
-        .muted { color: var(--muted); font-size: 0.9rem; }
-        ul.posts { list-style: none; padding: 0; margin: 0; }
-        ul.posts li { padding: 0.75rem 0; border-bottom: 1px solid var(--border); }
-        ul.posts li:last-child { border-bottom: none; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { padding: 0.65rem; border-bottom: 1px solid var(--border); text-align: left; }
-        code {
-            background: #0b1018;
-            padding: 0.15rem 0.4rem;
-            border-radius: 4px;
-            font-size: 0.9em;
-        }
-    </style>
+    <link rel="stylesheet" href="{{ base_url }}css/app.css">
     {% block head %}{% endblock %}
 </head>
 <body>
-    <header>
-        <div class="brand">Clinique vétérinaire</div>
-        <nav>
-            <a href="{{ base_url }}">Accueil</a>
-            {% if database_enabled %}
-                <a href="{{ base_url }}clients">Clients</a>
-                <a href="{{ base_url }}posts">Posts (exemple)</a>
-                <a href="{{ base_url }}api/posts">API (exemple)</a>
-            {% endif %}
-        </nav>
+    <header class="app-header">
+        <div class="app-header__inner">
+            <a class="app-brand" href="{{ base_url }}" aria-label="Clinique vétérinaire — accueil">
+                <span class="app-brand__mark" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" fill="none">
+                        <path d="M16 17.2c-2.7 0-7.1 3.2-7.1 6.2 0 2.2 2 3.6 4.3 2.8 1.8-.6 3.8-.6 5.6 0 2.3.8 4.3-.6 4.3-2.8 0-3-4.4-6.2-7.1-6.2Z" fill="currentColor"/>
+                        <ellipse cx="7.5" cy="13" rx="3.1" ry="4" transform="rotate(-20 7.5 13)" fill="currentColor"/>
+                        <ellipse cx="14" cy="8.5" rx="3.1" ry="4" transform="rotate(-5 14 8.5)" fill="currentColor"/>
+                        <ellipse cx="21" cy="8.8" rx="3.1" ry="4" transform="rotate(8 21 8.8)" fill="currentColor"/>
+                        <ellipse cx="26" cy="13.6" rx="3.1" ry="4" transform="rotate(22 26 13.6)" fill="currentColor"/>
+                    </svg>
+                </span>
+                <span class="app-brand__copy">
+                    <strong>Clinique vétérinaire</strong>
+                    <small>Soins &amp; gestion</small>
+                </span>
+            </a>
+            <nav class="app-nav" aria-label="Navigation principale">
+                <a class="app-nav__link" href="{{ base_url }}">Accueil</a>
+                {% if database_enabled %}
+                    <a class="app-nav__link" href="{{ base_url }}clients">Clients</a>
+                    <a class="app-nav__link" href="{{ base_url }}posts">Posts (exemple)</a>
+                    <a class="app-nav__link" href="{{ base_url }}api/posts">API (exemple)</a>
+                {% endif %}
+            </nav>
+        </div>
     </header>
-    <main>
+    <main class="app-main">
         {% block body %}{% endblock %}
     </main>
+    <script src="{{ base_url }}js/app.js" defer></script>
 </body>
 </html>

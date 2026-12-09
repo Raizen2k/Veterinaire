@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Maquettes de référence — Serein</title>
+    <link rel="stylesheet" href="../../../public/css/app.css">
+    <style>
+        body { padding: 2rem 0; }
+        .mockup-board { width: min(100% - 2rem, 84rem); margin: 0 auto; }
+        .mockup-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 27rem), 1fr)); gap: 1.25rem; }
+        .mockup-frame { min-width: 0; padding: 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-card); }
+        .mockup-frame__heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .75rem; }
+        .mockup-frame__heading h2 { margin: 0; font-size: 1rem; }
+        .mockup-screen { min-height: 19rem; overflow: hidden; padding: 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-canvas); }
+        .mockup-screen .auth-layout { min-height: 17rem; grid-template-columns: .75fr 1.25fr; box-shadow: none; }
+        .mockup-screen .auth-aside { gap: .5rem; padding: .8rem; }
+        .mockup-screen .auth-aside__art { width: 4rem; margin: auto; }
+        .mockup-screen .auth-aside h2 { margin: auto 0 0; font-size: .95rem; }
+        .mockup-screen .auth-aside p { font-size: .7rem; }
+        .mockup-screen .auth-card { padding: .9rem; }
+        .mockup-screen .auth-heading { margin-bottom: .65rem; }
+        .mockup-screen .auth-heading h1,
+        .mockup-screen h1 { margin-bottom: .25rem; font-size: 1.1rem; }
+        .mockup-screen .eyebrow { margin-bottom: .25rem; font-size: .6rem; }
+        .mockup-screen .auth-form { gap: .5rem; }
+        .mockup-screen .auth-field { gap: .2rem; }
+        .mockup-screen .auth-field label,
+        .mockup-screen .form-group label { font-size: .65rem; }
+        .mockup-screen .auth-field input,
+        .mockup-screen .auth-field select { min-height: 1.8rem; padding: .3rem .45rem; font-size: .7rem; }
+        .mockup-screen .btn { min-height: 1.8rem; padding: .35rem .65rem; font-size: .65rem; }
+        .mockup-screen .auth-summary > div { grid-template-columns: .8fr 1.2fr; gap: .4rem; padding: .45rem; font-size: .65rem; }
+        .mockup-screen .page-heading { align-items: flex-start; margin-bottom: .75rem; }
+        .mockup-screen .page-heading h1 { font-size: 1.1rem; }
+        .mockup-screen .page-heading p,
+        .mockup-screen .muted { font-size: .65rem; }
+        .mockup-screen .card { padding: .75rem; }
+        .mockup-screen .card__header { margin-bottom: .5rem; }
+        .mockup-screen .card__header h2 { font-size: .85rem; }
+        .mockup-screen .data-table { min-width: 30rem; font-size: .65rem; }
+        .mockup-screen .data-table th,
+        .mockup-screen .data-table td { padding: .45rem; }
+        .mockup-screen .empty-state { min-height: 10rem; padding: .75rem; }
+        .mockup-screen .empty-state__icon { width: 2.5rem; height: 2.5rem; margin-bottom: .5rem; }
+        .mockup-screen .empty-state h3 { font-size: .85rem; }
+        .mockup-screen .empty-state p { margin-bottom: .5rem; font-size: .65rem; }
+        .mockup-screen .welcome-hero { min-height: 14rem; grid-template-columns: 1.2fr .8fr; gap: .5rem; padding: 1rem; }
+        .mockup-screen .welcome-hero h1 { font-size: 1.25rem; }
+        .mockup-screen .welcome-hero__copy { margin-bottom: .75rem; font-size: .7rem; }
+        .mockup-screen .welcome-hero__art { width: 6rem; }
+        .mockup-screen .data-list > div { padding: .55rem; }
+        .mockup-screen .data-list dt { font-size: .55rem; }
+        .mockup-screen .data-list dd { font-size: .7rem; }
+        .mockup-note { margin: .5rem 0 0; color: var(--color-text-muted); font-size: .75rem; }
+        .placeholder-box { display: grid; min-height: 10rem; place-items: center; padding: 1rem; border: 1px dashed var(--color-border); border-radius: var(--radius-md); color: var(--color-text-muted); text-align: center; }
+        @media (max-width: 600px) {
+            body { padding: 1rem 0; }
+            .mockup-screen { padding: .5rem; }
+            .mockup-screen .auth-layout { grid-template-columns: 1fr; }
+            .mockup-screen .auth-aside { display: none; }
+            .mockup-screen .welcome-hero { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<main class="mockup-board">
+    <header class="page-heading">
+        <div>
+            <span class="eyebrow">Références visuelles</span>
+            <h1>Maquettes Serein</h1>
+            <p>Planche de composants et d'écrans reliée à la feuille de style de l'application. Les cadres « Concept » illustrent des modules qui ne sont pas encore présents dans le projet.</p>
+        </div>
+    </header>
+
+    <div class="mockup-grid">
+        <article class="mockup-frame">
+            <header class="mockup-frame__heading"><h2>Connexion</h2><span class="badge">Authentification</span></header>
+            <div class="mockup-screen">
+                <div class="auth-layout">
+                    <aside class="auth-aside"><div class="auth-aside__art" aria-hidden="true">♡</div><div><h2>Prendre soin, simplement.</h2><p>Un espace de travail clair et bienveillant.</p></div></aside>
+                    <section class="auth-card">
+                        <div class="auth-heading"><span class="eyebrow">Espace équipe</span><h1>Connexion</h1><p class="muted">Accédez à votre espace.</p></div>
+                        <div class="auth-form"><div class="auth-field"><label>Nom d'utilisateur ou courriel</label><input disabled placeholder="Votre identifiant"></div><div class="auth-field"><label>Mot de passe</label><input disabled type="password" placeholder="••••••••"></div><span class="btn btn--primary">Se connecter</span></div>
+                    </section>
+                </div>
+            </div>
+        </article>
+
+        <article class="mockup-frame">
+            <header class="mockup-frame__heading"><h2>Création de compte</h2><span class="badge">Authentification</span></header>
+            <div class="mockup-screen">
+                <div class="auth-layout">
+                    <aside class="auth-aside"><div class="auth-aside__art" aria-hidden="true">♡</div><div><h2>Prendre soin, simplement.</h2><p>Un espace de travail clair et bienveillant.</p></div></aside>
+                    <section class="auth-card">
+                        <div class="auth-heading"><span class="eyebrow">Administration</span><h1>Créer un compte</h1><p class="muted">Informations du nouvel utilisateur.</p></div>
+                        <div class="auth-form"><div class="auth-field"><label>Nom d'utilisateur</label><input disabled placeholder="Nom d'utilisateur"></div><div class="auth-field"><label>Adresse e-mail</label><input disabled placeholder="nom@clinique.test"></div><div class="auth-field"><label>Mot de passe initial</label><input disabled type="password" placeholder="••••••••"></div><span class="btn btn--primary">Créer le compte</span></div>
+                    </section>
+                </div>
+            </div>
+        </article>
+
+        <article class="mockup-frame">
+            <header class="mockup-frame__heading"><h2>Validation de compte</h2><span class="badge">Authentification</span></header>
+            <div class="mockup-screen">
+                <div class="auth-layout">
+                    <aside class="auth-aside"><div class="auth-aside__art" aria-hidden="true">♡</div><div><h2>Prendre soin, simplement.</h2><p>Un espace de travail clair et bienveillant.</p></div></aside>
+                    <section class="auth-card">
+                        <div class="auth-heading"><span class="eyebrow">Dernière étape</span><h1>Vérifier le compte</h1><p class="muted">Vérifiez les informations avant confirmation.</p></div>
+                        <dl class="auth-summary"><div><dt>Nom d'utilisateur</dt><dd>Valeur du formulaire</dd></div><div><dt>Adresse e-mail</dt><dd>Valeur du formulaire</dd></div><div><dt>Rôle</dt><dd>Rôle choisi</dd></div></dl>
+                        <div class="form-actions"><span class="btn btn--primary">Confirmer</span><span class="btn btn--secondary">Modifier</span></div>
+                    </section>
+                </div>
+            </div>
+        </article>
+
+        <article class="mockup-frame">
+            <header class="mockup-frame__heading"><h2>Accueil / tableau de bord</h2><span class="badge">Route existante</span></header>
+            <div class="mockup-screen">
+                <section class="welcome-hero">
+                    <div><span class="eyebrow">Bienvenue à la clinique</span><h1>Des soins bien organisés, pour chaque compagnon.</h1><p class="welcome-hero__copy">Bienvenue dans la gestion de votre clinique vétérinaire.</p><span class="btn btn--primary">Consulter les clients</span></div>
+                    <div class="welcome-hero__art" aria-hidden="true">♡</div>
+                </section>
+            </div>
+            <p class="mockup-note">Aucun indicateur chiffré n'est suggéré : le contrôleur d'accueil ne fournit pas de métriques.</p>
+        </article>
+
+        <article class="mockup-frame">
+            <header class="mockup-frame__heading"><h2>Liste des clients</h2><span class="badge">Route existante</span></header>
+            <div class="mockup-screen">
+                <header class="page-heading"><div><span class="eyebrow">Dossiers de la clinique</span><h1>Clients</h1><p>Coordonnées des clients enregistrés.</p></div><span class="btn btn--primary">Nouveau client</span></header>
+                <section class="card"><div class="card__header"><h2>Répertoire des clients</h2><span class="count-badge">Nombre réel</span></div><div class="empty-state"><span class="empty-state__icon" aria-hidden="true">♡</span><h3>Aucun client enregistré</h3><p>Les dossiers apparaissent ici lorsqu'ils existent.</p><span class="btn btn--primary">Créer un dossier</span></div></section>
+            </div>
+        </article>
+
+        <article class="mockup-frame">
+            <header class="mockup-frame__heading"><h2>Liste des animaux</h2><span class="badge badge--warning">Concept</span></header>
+            <div class="mockup-screen">
+                <header class="page-heading"><div><span class="eyebrow">Projet de module</span><h1>Animaux</h1><p>Structure visuelle proposée pour une future liste.</p></div><span class="btn btn--primary">Action à définir</span></header>
+                <section class="card"><div class="empty-state"><span class="empty-state__icon" aria-hidden="true">♡</span><h3>Aucun animal affiché</h3><p>Maquette uniquement : aucune route ni donnée animale n'existe actuellement.</p></div></section>
+            </div>
+            <p class="mockup-note">Proposition visuelle sans données fictives ni action reliée.</p>
+        </article>
+
+        <article class="mockup-frame">
+            <header class="mockup-frame__heading"><h2>Consultations</h2><span class="badge badge--warning">Concept</span></header>
+            <div class="mockup-screen">
+                <header class="page-heading"><div><span class="eyebrow">Projet de module</span><h1>Consultations</h1><p>Structure visuelle proposée pour un futur suivi des visites.</p></div></header>
+                <section class="card"><div class="empty-state"><span class="empty-state__icon" aria-hidden="true">♡</span><h3>Aucune consultation affichée</h3><p>Maquette uniquement : aucun traitement de consultation n'existe actuellement.</p></div></section>
+            </div>
+            <p class="mockup-note">Aucune date, aucun animal et aucune consultation de démonstration ne sont inventés.</p>
+        </article>
+
+        <article class="mockup-frame">
+            <header class="mockup-frame__heading"><h2>Détail client / animal</h2><span class="badge">Client existant · animal conceptuel</span></header>
+            <div class="mockup-screen">
+                <header class="page-heading"><div><span class="eyebrow">Dossier</span><h1>Nom du dossier</h1><p>Repère de hiérarchie et de navigation.</p></div><span class="btn btn--secondary">Modifier</span></header>
+                <section class="card"><div class="card__header"><h2>Informations</h2><span class="badge badge--info">Dossier</span></div><dl class="data-list"><div><dt>Nom</dt><dd>Valeur réelle à afficher</dd></div><div><dt>Coordonnées</dt><dd>—</dd></div><div><dt>Animal associé</dt><dd>À définir dans le futur module</dd></div><div><dt>Historique</dt><dd>À définir dans le futur module</dd></div></dl></section>
+            </div>
+        </article>
+    </div>
+</main>
+</body>
+</html>
