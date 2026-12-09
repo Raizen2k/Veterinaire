@@ -39,4 +39,56 @@ public function __construct(SimplePdo $db)
         return $utilisateur ?: null;
 
     }
+
+
+public function creer(
+    string $nomUtilisateur,
+    string $courriel,
+    string $motDePasseHash,
+    int $roleId
+): bool {
+    // Vérifier si le nom d'utilisateur ou l'e-mail existe déjà
+    $sql = "
+        SELECT id
+        FROM utilisateur
+        WHERE nom_utilisateur = :nom
+           OR courriel = :courriel
+        LIMIT 1
+    ";
+
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([
+        'nom' => $nomUtilisateur,
+        'courriel' => $courriel
+    ]);
+
+    if ($stmt->fetch(\PDO::FETCH_ASSOC)) {
+        return false;
+    }
+
+    // Créer le compte
+    $sql = "
+        INSERT INTO utilisateur (
+            nom_utilisateur,
+            courriel,
+            mot_de_passe,
+            role_id
+        ) VALUES (
+            :nom,
+            :courriel,
+            :mot_de_passe,
+            :role_id
+        )
+    ";
+
+    $stmt = $this->db->prepare($sql);
+
+    return $stmt->execute([
+        'nom' => $nomUtilisateur,
+        'courriel' => $courriel,
+        'mot_de_passe' => $motDePasseHash,
+        'role_id' => $roleId
+    ]);
+}
+
 }

@@ -1,0 +1,36 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Validation du compte</title>
+</head>
+<body>
+    <h1>Vérification du nouveau compte</h1>
+
+    <p>Veuillez vérifier les informations avant de confirmer la création.</p>
+
+    <p>
+        <strong>Nom d'utilisateur :</strong>
+        {{ nom_utilisateur }}
+    </p>
+
+    <p>
+        <strong>Adresse e-mail :</strong>
+        {{ courriel }}
+    </p>
+
+    <p>
+        <strong>Rôle :</strong>
+        {{ role }}
+    </p>
+
+    <form method="POST" action="{{ base_url }}utilisateurs/confirmer">
+        <button type="submit">Confirmer la création</button>
+    </form>
+
+    <a href="{{ base_url }}utilisateurs/nouveau">
+        Modifier les informations
+    </a>
+</body>
+</html>
