@@ -152,16 +152,30 @@ Le cahier des charges décrit le rôle général de chaque profil, mais laisse l
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Inscription | [x] | 08/12/26 | ETU 1 |
-| Connexion avec mot de passe haché | [x] | 08/12/26 | ETU 1 |
-| Déconnexion | [x] | 08/12/26 | ETU 1 |
+| Inscription | [x] | 08/12/2026 | ETU 1 |
+| Connexion avec mot de passe haché | [x] | 08/12/2026 | ETU 1 |
+| Déconnexion | [x] | 08/12/2026 | ETU 1 |
 | Protection des pages selon le rôle | [] | … | … |
-| Contrôle des droits sur chaque route | [ ] | … | … |
+| Contrôle des droits sur chaque route | [x] | 09/12/2026 | ETU 1 |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
-…
-
+Test 1 : Accès direct à une page sans authentification
+- Action : accéder directement à http://localhost:8000/clients sans être connecté.
+- Résultat : redirection automatique vers la page de connexion.
+- Statut : réussi.
+Test 2 : Accès à une page réservée à l'administrateur
+- Action : se connecter avec un compte vétérinaire, puis accéder à /posts.
+- Résultat : accès refusé avec une erreur HTTP 403.
+- Statut : réussi.
+Test 3 : Création de compte
+- Action : créer un compte utilisateur avec le rôle Accueil, puis confirmer sa création.
+- Résultat : compte enregistré dans SQLite et connexion possible avec les nouveaux identifiants.
+- Statut : réussi.
+Test 4 : Modification directe de l'URL
+- Action : tenter d'accéder directement à une route protégée sans disposer des autorisations nécessaires.
+- Résultat : les middlewares empêchent l'accès non autorisé.
+- Statut : réussi.
 ---
 
 ## Étape 8 : Maquettes et retours visuels

@@ -1,25 +1,32 @@
+{% extends 'layout.twig' %}
 
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>Connexion</title>
-</head>
-<body>
-    <h1>Connexion</h1>
+{% block title %}Connexion — Clinique vétérinaire{% endblock %}
 
-    <form method="POST" action="{{ base_url }}login">
-        <div>
-            <label for="identifiant">Nom d'utilisateur ou courriel</label>
-            <input type="text" id="identifiant" name="identifiant" required>
+{% block head %}
+    <link rel="stylesheet" href="{{ base_url }}css/auth.css">
+{% endblock %}
+
+{% block body %}
+<section class="auth-page" aria-labelledby="auth-title">
+    <div class="card auth-card">
+        <div class="auth-heading">
+            <h1 id="auth-title">Connexion</h1>
+            <p class="muted">Accédez à votre espace de la clinique vétérinaire.</p>
         </div>
 
-        <div>
-            <label for="mot_de_passe">Mot de passe</label>
-            <input type="password" id="mot_de_passe" name="mot_de_passe" required>
-        </div>
+        <form class="auth-form" method="POST" action="{{ base_url }}login">
+            <div class="auth-field">
+                <label for="identifiant">Nom d'utilisateur ou courriel</label>
+                <input type="text" id="identifiant" name="identifiant" autocomplete="username" required>
+            </div>
 
-        <button type="submit">Se connecter</button>
-    </form>
-</body>
-</html>
+            <div class="auth-field">
+                <label for="mot_de_passe">Mot de passe</label>
+                <input type="password" id="mot_de_passe" name="mot_de_passe" autocomplete="current-password" required>
+            </div>
+
+            <button type="submit">Se connecter</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

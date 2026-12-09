@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Middleware;
 
+use App\Security\InternalRedirect;
 use flight\Engine;
 use flight\Session;
 
@@ -25,6 +26,17 @@ class AuthMiddleware
         $userId = $this->session->get('user_id');
 
         if ($userId === null) {
+            $request = $this->app->request();
+            $returnUrl = $request->method === 'GET'
+                ? InternalRedirect::sanitize($request->url)
+                : null;
+
+            if ($returnUrl === null) {
+                $this->session->delete('auth_return_to');
+            } else {
+                $this->session->set('auth_return_to', $returnUrl);
+            }
+
             $this->app->redirect('/login');
             exit;
         }

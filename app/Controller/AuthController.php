@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Model\Utilisateur;
+use App\Security\InternalRedirect;
 use flight\Engine;
 use flight\Session;
 
@@ -28,8 +29,9 @@ class AuthController
 
     public function seConnecter(): void
     {
-        $identifiant = $this->app->request()->data['identifiant'];
-        $motDePasse = $this->app->request()->data['mot_de_passe'];
+        $request = $this->app->request();
+        $identifiant = $request->data['identifiant'];
+        $motDePasse = $request->data['mot_de_passe'];
 
         $utilisateur = $this->utilisateurModel->findByIdentifiant($identifiant);
 
@@ -37,6 +39,10 @@ class AuthController
             $this->app->halt(401, 'Identifiant ou mot de passe incorrect.');
             return;
         }
+
+        $returnUrl = InternalRedirect::sanitize($this->session->get('auth_return_to')) ?? '/';
+        $this->session->delete('auth_return_to');
+
         // Regenerer l'identifiant de session
         $this->session->regenerate(true);
 
@@ -45,9 +51,7 @@ class AuthController
         $this->session->set('user_role', $utilisateur['role']);
         $this->session->set('user_nom_utilisateur', $utilisateur['nom_utilisateur']);
 
-        echo 'Connexion reussi . Bienvenue depuis la session ' . $this->session->get('user_nom_utilisateur') . ' avec le role ' . $this->session->get('user_role');
-
-        var_dump($this->session->getAll());
+        $this->app->redirect($returnUrl);
     }
 
     public function seDeconnecter(): void
