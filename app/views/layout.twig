@@ -25,13 +25,21 @@
                     <small>Soins &amp; gestion</small>
                 </span>
             </a>
-            <nav class="app-nav" aria-label="Navigation principale">
-                <a class="app-nav__link" href="{{ base_url }}">Accueil</a>
-                {% if database_enabled %}
-                    <a class="app-nav__link" href="{{ base_url }}clients">Clients</a>
-                {% endif %}
-            </nav>
+            <button
+                class="app-sidebar-toggle"
+                type="button"
+                aria-controls="app-sidebar"
+                aria-expanded="false"
+                aria-label="Ouvrir la navigation"
+                data-sidebar-toggle
+            >
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+                <span>Menu</span>
+            </button>
             {% if user_id is defined and user_id is not null %}
+                {% set accountName = user_nom_utilisateur|default('Utilisateur') %}
                 {% set roleLabel = user_role|default('') %}
                 {% if roleLabel == 'administrateur' %}
                     {% set roleLabel = 'Administrateur' %}
@@ -40,27 +48,107 @@
                 {% elseif roleLabel == 'accueil' %}
                     {% set roleLabel = 'Accueil' %}
                 {% endif %}
-                <div class="app-account" aria-label="Compte connecté">
-                    <span class="app-account__avatar" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none">
-                            <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" stroke="currentColor" stroke-width="1.7"/>
-                            <path d="M4.5 20a7.5 7.5 0 0 1 15 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                <details class="app-account" data-account-dropdown>
+                    <summary
+                        class="app-account__trigger"
+                        aria-label="Menu du compte de {{ accountName|e }}"
+                        aria-expanded="false"
+                        aria-haspopup="true"
+                        aria-controls="app-account-menu"
+                        data-account-trigger
+                    >
+                        <span class="app-account__avatar" aria-hidden="true">
+                            {{ accountName|slice(0, 1)|upper|e }}
+                        </span>
+                        <span class="app-account__trigger-identity">
+                            <strong>{{ accountName|e }}</strong>
+                            <small>{{ roleLabel|e }}</small>
+                        </span>
+                        <svg class="app-account__chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                            <path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
-                    </span>
-                    <span class="app-account__identity">
-                        <strong>{{ user_nom_utilisateur|default('Utilisateur')|e }}</strong>
-                        <small>{{ roleLabel|e }}</small>
-                    </span>
-                    <a class="app-nav__link app-nav__logout" href="{{ base_url }}logout">Se déconnecter</a>
-                </div>
+                    </summary>
+                    <div class="app-account__menu" id="app-account-menu" data-account-menu>
+                        <div class="app-account__identity">
+                            <span class="app-account__avatar app-account__avatar--menu" aria-hidden="true">
+                                {{ accountName|slice(0, 1)|upper|e }}
+                            </span>
+                            <span class="app-account__identity-copy">
+                                <strong>{{ accountName|e }}</strong>
+                                <small>{{ roleLabel|e }}</small>
+                            </span>
+                        </div>
+                        <a class="app-nav__link app-nav__logout" href="{{ base_url }}logout">
+                            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                <path d="M9 3.5H4.5v13H9M11.5 6.5 15 10l-3.5 3.5M7 10h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            Se déconnecter
+                        </a>
+                    </div>
+                </details>
             {% else %}
                 <a class="app-nav__link app-nav__login" href="{{ base_url }}login">Se connecter</a>
             {% endif %}
         </div>
     </header>
-    <main class="app-main">
-        {% block body %}{% endblock %}
-    </main>
+    {% set activePath = current_path|default('/') %}
+    <div class="app-shell">
+        <aside class="app-sidebar" id="app-sidebar" data-sidebar>
+            <nav class="app-sidebar__panel" aria-label="Navigation principale">
+                <span class="app-sidebar__eyebrow">Navigation</span>
+                <a
+                    class="app-sidebar__link{% if activePath == '/' %} is-active{% endif %}"
+                    href="{{ base_url }}"
+                    {% if activePath == '/' %}aria-current="page"{% endif %}
+                >
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="m3.5 10 8.5-7 8.5 7v10.5h-6v-6h-5v6h-6V10Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>Accueil</span>
+                </a>
+                {% if database_enabled and user_id is defined and user_id is not null and user_role == 'administrateur' %}
+                    {% set clientsActive = activePath == '/clients' or activePath starts with '/clients/' %}
+                    <a
+                        class="app-sidebar__link{% if clientsActive %} is-active{% endif %}"
+                        href="{{ base_url }}clients"
+                        {% if clientsActive %}aria-current="page"{% endif %}
+                    >
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M16 20v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20m7-9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm6-7.5a4 4 0 0 1 0 7.7m2 3.3h1a4 4 0 0 1 4 4V20" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                        </svg>
+                        <span>Clients</span>
+                    </a>
+                {% endif %}
+                {% if user_id is not null and user_role == 'administrateur' %}
+                    {% set usersActive = activePath starts with '/utilisateurs' %}
+                    <section class="app-sidebar__section" aria-labelledby="users-navigation-title">
+                        <h2 class="app-sidebar__section-title" id="users-navigation-title">Gestion des utilisateurs</h2>
+                        <a
+                            class="app-sidebar__link{% if usersActive %} is-active{% endif %}"
+                            href="{{ base_url }}utilisateurs/nouveau"
+                            {% if usersActive %}aria-current="page"{% endif %}
+                        >
+                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <path d="M15 20v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20m7-9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm10-2v6m-3-3h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                            </svg>
+                            <span>Créer un utilisateur</span>
+                        </a>
+                    </section>
+                {% endif %}
+                {% if user_id is not defined or user_id is null %}
+                    <a class="app-sidebar__link" href="{{ base_url }}login">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M13 4h6v16h-6m-2-4 4-4-4-4m4 4H3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span>Se connecter</span>
+                    </a>
+                {% endif %}
+            </nav>
+        </aside>
+        <main class="app-main">
+            {% block body %}{% endblock %}
+        </main>
+    </div>
     <script src="{{ base_url }}js/app.js" defer></script>
 </body>
 </html>

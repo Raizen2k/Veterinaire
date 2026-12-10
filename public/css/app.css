@@ -236,13 +236,72 @@ h3 {
     text-decoration: none;
 }
 
+.app-sidebar-toggle {
+    display: none;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 0.5rem 0.85rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    color: var(--color-primary-strong);
+    cursor: pointer;
+    font: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: 650;
+}
+
+.app-sidebar-toggle:hover {
+    background: var(--color-primary-soft);
+}
+
+.app-sidebar-toggle svg {
+    width: 1.15rem;
+    height: 1.15rem;
+}
+
 .app-account {
+    position: relative;
     display: inline-flex;
     min-width: 0;
     align-items: center;
-    gap: var(--space-3);
     padding-left: var(--space-4);
     border-left: 1px solid var(--color-border);
+}
+
+.app-account__trigger {
+    display: inline-flex;
+    min-height: 3rem;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: 0.25rem 0.75rem 0.25rem 0.3rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.app-account__trigger,
+.app-account__trigger::-webkit-details-marker {
+    list-style: none;
+}
+
+.app-account__trigger::-webkit-details-marker {
+    display: none;
+}
+
+.app-account__trigger:hover {
+    border-color: var(--color-border);
+    background: var(--color-surface-soft);
+    color: var(--color-primary-strong);
+}
+
+.app-account__trigger:focus-visible {
+    outline-offset: 3px;
 }
 
 .app-account__avatar {
@@ -255,6 +314,9 @@ h3 {
     border-radius: 50%;
     background: var(--color-primary-soft);
     color: var(--color-primary-strong);
+    font-size: var(--font-size-md);
+    font-weight: 750;
+    letter-spacing: 0.02em;
 }
 
 .app-account__avatar svg {
@@ -262,14 +324,15 @@ h3 {
     height: 1.35rem;
 }
 
-.app-account__identity {
+.app-account__trigger-identity {
     display: grid;
-    max-width: 12rem;
+    max-width: 10rem;
     gap: 0.05rem;
+    text-align: left;
     line-height: 1.25;
 }
 
-.app-account__identity strong {
+.app-account__trigger-identity strong {
     overflow: hidden;
     color: var(--color-text);
     font-size: var(--font-size-sm);
@@ -277,9 +340,88 @@ h3 {
     white-space: nowrap;
 }
 
-.app-account__identity small {
+.app-account__trigger-identity small {
     color: var(--color-text-muted);
     font-size: var(--font-size-xs);
+}
+
+.app-account__chevron {
+    width: 1rem;
+    height: 1rem;
+    transition: transform var(--transition-fast);
+}
+
+.app-account__trigger[aria-expanded="true"] .app-account__chevron {
+    transform: rotate(180deg);
+}
+
+.app-account__menu {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + var(--space-3));
+    right: 0;
+    width: min(18rem, calc(100vw - 2rem));
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-raised);
+}
+
+.app-account:not([open]) .app-account__menu {
+    display: none;
+}
+
+.app-account__identity {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-1);
+    padding: 0 var(--space-2) var(--space-4);
+    line-height: 1.4;
+}
+
+.app-account__avatar--menu {
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-right: var(--space-2);
+}
+
+.app-account__identity-copy {
+    display: grid;
+    min-width: 0;
+    gap: var(--space-1);
+}
+
+.app-account__identity-copy strong {
+    color: var(--color-text);
+    font-size: var(--font-size-md);
+    overflow-wrap: anywhere;
+}
+
+.app-account__identity-copy small {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+}
+
+.app-account__menu .app-nav__logout {
+    width: 100%;
+    justify-content: center;
+    border-color: #efc8ca;
+    background: var(--color-danger-soft);
+    color: var(--color-danger);
+}
+
+.app-account__menu .app-nav__logout:hover {
+    border-color: var(--color-danger);
+    background: var(--color-danger);
+    color: var(--color-surface);
+}
+
+.app-account__logout-icon,
+.app-account__menu .app-nav__logout svg {
+    width: 1.1rem;
+    height: 1.1rem;
 }
 
 .app-nav__login {
@@ -302,10 +444,91 @@ h3 {
     background: var(--color-primary-soft);
 }
 
-.app-main {
+.app-shell {
+    display: grid;
     width: min(100% - 3rem, var(--content-width));
     min-height: calc(100vh - var(--header-height));
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: var(--space-8);
     margin: 0 auto;
+}
+
+.app-sidebar {
+    min-width: 0;
+    padding: var(--space-8) 0;
+}
+
+.app-sidebar__panel {
+    position: sticky;
+    top: var(--space-6);
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: rgb(255 255 255 / 90%);
+    box-shadow: var(--shadow-card);
+}
+
+.app-sidebar__eyebrow {
+    padding: var(--space-2) var(--space-3);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.app-sidebar__link {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 0.65rem 0.8rem;
+    border-radius: var(--radius-md);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    font-weight: 650;
+    transition: background-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+}
+
+.app-sidebar__link:hover {
+    background: var(--color-surface-soft);
+    color: var(--color-primary-strong);
+    text-decoration: none;
+    transform: translateX(2px);
+}
+
+.app-sidebar__link.is-active {
+    background: var(--color-primary-soft);
+    color: var(--color-primary-strong);
+}
+
+.app-sidebar__link svg {
+    width: 1.2rem;
+    height: 1.2rem;
+    flex: 0 0 auto;
+}
+
+.app-sidebar__section {
+    display: grid;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-border);
+}
+
+.app-sidebar__section-title {
+    margin: 0;
+    padding: 0 var(--space-3) var(--space-1);
+    color: var(--color-text);
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    letter-spacing: 0;
+}
+
+.app-main {
+    min-width: 0;
     padding: var(--space-10) 0 var(--space-16);
 }
 
@@ -935,6 +1158,45 @@ table td {
     color: var(--color-text-muted);
 }
 
+.error-403 {
+    display: grid;
+    max-width: 48rem;
+    justify-items: center;
+    gap: var(--space-4);
+    margin: 0 auto;
+    text-align: center;
+}
+
+.error-403__illustration {
+    display: grid;
+    width: clamp(8rem, 24vw, 11rem);
+    aspect-ratio: 1;
+    place-items: center;
+    border: 1px solid #cfe2d9;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffffff, var(--color-primary-soft));
+    color: var(--color-primary-strong);
+}
+
+.error-403__illustration svg {
+    width: 78%;
+    height: 78%;
+}
+
+.error-403 h1 {
+    margin: 0;
+}
+
+.error-403 p {
+    max-width: 34rem;
+    margin: 0;
+    color: var(--color-text-muted);
+}
+
+.error-403 .badge {
+    margin-bottom: calc(var(--space-2) * -1);
+}
+
 .data-list {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1086,8 +1348,8 @@ table td {
         flex-wrap: wrap;
     }
 
-    .app-nav {
-        justify-content: flex-start;
+    .app-sidebar-toggle {
+        display: inline-flex;
     }
 
     .app-account {
@@ -1095,8 +1357,13 @@ table td {
         border-left: 0;
     }
 
-    .app-main {
+    .app-shell {
         width: min(100% - 2rem, var(--content-width));
+        grid-template-columns: 13rem minmax(0, 1fr);
+        gap: var(--space-6);
+    }
+
+    .app-main {
         padding-top: var(--space-8);
     }
 
@@ -1117,24 +1384,26 @@ table td {
         padding: var(--space-4) 0;
     }
 
-    .app-nav {
-        width: 100%;
-        justify-content: flex-start;
-        gap: var(--space-1);
-    }
-
     .app-account {
         align-self: flex-start;
     }
 
-    .app-nav__link {
-        min-height: 2.25rem;
-        padding: 0.4rem 0.65rem;
-        font-size: var(--font-size-xs);
+    .app-shell {
+        display: flex;
+        flex-direction: column;
+        width: min(100% - 1.5rem, var(--content-width));
+        gap: 0;
+    }
+
+    .app-sidebar {
+        padding: var(--space-4) 0 0;
+    }
+
+    .app-sidebar__panel {
+        position: static;
     }
 
     .app-main {
-        width: min(100% - 1.5rem, var(--content-width));
         padding: var(--space-6) 0 var(--space-10);
     }
 

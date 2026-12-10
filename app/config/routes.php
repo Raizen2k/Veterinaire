@@ -44,7 +44,8 @@ $router->group('', function (Router $router) use ($config, $app, $session) {
             $router->post('/@id:[0-9]+/supprimer', [ClientController::class, 'deleteClient']);
 
         }, [
-            AuthMiddleware::class
+            AuthMiddleware::class,
+            new RoleMiddleware($app, $session, 'administrateur')
         ]);
 
         // Gestion des utilisateurs : administrateur uniquement
