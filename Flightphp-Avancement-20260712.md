@@ -155,7 +155,7 @@ Le cahier des charges décrit le rôle général de chaque profil, mais laisse l
 | Inscription | [x] | 08/12/2026 | ETU 1 |
 | Connexion avec mot de passe haché | [x] | 08/12/2026 | ETU 1 |
 | Déconnexion | [x] | 08/12/2026 | ETU 1 |
-| Protection des pages selon le rôle | [] | … | … |
+| Protection des pages selon le rôle | [x] | 10/12/2026 | ETU 01  |
 | Contrôle des droits sur chaque route | [x] | 09/12/2026 | ETU 1 |
 
 **Vérifications de sécurité réalisées (exemple : changer l'identifiant dans l'adresse) et résultats :**
@@ -197,10 +197,10 @@ Le contenu s’adapte à trois paliers (900 px et 680 px) : grilles et formulair
 
 ## Étape 9 : Jalon de fin de séance
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` expliquant comment installer et lancer le projet
-- [ ] Base SQLite créée par script
-- [ ] Liste des clients affichée depuis la base
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` expliquant comment installer et lancer le projet
+- [x] Base SQLite créée par script
+- [x] Liste des clients affichée depuis la base
 
 **Adresse du dernier commit : …**
 

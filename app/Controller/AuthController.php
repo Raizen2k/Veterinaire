@@ -8,6 +8,7 @@ use App\Model\Utilisateur;
 use App\Security\InternalRedirect;
 use flight\Engine;
 use flight\Session;
+use App\Controller\UtilisateurController;
 
 class AuthController
 {
@@ -30,13 +31,17 @@ class AuthController
     public function seConnecter(): void
     {
         $request = $this->app->request();
-        $identifiant = $request->data['identifiant'];
-        $motDePasse = $request->data['mot_de_passe'];
+        $identifiant = (string) ($request->data['identifiant'] ?? '');
+        $motDePasse = (string) ($request->data['mot_de_passe'] ?? '');
 
         $utilisateur = $this->utilisateurModel->findByIdentifiant($identifiant);
 
         if ($utilisateur === null || !password_verify($motDePasse, $utilisateur['mot_de_passe'])) {
-            $this->app->halt(401, 'Identifiant ou mot de passe incorrect.');
+            $this->app->response()->status(401);
+            $this->app->render('auth/login', [
+                'identifiant' => $identifiant,
+                'login_error' => 'Identifiant ou mot de passe incorrect.',
+            ]);
             return;
         }
 

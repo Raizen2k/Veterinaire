@@ -1,0 +1,65 @@
+
+{% extends 'layout.twig' %}
+
+{% block title %}Utilisateurs — Clinique vétérinaire{% endblock %}
+
+{% block body %}
+<div class="page-stack">
+    <header class="page-heading">
+        <div>
+            <span class="eyebrow">Administration</span>
+            <h1>Utilisateurs</h1>
+            <p>Gérez les comptes et les accès du personnel de la clinique.</p>
+        </div>
+        <a class="btn btn--primary" href="{{ base_url }}utilisateurs/nouveau">Nouvel utilisateur</a>
+    </header>
+
+    <section class="card" aria-labelledby="utilisateurs-title">
+        <div class="card__header">
+            <div>
+                <h2 id="utilisateurs-title">Répertoire des utilisateurs</h2>
+                <p class="muted">Les comptes enregistrés dans l'application.</p>
+            </div>
+            <span class="count-badge">
+                {{ utilisateurs|length }} utilisateur{% if utilisateurs|length > 1 %}s{% endif %}
+            </span>
+        </div>
+
+        {% if utilisateurs is empty %}
+            <div class="empty-state" role="status">
+                <span class="empty-state__icon" aria-hidden="true">👤</span>
+                <h3>Aucun utilisateur enregistré</h3>
+                <p>Les comptes créés apparaîtront ici.</p>
+                <a class="btn btn--primary" href="{{ base_url }}utilisateurs/nouveau">
+                    Créer un utilisateur
+                </a>
+            </div>
+        {% else %}
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Identifiant</th>
+                            <th scope="col">Courriel</th>
+                            <th scope="col">Rôle</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for utilisateur in utilisateurs %}
+                            <tr>
+                                <td>{{ utilisateur.nom_utilisateur }}</td>
+                                <td>{{ utilisateur.courriel }}</td>
+                                <td>{{ utilisateur.role|default('Non défini') }}</td>
+                                <td>
+                                    <span class="muted">Bientôt disponible</span>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

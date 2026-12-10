@@ -16,6 +16,7 @@ use App\Middleware\AuthMiddleware;
 use App\Middleware\RoleMiddleware;
 use App\Utils\DatabaseFactory;
 use flight\net\Router;
+use App\Controller\UtilisateurController;
 
 $router->group('', function (Router $router) use ($config, $app, $session) {
 
@@ -49,12 +50,13 @@ $router->group('', function (Router $router) use ($config, $app, $session) {
         ]);
 
         // Gestion des utilisateurs : administrateur uniquement
+        // Gestion des utilisateurs : administrateur uniquement
         $router->group('/utilisateurs', function (Router $router) {
 
+            $router->get('', [UtilisateurController::class, 'listeUtilisateur']);
+
             $router->get('/nouveau', [AuthController::class, 'afficherFormulaireCreation']);
-
             $router->post('/nouveau', [AuthController::class, 'creerCompte']);
-
             $router->post('/confirmer', [AuthController::class, 'confirmerCreation']);
 
         }, [

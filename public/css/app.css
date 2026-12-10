@@ -821,6 +821,21 @@ button:disabled {
     box-shadow: var(--focus-ring);
 }
 
+.auth-field input[aria-invalid="true"] {
+    border-color: var(--color-danger);
+}
+
+.auth-field input[aria-invalid="true"]:focus {
+    box-shadow: 0 0 0 3px rgb(173 65 71 / 16%);
+}
+
+.auth-field__error {
+    margin: 0;
+    color: var(--color-danger);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+}
+
 .form-actions {
     display: flex;
     flex-wrap: wrap;

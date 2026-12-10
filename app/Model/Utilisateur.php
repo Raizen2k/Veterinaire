@@ -91,4 +91,25 @@ public function creer(
     ]);
 }
 
+public function findAll(): array
+{
+    $sql = "
+        SELECT
+            u.id,
+            u.nom_utilisateur,
+            u.courriel,
+            u.role_id,
+            r.nom AS role
+        FROM utilisateur u
+        LEFT JOIN role r ON r.id = u.role_id
+        ORDER BY u.id DESC
+    ";
+
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute();
+
+    return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+}
+
+
 }
