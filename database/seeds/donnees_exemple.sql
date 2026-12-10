@@ -10,7 +10,7 @@ INSERT INTO role (id, nom) VALUES
     (3, 'accueil');
 
 INSERT INTO utilisateur (id, nom_utilisateur, courriel, mot_de_passe, role_id) VALUES
-    (1, 'admin', 'admin@clinique.test', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9ll1K8M5M6j0qM9q6T6z6', 1);
+    (1, 'admin', 'admin@clinique.test', '$2y$12$hIWFnOahwa6/67rXsjMiCO2Gvz8q4TqO9b9GMEfbIJvXAAjAoq9PK', 1);
 
 INSERT INTO client (id, nom, prenom, telephone, courriel, adresse) VALUES
     (1, 'Rakoto', 'Miora', '0340000001', 'miora@example.test', 'Antananarivo'),
