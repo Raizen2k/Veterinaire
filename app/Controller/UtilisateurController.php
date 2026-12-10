@@ -28,5 +28,25 @@ class UtilisateurController
             'utilisateurs' => $utilisateurs,
         ]);
     }
+
+
+    public function detailUtilisateur($id): void
+    {
+        $utilisateurModel = new Utilisateur($this->db);
+        $utilisateur = $utilisateurModel->findById((int) $id);
+
+        if ($utilisateur === null) {
+            $this->app->response()->status(404);
+            $this->app->render('errors/404', [
+                'message' => 'Utilisateur introuvable',
+            ]);
+            return;
+        }
+
+        $this->app->render('utilisateurs/detail', [
+            'utilisateur' => $utilisateur,
+        ]);
+    }
+
 }
 

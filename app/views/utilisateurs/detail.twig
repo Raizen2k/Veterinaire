@@ -1,0 +1,49 @@
+
+{% extends 'layout.twig' %}
+
+{% block title %}Détail utilisateur — Clinique vétérinaire{% endblock %}
+
+{% block body %}
+<div class="page-stack">
+    <header class="page-heading">
+        <div>
+            <span class="eyebrow">Administration</span>
+            <h1>Détail de l'utilisateur</h1>
+            <p>Informations du compte utilisateur.</p>
+        </div>
+        <a class="btn btn--ghost" href="{{ base_url }}utilisateurs">← Retour à la liste</a>
+    </header>
+
+    <section class="card">
+        <div class="card__header">
+            <div>
+                <h2>{{ utilisateur.nom_utilisateur }}</h2>
+                <p class="muted">Compte utilisateur #{{ utilisateur.id }}</p>
+            </div>
+            <span class="count-badge">{{ utilisateur.role|default('Non défini') }}</span>
+        </div>
+
+        <div class="detail-grid">
+            <div>
+                <span class="muted">Identifiant</span>
+                <p>{{ utilisateur.nom_utilisateur }}</p>
+            </div>
+
+            <div>
+                <span class="muted">Adresse e-mail</span>
+                <p>{{ utilisateur.courriel }}</p>
+            </div>
+
+            <div>
+                <span class="muted">Rôle</span>
+                <p>{{ utilisateur.role|default('Non défini') }}</p>
+            </div>
+
+            <div>
+                <span class="muted">Identifiant du rôle</span>
+                <p>{{ utilisateur.role_id }}</p>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

@@ -52,7 +52,7 @@
                                 <td>{{ utilisateur.courriel }}</td>
                                 <td>{{ utilisateur.role|default('Non défini') }}</td>
                                 <td>
-                                    <span class="muted">Bientôt disponible</span>
+                                    <a class="btn btn--ghost btn--sm" href="{{ base_url }}utilisateurs/{{ utilisateur.id }}">Détails</a>
                                 </td>
                             </tr>
                         {% endfor %}

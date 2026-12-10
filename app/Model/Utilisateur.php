@@ -112,4 +112,29 @@ public function findAll(): array
 }
 
 
+public function findById(int $id): ?array
+{
+    $sql = "
+        SELECT
+            u.id,
+            u.nom_utilisateur,
+            u.courriel,
+            u.role_id,
+            r.nom AS role
+        FROM utilisateur u
+        LEFT JOIN role r ON r.id = u.role_id
+        WHERE u.id = :id
+        LIMIT 1
+    ";
+
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute(['id' => $id]);
+
+    $utilisateur = $stmt->fetch(\PDO::FETCH_ASSOC);
+
+    return $utilisateur ?: null;
+}
+
+
+
 }

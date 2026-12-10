@@ -119,22 +119,38 @@
                         <span>Clients</span>
                     </a>
                 {% endif %}
-                {% if user_id is not null and user_role == 'administrateur' %}
-                    {% set usersActive = activePath starts with '/utilisateurs' %}
-                    <section class="app-sidebar__section" aria-labelledby="users-navigation-title">
-                        <h2 class="app-sidebar__section-title" id="users-navigation-title">Gestion des utilisateurs</h2>
-                        <a
-                            class="app-sidebar__link{% if usersActive %} is-active{% endif %}"
-                            href="{{ base_url }}utilisateurs/nouveau"
-                            {% if usersActive %}aria-current="page"{% endif %}
-                        >
-                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                <path d="M15 20v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20m7-9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm10-2v6m-3-3h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
-                            </svg>
-                            <span>Créer un utilisateur</span>
-                        </a>
-                    </section>
-                {% endif %}
+               
+{% if user_id is defined and user_id is not null and user_role == 'administrateur' %}
+    {% set usersActive = activePath starts with '/utilisateurs' %}
+    <section class="app-sidebar__section" aria-labelledby="users-navigation-title">
+        <h2 class="app-sidebar__section-title" id="users-navigation-title">
+            Gestion des utilisateurs
+        </h2>
+
+        <a
+            class="app-sidebar__link{% if activePath == '/utilisateurs' %} is-active{% endif %}"
+            href="{{ base_url }}utilisateurs"
+            {% if activePath == '/utilisateurs' %}aria-current="page"{% endif %}
+        >
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M16 20v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20m7-9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm6-7.5a4 4 0 0 1 0 7.7m2 3.3h1a4 4 0 0 1 4 4V20" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+            <span>Liste des utilisateurs</span>
+        </a>
+
+        <a
+            class="app-sidebar__link{% if activePath == '/utilisateurs/nouveau' %} is-active{% endif %}"
+            href="{{ base_url }}utilisateurs/nouveau"
+            {% if activePath == '/utilisateurs/nouveau' %}aria-current="page"{% endif %}
+        >
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M15 20v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20m7-9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm10-2v6m-3-3h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+            <span>Créer un utilisateur</span>
+        </a>
+    </section>
+{% endif %}
+
                 {% if user_id is not defined or user_id is null %}
                     <a class="app-sidebar__link" href="{{ base_url }}login">
                         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">

@@ -54,6 +54,7 @@ $router->group('', function (Router $router) use ($config, $app, $session) {
         $router->group('/utilisateurs', function (Router $router) {
 
             $router->get('', [UtilisateurController::class, 'listeUtilisateur']);
+            $router->get('/@id:[0-9]+', [UtilisateurController::class, 'detailUtilisateur']);
 
             $router->get('/nouveau', [AuthController::class, 'afficherFormulaireCreation']);
             $router->post('/nouveau', [AuthController::class, 'creerCompte']);
