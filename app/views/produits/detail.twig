@@ -10,7 +10,7 @@
             <span class="eyebrow">Détail du produit</span>
             <h1>{{ produit.nom }}</h1>
         </div>
-        {% if currentUser is defined and currentUser and currentUser.role == 'gestionnaire' %}
+        {% if currentUser is defined and currentUser and currentUser.role == 'administrateur' %}
             <div class="action-row">
                 <a class="btn btn--secondary" href="{{ base_url }}produits/{{ produit.id }}/modifier">Modifier</a>
                 <form data-submit-feedback data-confirm="Êtes-vous sûr de vouloir supprimer ce produit ?" method="post" action="{{ base_url }}produits/{{ produit.id }}/supprimer">

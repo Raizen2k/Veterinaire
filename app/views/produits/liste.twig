@@ -10,7 +10,7 @@
             <h1>Produits et prestations</h1>
             <p>Consultez les articles et services proposés par la clinique.</p>
         </div>
-        {% if currentUser is defined and currentUser and currentUser.role == 'gestionnaire' %}
+        {% if currentUser is defined and currentUser and currentUser.role == 'administrateur' %}
             <a class="btn btn--primary" href="{{ base_url }}produits/nouveau">+ Nouveau produit</a>
         {% endif %}
     </header>

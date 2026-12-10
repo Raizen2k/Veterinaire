@@ -52,11 +52,11 @@ $router->group('', function (Router $router) use ($config, $app, $session) {
             $router->get('', [ProduitController::class, 'listeProduits']);
             $router->get('/@id:[0-9]+', [ProduitController::class, 'detailProduit']);
 
-            $gestionnaireOnly = [new RoleMiddleware($app, $session, 'gestionnaire')];
-            $router->get('/nouveau', [ProduitController::class, 'newForm'])->addMiddleware($gestionnaireOnly);
-            $router->post('/nouveau', [ProduitController::class, 'createProduit'])->addMiddleware($gestionnaireOnly);
-            $router->get('/@id:[0-9]+/modifier', [ProduitController::class, 'editForm'])->addMiddleware($gestionnaireOnly);
-            $router->post('/@id:[0-9]+/modifier', [ProduitController::class, 'updateProduit'])->addMiddleware($gestionnaireOnly);
+            $adminOnly = [new RoleMiddleware($app, $session, 'administrateur')];
+            $router->get('/nouveau', [ProduitController::class, 'newForm'])->addMiddleware($adminOnly);
+            $router->post('/nouveau', [ProduitController::class, 'createProduit'])->addMiddleware($adminOnly);
+            $router->get('/@id:[0-9]+/modifier', [ProduitController::class, 'editForm'])->addMiddleware($adminOnly);
+            $router->post('/@id:[0-9]+/modifier', [ProduitController::class, 'updateProduit'])->addMiddleware($adminOnly);
         }, [AuthMiddleware::class]);
 
         // Gestion des utilisateurs : administrateur uniquement
