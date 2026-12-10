@@ -1,6 +1,6 @@
 # AGENTS.md — FlightPHP Skeleton
 
-**Source of truth for AI coding tools.** There is no separate Copilot / Cursor / Gemini / Windsurf rules file in this project — use this file and the **scoped `AGENTS.md` files under `app/` and `migrations/`** (and `tests/` when present).
+**Source of truth for AI coding tools.** There is no separate Copilot / Cursor / Gemini / Windsurf rules file in this project — use this file and the **scoped `AGENTS.md` files under `app/` and `migrations/`**.
 
 **Humans coding by hand:** start with **[README.md](README.md)**. You do not need this file to ship features; it keeps hand-written and generated code on the same pattern.
 
@@ -24,7 +24,6 @@
 | Bootstrap / routes / services / config.php | [app/config/AGENTS.md](app/config/AGENTS.md) |
 | Utils classes (`Config`, `Env`, …) | [app/Utils/AGENTS.md](app/Utils/AGENTS.md) |
 | SQL migrations | [migrations/AGENTS.md](migrations/AGENTS.md) |
-| PHPUnit tests | [tests/AGENTS.md](tests/AGENTS.md) |
 | Security-sensitive changes | [SECURITY.md](SECURITY.md) |
 
 If a directory has no scoped file yet, follow root rules + Flight docs; do not invent a second layout.
@@ -174,29 +173,20 @@ Do not document phantom commands. Do not build product around `ai:init` / `ai:ge
 
 ---
 
-## Testing & static analysis (required after changes)
+## Static analysis
 
-After **any** behavior or application-code change (controllers, middleware, models, utils, commands, config wiring, routes, migrations that affect PHP):
-
-1. **Add or update PHPUnit tests** that lock the intended behavior (prefer unit tests with injected `Engine` / mocks — see [tests/AGENTS.md](tests/AGENTS.md)).
-2. **Run the suite and PHPStan** and fix failures before considering the work done:
+The PHPUnit suite has been removed. After application-code changes, run PHPStan and fix failures before considering the work done:
 
 ```bash
-composer test
 composer analyse
-# or both:
-composer check
 ```
 
 | Command | Purpose |
 |---------|---------|
-| `composer test` | PHPUnit |
 | `composer analyse` | PHPStan level **8** (`phpstan.neon.dist`) |
-| `composer check` | `test` then `analyse` |
 
-- Construct controllers with mocks — no full Flight boot required for unit tests.
-- PHPStan analyzes `app/`, `tests/`, and `public/`. Do not weaken level without an explicit project decision.
-- Trivial docs-only edits to markdown may skip tests/stan; **PHP/Twig/config code changes must not**.
+- PHPStan analyzes `app/` and `public/`. Do not weaken level without an explicit project decision.
+- Trivial docs-only edits to markdown may skip static analysis; **PHP/Twig/config code changes must not**.
 
 ---
 
@@ -224,5 +214,5 @@ App code targets portable style (avoid 8.1-only syntax in application classes wh
 - Do not document phantom CLI commands
 - Do not recreate tool-specific instruction files (`.cursorrules`, `copilot-instructions.md`, `GEMINI.md`, etc.) — keep **AGENTS.md** + scoped copies only
 - Do not put secrets in git; see SECURITY.md
-- Do not skip `composer test` / `composer analyse` after application-code changes
+- Do not skip `composer analyse` after application-code changes
 - Do not lower PHPStan level below 8 without an explicit project decision

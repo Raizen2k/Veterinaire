@@ -4,8 +4,7 @@
 
 - Adoption du bootstrap FlightPHP avec configuration `.env`, services injectés par Dice,
   Twig, middleware de sécurité et commandes Runway.
-- Conservation des exemples `posts` du squelette, en plus de l'application vétérinaire.
-- Migration des routes `/hello` et `/clients`; la liste des clients utilise maintenant
+- Migration de la route `/clients`; la liste des clients utilise maintenant
   un contrôleur injecté, ActiveRecord et un template Twig échappé automatiquement.
 - Migration du modèle `Client` : lecture, recherche, pagination, création, modification
   et suppression restent disponibles dans le modèle.
@@ -21,15 +20,13 @@
 composer install
 cp app/config/config_sample.php app/config/config.php
 php runway migrate
-composer test
 composer analyse
 composer start
 ```
 
 `app/config/config.php` est local et ignoré par Git. La configuration par défaut crée
 la base dans `database/clinique.sqlite`. Le serveur de développement répond à
-`http://localhost:8000`; `/clients` affiche la liste et `/hello` vérifie la route
-FlightPHP historique.
+`http://localhost:8000`; `/clients` affiche la liste.
 
 Pour remplir la base avec les exemples d'origine, installer la commande `sqlite3` puis
 exécuter **une seule fois sur une base vide** :

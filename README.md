@@ -18,6 +18,8 @@ composer start
 Ouvrir ensuite `http://localhost:8000`. La route `/clients` affiche les clients;
 les données de démonstration peuvent être importées séparément.
 
+L'analyse statique PHPStan est disponible avec `composer analyse`.
+
 ## Règles de travail Git
 
 ### Branches

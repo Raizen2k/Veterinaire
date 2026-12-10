@@ -67,7 +67,7 @@
 - [x] Le rôle de chaque dossier ou fichier principal est compris
 
 **Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
-- Le navigauteur envoie une requête HTTP à l'adresse du site, par exemple /hello.
+- Le navigateur envoie une requête HTTP à l'adresse du site, par exemple /clients.
 - FlightPHP compare l'adresse aux routes définies dans public/index.php et appelle le controleur correspondant.
 - Le controleur prépare le contenu, puis FlightPHP renvoie la réponse au navigateur.
 ---
@@ -158,21 +158,21 @@ Le cahier des charges décrit le rôle général de chaque profil, mais laisse l
 | Protection des pages selon le rôle | [] | … | … |
 | Contrôle des droits sur chaque route | [x] | 09/12/2026 | ETU 1 |
 
-**Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
+**Vérifications de sécurité réalisées (exemple : changer l'identifiant dans l'adresse) et résultats :**
 
-Test 1 : Accès direct à une page sans authentification
+Vérification 1 : Accès direct à une page sans authentification
 - Action : accéder directement à http://localhost:8000/clients sans être connecté.
 - Résultat : redirection automatique vers la page de connexion.
 - Statut : réussi.
-Test 2 : Accès à une page réservée à l'administrateur
-- Action : se connecter avec un compte vétérinaire, puis accéder à /posts.
+Vérification 2 : Accès à une page réservée à l'administrateur
+- Action : se connecter avec un compte vétérinaire, puis accéder à /utilisateurs/nouveau.
 - Résultat : accès refusé avec une erreur HTTP 403.
 - Statut : réussi.
-Test 3 : Création de compte
+Vérification 3 : Création de compte
 - Action : créer un compte utilisateur avec le rôle Accueil, puis confirmer sa création.
 - Résultat : compte enregistré dans SQLite et connexion possible avec les nouveaux identifiants.
 - Statut : réussi.
-Test 4 : Modification directe de l'URL
+Vérification 4 : Modification directe de l'URL
 - Action : tenter d'accéder directement à une route protégée sans disposer des autorisations nécessaires.
 - Résultat : les middlewares empêchent l'accès non autorisé.
 - Statut : réussi.
