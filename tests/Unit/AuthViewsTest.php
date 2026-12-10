@@ -58,7 +58,71 @@ class AuthViewsTest extends TestCase
     }
 
     /**
-     * @param array<string, string> $data
+     * @dataProvider roleLabels
+     */
+    public function testHeaderShowsConnectedUserAndFrenchRoleLabel(string $role, string $label): void
+    {
+        $html = $this->render('welcome.twig', [
+            'user_id' => 12,
+            'user_nom_utilisateur' => 'Miora',
+            'user_role' => $role,
+            'message' => 'Bienvenue.',
+            'env' => 'testing',
+            'debug' => false,
+        ]);
+
+        $this->assertStringContainsString('Miora', $html);
+        $this->assertStringContainsString($label, $html);
+        $this->assertStringContainsString('aria-label="Compte connecté"', $html);
+        $this->assertStringContainsString('href="/logout">Se déconnecter</a>', $html);
+        $this->assertStringNotContainsString('>Se connecter</a>', $html);
+        $this->assertStringNotContainsString('Posts (exemple)', $html);
+        $this->assertStringNotContainsString('API (exemple)', $html);
+        $this->assertStringNotContainsString('Tester FlightPHP', $html);
+    }
+
+    /**
+     * @return array<string, array{0: string, 1: string}>
+     */
+    public function roleLabels(): array
+    {
+        return [
+            'administrator' => ['administrateur', 'Administrateur'],
+            'veterinarian' => ['veterinaire', 'Vétérinaire'],
+            'reception' => ['accueil', 'Accueil'],
+        ];
+    }
+
+    public function testHeaderOffersLoginLinkWhenSessionIsDisconnected(): void
+    {
+        $html = $this->render('welcome.twig', [
+            'message' => 'Bienvenue.',
+            'env' => 'testing',
+            'debug' => false,
+        ]);
+
+        $this->assertStringContainsString('href="/login">Se connecter</a>', $html);
+        $this->assertStringNotContainsString('aria-label="Compte connecté"', $html);
+        $this->assertStringNotContainsString('href="/logout">Se déconnecter</a>', $html);
+    }
+
+    public function testHeaderEscapesConnectedUsername(): void
+    {
+        $html = $this->render('welcome.twig', [
+            'user_id' => 12,
+            'user_nom_utilisateur' => '<script>alert(1)</script>',
+            'user_role' => 'accueil',
+            'message' => 'Bienvenue.',
+            'env' => 'testing',
+            'debug' => false,
+        ]);
+
+        $this->assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt;', $html);
+        $this->assertStringNotContainsString('<script>alert(1)</script>', $html);
+    }
+
+    /**
+     * @param array<string, mixed> $data
      */
     private function render(string $template, array $data = []): string
     {

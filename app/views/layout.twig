@@ -29,10 +29,33 @@
                 <a class="app-nav__link" href="{{ base_url }}">Accueil</a>
                 {% if database_enabled %}
                     <a class="app-nav__link" href="{{ base_url }}clients">Clients</a>
-                    <a class="app-nav__link" href="{{ base_url }}posts">Posts (exemple)</a>
-                    <a class="app-nav__link" href="{{ base_url }}api/posts">API (exemple)</a>
                 {% endif %}
             </nav>
+            {% if user_id is defined and user_id is not null %}
+                {% set roleLabel = user_role|default('') %}
+                {% if roleLabel == 'administrateur' %}
+                    {% set roleLabel = 'Administrateur' %}
+                {% elseif roleLabel == 'veterinaire' %}
+                    {% set roleLabel = 'Vétérinaire' %}
+                {% elseif roleLabel == 'accueil' %}
+                    {% set roleLabel = 'Accueil' %}
+                {% endif %}
+                <div class="app-account" aria-label="Compte connecté">
+                    <span class="app-account__avatar" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" stroke="currentColor" stroke-width="1.7"/>
+                            <path d="M4.5 20a7.5 7.5 0 0 1 15 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                    <span class="app-account__identity">
+                        <strong>{{ user_nom_utilisateur|default('Utilisateur')|e }}</strong>
+                        <small>{{ roleLabel|e }}</small>
+                    </span>
+                    <a class="app-nav__link app-nav__logout" href="{{ base_url }}logout">Se déconnecter</a>
+                </div>
+            {% else %}
+                <a class="app-nav__link app-nav__login" href="{{ base_url }}login">Se connecter</a>
+            {% endif %}
         </div>
     </header>
     <main class="app-main">

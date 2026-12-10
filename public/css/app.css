@@ -236,6 +236,72 @@ h3 {
     text-decoration: none;
 }
 
+.app-account {
+    display: inline-flex;
+    min-width: 0;
+    align-items: center;
+    gap: var(--space-3);
+    padding-left: var(--space-4);
+    border-left: 1px solid var(--color-border);
+}
+
+.app-account__avatar {
+    display: grid;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex: 0 0 auto;
+    place-items: center;
+    border: 1px solid #cfe2d9;
+    border-radius: 50%;
+    background: var(--color-primary-soft);
+    color: var(--color-primary-strong);
+}
+
+.app-account__avatar svg {
+    width: 1.35rem;
+    height: 1.35rem;
+}
+
+.app-account__identity {
+    display: grid;
+    max-width: 12rem;
+    gap: 0.05rem;
+    line-height: 1.25;
+}
+
+.app-account__identity strong {
+    overflow: hidden;
+    color: var(--color-text);
+    font-size: var(--font-size-sm);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.app-account__identity small {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+}
+
+.app-nav__login {
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-primary-strong);
+    font-weight: 700;
+}
+
+.app-nav__logout {
+    min-width: max-content;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-primary-strong);
+    font-weight: 700;
+}
+
+.app-nav__logout:hover {
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+}
+
 .app-main {
     width: min(100% - 3rem, var(--content-width));
     min-height: calc(100vh - var(--header-height));
@@ -1024,6 +1090,11 @@ table td {
         justify-content: flex-start;
     }
 
+    .app-account {
+        padding-left: 0;
+        border-left: 0;
+    }
+
     .app-main {
         width: min(100% - 2rem, var(--content-width));
         padding-top: var(--space-8);
@@ -1050,6 +1121,10 @@ table td {
         width: 100%;
         justify-content: flex-start;
         gap: var(--space-1);
+    }
+
+    .app-account {
+        align-self: flex-start;
     }
 
     .app-nav__link {
