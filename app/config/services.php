@@ -83,6 +83,8 @@ $twig->addGlobal('app_env', $config->env());
 $twig->addGlobal('database_enabled', DatabaseFactory::isEnabled($config));
 // Always trailing slash so {{ base_url }}clients joins correctly under subpaths
 $twig->addGlobal('base_url', $config->baseUrl());
+$currentPath = parse_url($app->request()->url, PHP_URL_PATH);
+$twig->addGlobal('current_path', is_string($currentPath) ? rtrim($currentPath, '/') ?: '/' : '/');
 
 // Map Flight render → Twig (single documented view path)
 $app->map('render', function (string $template, array $data = []) use ($app, $twig) {

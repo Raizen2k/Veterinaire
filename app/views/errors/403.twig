@@ -1,0 +1,22 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Accès refusé — Clinique vétérinaire{% endblock %}
+
+{% block body %}
+<section class="error-403 card" aria-labelledby="error-403-title">
+    <div class="error-403__illustration" aria-hidden="true">
+        <svg viewBox="0 0 160 160" fill="none">
+            <path d="m43 68-14-39 37 19a46 46 0 0 1 28 0l37-19-14 39a47 47 0 0 1 8 26c0 27-19 48-46 48S33 121 33 94c0-10 3-19 10-26Z" fill="#fff" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M57 83v2m46-2v2" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
+            <path d="m73 99 7 5 7-5" stroke="#d27b59" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M80 104v7m0 0c-5 7-12 8-18 5m18-5c5 7 12 8 18 5M48 99l-20-4m20 12-19 4m83-12 20-4m-20 16 19 4" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+            <path d="M58 132c7 5 14 7 22 7s15-2 22-7" stroke="#d27b59" stroke-width="5" stroke-linecap="round"/>
+            <path d="M72 131h16" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+    </div>
+    <span class="badge badge--warning">Erreur 403 · Accès restreint</span>
+    <h1 id="error-403-title">Accès refusé</h1>
+    <p>Vous n'avez pas les autorisations nécessaires pour accéder à cette page.</p>
+    <a class="btn btn--primary" href="{{ base_url }}{{ return_url|default('/')|trim('/') }}">Retour</a>
+</section>
+{% endblock %}
