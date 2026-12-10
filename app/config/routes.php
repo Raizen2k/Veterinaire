@@ -10,6 +10,7 @@
 
 use App\Controller\HomeController;
 use App\Controller\ClientController;
+use App\Controller\ProduitController;
 use App\Controller\AuthController;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Middleware\AuthMiddleware;
@@ -44,6 +45,11 @@ $router->group('', function (Router $router) use ($config, $app, $session) {
 
             $router->post('/@id:[0-9]+/supprimer', [ClientController::class, 'deleteClient']);
 
+        }, [AuthMiddleware::class]);
+
+        // Catalogue des produits et prestations : utilisateurs authentifiés
+        $router->group('/produits', function (Router $router) {
+            $router->get('', [ProduitController::class, 'listeProduits']);
         }, [AuthMiddleware::class]);
 
         // Gestion des utilisateurs : administrateur uniquement

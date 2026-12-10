@@ -121,6 +121,13 @@
                         </svg>
                         <span>Clients</span>
                     </a>
+                    <a
+                        class="app-sidebar__link{% if activePath == '/produits' or activePath starts with '/produits/' %} is-active{% endif %}"
+                        href="{{ base_url }}produits"
+                        {% if activePath == '/produits' or activePath starts with '/produits/' %}aria-current="page"{% endif %}
+                    >
+                        <span>Produits</span>
+                    </a>
                 {% endif %}
                
 {% if user_id is defined and user_id is not null and user_role == 'administrateur' %}

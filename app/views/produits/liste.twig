@@ -1,0 +1,73 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Produits — Clinique vétérinaire{% endblock %}
+
+{% block body %}
+<div class="page-stack">
+    <header class="page-heading">
+        <div>
+            <span class="eyebrow">Catalogue de la clinique</span>
+            <h1>Produits et prestations</h1>
+            <p>Consultez les articles et services proposés par la clinique.</p>
+        </div>
+    </header>
+
+    <section class="card" aria-labelledby="produits-title">
+        <div class="card__header">
+            <div>
+                <h2 id="produits-title">Catalogue</h2>
+                <p class="muted">Les produits et prestations enregistrés.</p>
+            </div>
+            <span class="count-badge">
+                {{ totalProduits }} élément{% if totalProduits != 1 %}s{% endif %}
+            </span>
+        </div>
+
+        {% if produits is empty %}
+            <div class="empty-state" role="status">
+                <h3>Aucun produit enregistré</h3>
+                <p>Les produits et prestations apparaîtront ici lorsqu’ils seront ajoutés.</p>
+            </div>
+        {% else %}
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Nom</th>
+                            <th scope="col">Catégorie</th>
+                            <th scope="col">Type</th>
+                            <th scope="col">Prix unitaire</th>
+                            <th scope="col">Stock</th>
+                            <th scope="col">État</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for produit in produits %}
+                            <tr>
+                                <td>{{ produit.nom }}</td>
+                                <td>{{ produit.categorie_nom|default('Sans catégorie') }}</td>
+                                <td>{{ produit.type == 'prestation' ? 'Prestation' : 'Produit' }}</td>
+                                <td>{{ produit.prix_unitaire|number_format(0, ',', ' ') }}</td>
+                                <td>{{ produit.quantite_stock }}</td>
+                                <td>{{ produit.actif ? 'Actif' : 'Inactif' }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+
+        {% if totalPages > 1 %}
+            <nav class="pagination" aria-label="Pagination des produits">
+                {% if currentPage > 1 %}
+                    <a href="{{ base_url }}produits?page={{ previousPage }}">← Précédent</a>
+                {% endif %}
+                <span aria-current="page">Page {{ currentPage }} sur {{ totalPages }}</span>
+                {% if currentPage < totalPages %}
+                    <a href="{{ base_url }}produits?page={{ nextPage }}">Suivant →</a>
+                {% endif %}
+            </nav>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

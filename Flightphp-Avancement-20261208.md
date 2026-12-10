@@ -61,7 +61,7 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Category` et `Product` ajoutées au schéma | [ ] | … | … |
+| Tables `Category` et `Product` ajoutées au schéma | [x] | 07-12-2026 | ETU 2 |
 | Liste des produits avec leur catégorie | [ ] | … | … |
 | Détail d'un produit | [ ] | … | … |
 | Création et modification d'un produit (prix, stock, catégorie) | [ ] | … | … |
