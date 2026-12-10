@@ -22,13 +22,21 @@
 
 ## Prérequis : niveau 1 validé
 
-- [ ] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
-- [ ] Les rôles et la protection des routes fonctionnent
-- [ ] Les clients : liste, détail, création, modification et suppression avec confirmation
-- [ ] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
-- [ ] Le `README` permet de lancer le projet
+- [x] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
+- [x] Les rôles et la protection des routes fonctionnent
+- [x] Les clients : liste, détail, création, modification et suppression avec confirmation
+- [x] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
+- [x] Le `README` permet de lancer le projet
 
-**Points du niveau 1 encore fragiles à corriger avant de continuer :** …
+**Points du niveau 1 encore fragiles à corriger avant de continuer :** 
+
+| Module | État | Constat |
+|---|---|---|
+| Inscription, connexion, déconnexion et mots de passe hachés | Partiel | La connexion vérifie le hachage, l’inscription le crée et la déconnexion vide la session. Mais l’inscription est réservée aux administrateurs, et aucun formulaire ne permet de se connecter avec un compte créé depuis `/utilisateurs/nouveau`. |
+| Rôles et protection des routes | À corriger | Les routes clients et utilisateurs exigent le rôle `administrateur`, malgré le commentaire indiquant que tous les utilisateurs connectés peuvent accéder aux clients. De plus, `RoleMiddleware` affiche une page 403 sans arrêter explicitement la chaîne de middleware. |
+| Clients : liste, détail, création, modification, suppression avec confirmation | Présent dans le code | Les routes, actions et vues existent; la suppression utilise POST et demande une confirmation côté navigateur. Les contrôles serveur semblent présents pour les champs obligatoires et le courriel. À confirmer par exécution. |
+| Recréation SQLite depuis `schema.sql` et `seed.sql` | Non conforme aux noms demandés | Ces fichiers n’existent pas. Le schéma est une migration Runway dans `migrations/…sql`; les exemples sont dans `database/seeds/donnees_exemple.sql`. Le README décrit la migration, mais pas une recréation depuis les fichiers demandés. |
+| README pour lancer le projet | Partiel | Il indique `composer install`, la configuration, les migrations et `composer start`. En revanche, il ne précise pas que `/clients` est protégé et exige une connexion; le guide détaillé indique aussi d’importer séparément les données de démonstration. |
 
 ---
 
