@@ -8,7 +8,6 @@ use App\Model\Utilisateur;
 use App\Security\InternalRedirect;
 use flight\Engine;
 use flight\Session;
-use App\Controller\UtilisateurController;
 
 class AuthController
 {
@@ -25,13 +24,18 @@ class AuthController
 
     public function afficherFormulaire(): void
     {
-        $this->app->render('auth/login');
+        $this->app->render('auth/login', ['csrf_token' => $this->csrfToken()]);
     }
 
     public function seConnecter(): void
     {
         $request = $this->app->request();
-        $identifiant = (string) ($request->data['identifiant'] ?? '');
+        if (!$this->validCsrfToken($request->data['csrf_token'] ?? null)) {
+            $this->app->halt(403, 'Jeton CSRF invalide. Rechargez la page et réessayez.');
+            return;
+        }
+
+        $identifiant = trim((string) ($request->data['identifiant'] ?? ''));
         $motDePasse = (string) ($request->data['mot_de_passe'] ?? '');
 
         $utilisateur = $this->utilisateurModel->findByIdentifiant($identifiant);
@@ -41,12 +45,14 @@ class AuthController
             $this->app->render('auth/login', [
                 'identifiant' => $identifiant,
                 'login_error' => 'Identifiant ou mot de passe incorrect.',
+                'csrf_token' => $this->csrfToken(),
             ]);
             return;
         }
 
         $returnUrl = InternalRedirect::sanitize($this->session->get('auth_return_to')) ?? '/';
         $this->session->delete('auth_return_to');
+        $csrfToken = $this->session->get('csrf_token');
 
         // Regenerer l'identifiant de session
         $this->session->regenerate(true);
@@ -55,12 +61,20 @@ class AuthController
         $this->session->set('user_id', $utilisateur['id']);
         $this->session->set('user_role', $utilisateur['role']);
         $this->session->set('user_nom_utilisateur', $utilisateur['nom_utilisateur']);
+        if (is_string($csrfToken)) {
+            $this->session->set('csrf_token', $csrfToken);
+        }
 
         $this->app->redirect($returnUrl);
     }
 
     public function seDeconnecter(): void
     {
+        if (!$this->validCsrfToken($this->app->request()->data['csrf_token'] ?? null)) {
+            $this->app->halt(403, 'Jeton CSRF invalide. Rechargez la page et réessayez.');
+            return;
+        }
+
         $this->session->clear();
 
         $this->session->regenerate(true);
@@ -68,46 +82,55 @@ class AuthController
         $this->app->redirect('/login');
     }
 
- public function creerCompte(): void
-{
-    $nomUtilisateur = trim($this->app->request()->data['nom_utilisateur'] ?? '');
-    $courriel = trim($this->app->request()->data['courriel'] ?? '');
-    $motDePasse = $this->app->request()->data['mot_de_passe'] ?? '';
-    $roleId = filter_var(
-        $this->app->request()->data['role_id'] ?? null,
-        FILTER_VALIDATE_INT
-    );
+    public function creerCompte(): void
+    {
+        $requestData = $this->app->request()->data;
+        if (!$this->validCsrfToken($requestData['csrf_token'] ?? null)) {
+            $this->app->halt(403, 'Jeton CSRF invalide. Rechargez la page et réessayez.');
+            return;
+        }
+
+        $nomUtilisateur = trim((string) ($requestData['nom_utilisateur'] ?? ''));
+        $courriel = trim((string) ($requestData['courriel'] ?? ''));
+        $motDePasse = (string) ($requestData['mot_de_passe'] ?? '');
+        $roleId = filter_var($requestData['role_id'] ?? null, FILTER_VALIDATE_INT);
 
     if (
         $nomUtilisateur === '' ||
         !filter_var($courriel, FILTER_VALIDATE_EMAIL) ||
-        strlen($motDePasse) < 8 ||
-        !in_array($roleId, [1, 2, 3], true)
-    ) {
-        $this->app->halt(400, 'Informations invalides.');
-        return;
-    }
+            strlen($motDePasse) < 8 ||
+            !in_array($roleId, [1, 2, 3], true)
+        ) {
+            $this->app->halt(400, 'Informations invalides.');
+            return;
+        }
 
-    $this->session->set('compte_en_attente', [
+        $this->session->set('compte_en_attente', [
         'nom_utilisateur' => $nomUtilisateur,
         'courriel' => $courriel,
         'mot_de_passe' => password_hash($motDePasse, PASSWORD_DEFAULT),
         'role_id' => $roleId
-    ]);
+        ]);
 
-    $this->app->render('auth/validation-compte', [
+        $this->app->render('auth/validation-compte', [
         'nom_utilisateur' => $nomUtilisateur,
         'courriel' => $courriel,
         'role' => [
             1 => 'Administrateur',
             2 => 'Vétérinaire',
             3 => 'Accueil'
-        ][$roleId]
-    ]);
-}
-public function confirmerCreation(): void
-{
-    $compte = $this->session->get('compte_en_attente');
+        ][$roleId],
+        'csrf_token' => $this->csrfToken()
+        ]);
+    }
+
+    public function confirmerCreation(): void
+    {
+        if (!$this->validCsrfToken($this->app->request()->data['csrf_token'] ?? null)) {
+            $this->app->halt(403, 'Jeton CSRF invalide. Rechargez la page et réessayez.');
+            return;
+        }
+        $compte = $this->session->get('compte_en_attente');
 
     if ($compte === null) {
         $this->app->redirect('/utilisateurs/nouveau');
@@ -128,11 +151,27 @@ public function confirmerCreation(): void
         return;
     }
 
-    $this->app->redirect('/utilisateurs/nouveau');
-}
+        $this->app->redirect('/utilisateurs/nouveau');
+    }
     public function afficherFormulaireCreation(): void
-{
-    $this->app->render('auth/creer-compte');
-}
+    {
+        $this->app->render('auth/creer-compte', ['csrf_token' => $this->csrfToken()]);
+    }
+
+    private function csrfToken(): string
+    {
+        $token = $this->session->get('csrf_token');
+        if (!is_string($token) || strlen($token) < 32) {
+            $token = bin2hex(random_bytes(32));
+            $this->session->set('csrf_token', $token);
+        }
+        return $token;
+    }
+
+    private function validCsrfToken($submitted): bool
+    {
+        $token = $this->session->get('csrf_token');
+        return is_string($submitted) && is_string($token) && hash_equals($token, $submitted);
+    }
 
 }

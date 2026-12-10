@@ -29,6 +29,7 @@
             </dl>
 
             <form class="auth-form" data-submit-feedback method="POST" action="{{ base_url }}utilisateurs/confirmer">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token|e }}">
                 <button class="btn btn--primary" type="submit">Confirmer la création</button>
             </form>
 

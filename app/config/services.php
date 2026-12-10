@@ -114,6 +114,12 @@ $session = new Session($sessionOptions);
 $twig->addGlobal('user_id', $session->get('user_id'));
 $twig->addGlobal('user_nom_utilisateur', $session->get('user_nom_utilisateur'));
 $twig->addGlobal('user_role', $session->get('user_role'));
+$csrfToken = $session->get('csrf_token');
+if (!is_string($csrfToken) || strlen($csrfToken) < 32) {
+    $csrfToken = bin2hex(random_bytes(32));
+    $session->set('csrf_token', $csrfToken);
+}
+$twig->addGlobal('csrf_token', $csrfToken);
 
 // ---------------------------------------------------------------------------
 // Dice + Engine substitutions (required — see Flight DI docs)

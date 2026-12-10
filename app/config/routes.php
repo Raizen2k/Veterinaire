@@ -26,11 +26,11 @@ $router->group('', function (Router $router) use ($config, $app, $session) {
     // Authentification
     $router->get('/login', [AuthController::class, 'afficherFormulaire']);
     $router->post('/login', [AuthController::class, 'seConnecter']);
-    $router->get('/logout', [AuthController::class, 'seDeconnecter']);
+    $router->post('/logout', [AuthController::class, 'seDeconnecter']);
 
     if (DatabaseFactory::isEnabled($config)) {
 
-        // Clients : tous les utilisateurs connectés
+        // Clients : utilisateurs authentifiés (les trois rôles métier)
         $router->group('/clients', function (Router $router) {
 
             $router->get('', [ClientController::class, 'listeClient']);
@@ -44,10 +44,7 @@ $router->group('', function (Router $router) use ($config, $app, $session) {
 
             $router->post('/@id:[0-9]+/supprimer', [ClientController::class, 'deleteClient']);
 
-        }, [
-            AuthMiddleware::class,
-            new RoleMiddleware($app, $session, 'administrateur')
-        ]);
+        }, [AuthMiddleware::class]);
 
         // Gestion des utilisateurs : administrateur uniquement
         // Gestion des utilisateurs : administrateur uniquement

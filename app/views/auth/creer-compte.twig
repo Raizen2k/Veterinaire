@@ -14,6 +14,7 @@
             </div>
 
             <form class="auth-form" data-submit-feedback method="POST" action="{{ base_url }}utilisateurs/nouveau">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token|e }}">
                 <div class="auth-field">
                     <label for="nom_utilisateur">Nom d'utilisateur</label>
                     <input type="text" id="nom_utilisateur" name="nom_utilisateur" autocomplete="username" required>

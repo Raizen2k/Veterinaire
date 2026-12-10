@@ -51,6 +51,7 @@ class RoleMiddleware
 
             $this->app->response()->status(403);
             $this->app->render('errors/403', ['return_url' => $returnUrl]);
+            exit;
         }
     }
 }
