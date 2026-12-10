@@ -76,7 +76,7 @@
 
 - [x] Cahier des charges lu par les deux membres
 - [x] Rôles et droits de chaque rôle définis (tableau ci-dessous)
-- [ ] Réponses aux pistes de recherche commencées
+- [x] Réponses aux pistes de recherche commencées
 
 **Droits par rôle :**
 
@@ -103,7 +103,14 @@ Le cahier des charges décrit le rôle général de chaque profil, mais laisse l
 
 | Piste | Réponse en 3 à 5 lignes | Source consultée |
 |---|---|---|
-| … | … | … |
+| Comment stocker un mot de passe en sécurité ? Session ou jeton : quelle différence ? | On hache les mots de passe avec `password_hash()` (bcrypt/Argon2) et on vérifie avec `password_verify()`, jamais en clair. La session stocke l'état côté serveur (révocable à la déconnexion), tandis que le jeton (JWT) est autonome côté client. | Manuel PHP (`password_hash`) ; OWASP |
+| Authentification et autorisation : quelle différence ? Où vérifier les droits ? | L'authentification vérifie l'identité de l'utilisateur ; l'autorisation vérifie ses droits selon son rôle. Les droits doivent toujours être contrôlés côté serveur (middleware ou contrôleur), jamais uniquement dans l'interface. | OWASP Authorization ; Doc FlightPHP |
+| Que désigne une route ? Comment traiter une adresse inexistante ? | Une route associe une méthode HTTP (`GET`, `POST`) et une URL à une action de contrôleur. Si l'URL ou l'identifiant n'existe pas, le serveur renvoie un code `404` avec une page d'erreur dédiée. | Doc FlightPHP (Routing) ; MDN (HTTP 404) |
+| Pagination côté client ou côté serveur ? Comment trier et filtrer sans tout charger ? | La pagination côté serveur évite de charger toute la table en mémoire. On utilise `LIMIT` et `OFFSET` en SQL pour paginer, et `ORDER BY` / `WHERE` avec requêtes préparées pour trier et filtrer en base. | Doc SQLite (`SELECT`) ; MDN |
+| En quoi consiste le problème N+1 ? Comment réagir à un identifiant inexistant ? | Le problème N+1 exécute 1 requête pour N éléments puis N requêtes dans une boucle pour leurs données liées ; on l'évite avec un `JOIN` SQL. Si un ID est inexistant (`null`), le contrôleur renvoie une `404`. | Doc SQLite (`JOIN`) ; Doc FlightPHP |
+| Où valider les données ? Comment éviter le double envoi ? | La validation HTML aide l'utilisateur, mais la validation côté serveur reste obligatoire (statut `422` en cas d'erreur). Le motif PRG (*Post/Redirect/Get*) redirige après un `POST` réussi pour éviter le double envoi. | OWASP Input Validation ; MDN (PRG) |
+| Suppression logique ou définitive ? Que devient une donnée liée ? | La suppression définitive (`DELETE`) efface la ligne, tandis que la suppression logique la masque via un champ dédié. Ici, elle est définitive et protégée par des clés étrangères (blocage `409` si le client a des factures). | Doc SQLite (`FOREIGN KEY`) |
+| Quel contraste minimal recommandé ? Quelle taille pour une zone tactile ? | Les normes WCAG 2.1 (niveau AA) recommandent un contraste minimal de **4,5:1** pour le texte normal (3:1 pour les grands textes) et une zone tactile d'au moins **44×44 px** sur mobile. | W3C WCAG 2.1 (1.4.3, 2.5.5) |
 
 ---
 
@@ -213,7 +220,7 @@ Une ligne par séance de travail.
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
 | 07-12-2026 | 1h | Etape 1 à 5 | Etape 6 et plus | aucune |
-| 08-12-2026 | ... | … | … | … |
+| 08-12-2026 | 3h | Etape 6 à 9 | Fonctionnalités propre au projet | aucune |
 
 ---
 
@@ -221,17 +228,17 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 | … |
-| Membre 2 | … |
+| Membre 1 (Raizen2k) | Authentification et inscription (`AuthMiddleware`, sessions, rôles, protection des routes, gestion des utilisateurs), maquettes (`.fig`), barre latérale et avatar |
+| Membre 2 (Liantsoa-and) | Squelette FlightPHP et configuration, schéma SQLite et données d'exemple (`schema.sql`, `donnees_exemple.sql`), CRUD complet des clients (liste, pagination, détail, 404, création, modification, suppression avec confirmation) |
 
 ---
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :** Mise en place d'une architecture MVC propre avec FlightPHP et Twig, schéma SQLite complet avec données d'exemple, CRUD complet des clients (pagination, détail, 404, validation serveur, suppression sécurisée) et système d'authentification avec rôles (`AuthMiddleware`).
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** Cohérence entre les URLs des formulaires et les routes `POST` (erreurs 405), gestion du hash bcrypt dans le fichier de seed, et fusion des branches Git entre les deux membres.
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** Routage HTTP (`GET`/`POST`, paramètres dynamiques `@id`, codes 404/422/409), validation côté serveur et motif PRG (*Post/Redirect/Get*), requêtes préparées / ActiveRecord avec SQLite et protection des routes par session et rôle.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** Finalisation du niveau 2 (gestion complète des produits/prestations, factures, recherche/filtres et tableau de bord) et mise à jour des tests unitaires existants.
