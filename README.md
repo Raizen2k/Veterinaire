@@ -11,12 +11,37 @@ d'installation et les éléments qui restent à configurer sont décrits dans
 ```bash
 composer install
 cp app/config/config_sample.php app/config/config.php
-php runway migrate
 composer start
 ```
 
-Ouvrir ensuite `http://localhost:8000`. La route `/clients` affiche les clients;
-les données de démonstration peuvent être importées séparément.
+Ouvrir ensuite `http://localhost:8000`. Le compte administrateur de démonstration
+permet de se connecter avec `admin` et le mot de passe `ChangeMoi123!`.
+
+### Créer une base SQLite de démonstration
+
+Les scripts canoniques sont [`database/migrations/schema.sql`](database/migrations/schema.sql)
+et [`database/seeds/seed.sql`](database/seeds/seed.sql). Ils créent le schéma puis
+insèrent les données de démonstration. Sur une nouvelle base, exécuter depuis la
+racine du dépôt :
+
+```bash
+sqlite3 database/clinique.sqlite < database/migrations/schema.sql
+sqlite3 database/clinique.sqlite < database/seeds/seed.sql
+```
+
+`seed.sql` s’exécute une seule fois sur une base vide. Ces commandes n’effacent pas
+une base existante; pour repartir de zéro, sauvegarder d’abord les données puis
+supprimer explicitement le fichier SQLite local.
+
+Pour une installation sans données d’exemple, utiliser plutôt les migrations Runway :
+
+```bash
+php runway migrate
+```
+
+Les scripts SQL manuels et les migrations ne doivent pas être appliqués ensemble à
+la même base. La migration Runway reste le chemin recommandé pour mettre à jour une
+installation existante.
 
 L'analyse statique PHPStan est disponible avec `composer analyse`.
 

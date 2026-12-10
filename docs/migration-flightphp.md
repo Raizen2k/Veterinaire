@@ -28,15 +28,16 @@ composer start
 la base dans `database/clinique.sqlite`. Le serveur de développement répond à
 `http://localhost:8000`; `/clients` affiche la liste.
 
-Pour remplir la base avec les exemples d'origine, installer la commande `sqlite3` puis
-exécuter **une seule fois sur une base vide** :
+Pour une création manuelle de la base avec les données d'exemple, installer la
+commande `sqlite3` puis exécuter sur une nouvelle base :
 
 ```bash
-sqlite3 database/clinique.sqlite < database/seeds/donnees_exemple.sql
+sqlite3 database/clinique.sqlite < database/migrations/schema.sql
+sqlite3 database/clinique.sqlite < database/seeds/seed.sql
 ```
 
-Les migrations créent le schéma, mais n'importent pas ce jeu de démonstration.
-L'import peut échouer si les mêmes identifiants sont déjà présents.
+Le seed s'importe une seule fois. Cette méthode remplace `php runway migrate` pour
+cette base; ne pas mélanger import manuel et migrations Runway.
 
 ## À faire selon l'environnement et le périmètre
 

@@ -1,4 +1,4 @@
--- Données de démonstration. À importer après database/migrations/schema.sql.
+-- Données de démonstration. À importer une seule fois après database/migrations/schema.sql sur une base neuve.
 -- Le mot de passe du compte de démonstration est : ChangeMoi123!
 -- Il est stocké sous forme de hachage PHP, jamais en clair.
 

@@ -4,7 +4,7 @@
 
 Ce document décrit les données enregistrées par l’application de la clinique vétérinaire, leurs liens et les règles à respecter lors des opérations. Il sert de référence pour développer les écrans, les contrôleurs et les requêtes SQL.
 
-Le modèle est implémenté avec SQLite. Le schéma exécutable se trouve dans [`migrations/20261208090000_create_clinic_schema.sql`](../migrations/20261208090000_create_clinic_schema.sql). Les enregistrements d’exemple se trouvent dans [`database/seeds/donnees_exemple.sql`](../database/seeds/donnees_exemple.sql).
+Le modèle est implémenté avec SQLite. Le schéma SQL manuel se trouve dans [`database/migrations/schema.sql`](../database/migrations/schema.sql), et les données d’exemple dans [`database/seeds/seed.sql`](../database/seeds/seed.sql). La migration Runway reste dans [`migrations/`](../migrations/).
 
 ## 2. Périmètre fonctionnel
 
@@ -167,11 +167,12 @@ Des index accélèrent les recherches par propriétaire d’animal, catégorie d
 
 ## 7. Initialisation des données
 
-Appliquer d’abord les migrations FlightPHP, puis importer au besoin les données d’exemple :
+Pour initialiser une base de démonstration manuellement, exécuter les deux scripts
+sur une nouvelle base :
 
 ```bash
-php runway migrate
-sqlite3 database/clinique.sqlite < database/seeds/donnees_exemple.sql
+sqlite3 database/clinique.sqlite < database/migrations/schema.sql
+sqlite3 database/clinique.sqlite < database/seeds/seed.sql
 ```
 
 Le jeu de données est destiné au développement et à la démonstration. Il ne doit pas être utilisé comme compte réel en production.
