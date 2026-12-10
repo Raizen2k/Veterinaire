@@ -65,11 +65,10 @@
 | Liste des produits avec leur catégorie | [x] | 10-12-2026 | ETU 2 |
 | Détail d'un produit | [x] | 10-12-2026 | ETU 2 |
 | Création et modification d'un produit (prix, stock, catégorie) | [x] | 10-12-2026 | ETU 2 |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | … | … |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | 10-12-2026 | ETU 2 |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
-
-…
+La table produit garantit l'intégrité des données dès la base avec une clé étrangère categorie_id vers categorie(id) en ON DELETE SET NULL (pour conserver l'historique des produits si une catégorie est supprimée), des contraintes CHECK (prix_unitaire >= 0, quantite_stock >= 0, type et actif bornés) et une validation serveur miroir dans ProduitController.
 
 ---
 
