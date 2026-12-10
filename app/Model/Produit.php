@@ -138,4 +138,18 @@ class Produit extends ActiveRecord
 
         return is_array($rows) ? self::onlyProduits($rows) : [];
     }
+
+    public function getProduitByIdAvecCategorie(int $id): ?self
+    {
+        $sql = "SELECT p.*, c.nom AS categorie_nom
+                FROM produit p
+                LEFT JOIN categorie c ON p.categorie_id = c.id
+                WHERE p.id = :id";
+
+        $rows = $this->query($sql, [
+            'id' => $id,
+        ]);
+
+        return is_array($rows) && count($rows) > 0 && $rows[0] instanceof self ? $rows[0] : null;
+    }
 }

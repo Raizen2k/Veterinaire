@@ -10,6 +10,9 @@
             <h1>Produits et prestations</h1>
             <p>Consultez les articles et services proposés par la clinique.</p>
         </div>
+        {% if currentUser is defined and currentUser and currentUser.role == 'gestionnaire' %}
+            <a class="btn btn--primary" href="{{ base_url }}produits/nouveau">+ Nouveau produit</a>
+        {% endif %}
     </header>
 
     <section class="card" aria-labelledby="produits-title">
@@ -39,6 +42,7 @@
                             <th scope="col">Prix unitaire</th>
                             <th scope="col">Stock</th>
                             <th scope="col">État</th>
+                            <th scope="col">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -50,6 +54,9 @@
                                 <td>{{ produit.prix_unitaire|number_format(0, ',', ' ') }}</td>
                                 <td>{{ produit.quantite_stock }}</td>
                                 <td>{{ produit.actif ? 'Actif' : 'Inactif' }}</td>
+                                <td>
+                                    <a href="{{ base_url }}produits/{{ produit.id }}" class="button button--small">Voir détail</a>
+                                </td>
                             </tr>
                         {% endfor %}
                     </tbody>

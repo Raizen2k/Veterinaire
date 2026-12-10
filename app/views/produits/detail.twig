@@ -1,0 +1,69 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Détail du produit — Clinique vétérinaire{% endblock %}
+
+{% block body %}
+<div class="page-stack">
+    <header class="page-heading">
+        <div>
+            <a class="text-muted" href="{{ base_url }}produits">← Retour aux produits</a>
+            <span class="eyebrow">Détail du produit</span>
+            <h1>{{ produit.nom }}</h1>
+        </div>
+        {% if currentUser is defined and currentUser and currentUser.role == 'gestionnaire' %}
+            <div class="action-row">
+                <a class="btn btn--secondary" href="{{ base_url }}produits/{{ produit.id }}/modifier">Modifier</a>
+                <form data-submit-feedback data-confirm="Êtes-vous sûr de vouloir supprimer ce produit ?" method="post" action="{{ base_url }}produits/{{ produit.id }}/supprimer">
+                    <button class="btn btn--danger" type="submit">Supprimer</button>
+                </form>
+            </div>
+        {% endif %}
+    </header>
+
+    <section class="card" aria-labelledby="produit-details-title">
+        <div class="card__header">
+            <div>
+                <span class="eyebrow">Informations</span>
+                <h2 id="produit-details-title">Caractéristiques du produit</h2>
+            </div>
+            <span class="badge badge--info">{{ produit.type == 'prestation' ? 'Prestation' : 'Produit' }}</span>
+        </div>
+        {% if error is defined and error %}
+            <div class="alert alert--error" role="alert">
+                <span class="alert__icon" aria-hidden="true">!</span>
+                <div class="alert__content"><p>{{ error }}</p></div>
+            </div>
+        {% endif %}
+        <dl class="data-list">
+            <div>
+                <dt>Nom</dt>
+                <dd>{{ produit.nom }}</dd>
+            </div>
+            <div>
+                <dt>Catégorie</dt>
+                <dd>{{ produit.categorie_nom|default('Sans catégorie') }}</dd>
+            </div>
+            <div>
+                <dt>Type</dt>
+                <dd>{{ produit.type == 'prestation' ? 'Prestation' : 'Produit' }}</dd>
+            </div>
+            <div>
+                <dt>Prix unitaire</dt>
+                <dd>{{ produit.prix_unitaire|number_format(0, ',', ' ') }}</dd>
+            </div>
+            <div>
+                <dt>Stock</dt>
+                <dd>{{ produit.quantite_stock }}</dd>
+            </div>
+            <div>
+                <dt>État</dt>
+                <dd>{{ produit.actif ? 'Actif' : 'Inactif' }}</dd>
+            </div>
+            <div>
+                <dt>Description</dt>
+                <dd>{{ produit.description|default('—') }}</dd>
+            </div>
+        </dl>
+    </section>
+</div>
+{% endblock %}

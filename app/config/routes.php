@@ -47,9 +47,16 @@ $router->group('', function (Router $router) use ($config, $app, $session) {
 
         }, [AuthMiddleware::class]);
 
-        // Catalogue des produits et prestations : utilisateurs authentifiés
-        $router->group('/produits', function (Router $router) {
+        // Catalogue des produits et prestations : lecture pour tous, écriture pour le gestionnaire
+        $router->group('/produits', function (Router $router) use ($app, $session) {
             $router->get('', [ProduitController::class, 'listeProduits']);
+            $router->get('/@id:[0-9]+', [ProduitController::class, 'detailProduit']);
+
+            $gestionnaireOnly = [new RoleMiddleware($app, $session, 'gestionnaire')];
+            $router->get('/nouveau', [ProduitController::class, 'newForm'])->addMiddleware($gestionnaireOnly);
+            $router->post('/nouveau', [ProduitController::class, 'createProduit'])->addMiddleware($gestionnaireOnly);
+            $router->get('/@id:[0-9]+/modifier', [ProduitController::class, 'editForm'])->addMiddleware($gestionnaireOnly);
+            $router->post('/@id:[0-9]+/modifier', [ProduitController::class, 'updateProduit'])->addMiddleware($gestionnaireOnly);
         }, [AuthMiddleware::class]);
 
         // Gestion des utilisateurs : administrateur uniquement
