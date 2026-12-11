@@ -15,6 +15,7 @@ use flight\ActiveRecord;
  * @property string|null $telephone
  * @property string|null $courriel
  * @property string|null $adresse
+ * @property string|null $deleted_at
  * @method self order(string $field, ...$fields)
  */
 class Client extends ActiveRecord
@@ -33,20 +34,24 @@ class Client extends ActiveRecord
     public function getAllClients(): array
     {
         $client = new self($this->getDatabaseConnection());
-        $rows = $client->order('nom ASC, prenom ASC')->findAll();
+        $rows = $client->query('SELECT * FROM client WHERE deleted_at IS NULL ORDER BY nom ASC, prenom ASC');
 
-        return self::onlyClients($rows);
+        return is_array($rows) ? self::onlyClients($rows) : [];
     }
 
-    public function getClientById(int $id): ?self
+    public function getClientById(int $id, bool $includeDeleted = false): ?self
     {
-        $client = $this->find($id);
+        $sql = 'SELECT * FROM client WHERE id = :id';
+        if (!$includeDeleted) {
+            $sql .= ' AND deleted_at IS NULL';
+        }
+        $rows = $this->query($sql, ['id' => $id]);
 
-        if (!$client instanceof self || !$client->isHydrated()) {
+        if (!is_array($rows) || $rows === [] || !$rows[0] instanceof self) {
             return null;
         }
 
-        return $client;
+        return $rows[0];
     }
 
     /**
@@ -77,10 +82,39 @@ class Client extends ActiveRecord
         return true;
     }
 
-    public function deleteClient(int $id): bool
+    public function softDeleteClient(int $id): bool
     {
         $client = $this->getClientById($id);
-        return $client !== null && (bool) $client->delete();
+        if ($client === null) {
+            return false;
+        }
+
+        $client->deleted_at = date('Y-m-d H:i:s');
+        $client->save();
+        return true;
+    }
+
+    public function hardDeleteClient(int $id): bool
+    {
+        $client = $this->getClientById($id, true);
+        if ($client === null) {
+            return false;
+        }
+
+        $rows = $this->query(
+            'SELECT
+                (SELECT COUNT(*) FROM animal WHERE client_id = :animal_client_id) AS animals,
+                (SELECT COUNT(*) FROM facture WHERE client_id = :facture_client_id) AS factures',
+            [
+                'animal_client_id' => $id,
+                'facture_client_id' => $id,
+            ]
+        );
+        if (!is_array($rows) || $rows === [] || (int) $rows[0]->animals > 0 || (int) $rows[0]->factures > 0) {
+            return false;
+        }
+
+        return (bool) $client->delete();
     }
 
     /**
@@ -90,13 +124,15 @@ class Client extends ActiveRecord
     {
         $pattern = '%' . $term . '%';
         $client = new self($this->getDatabaseConnection());
-        $client->like('nom', $pattern, 'or');
-        $client->like('prenom', $pattern, 'or');
-        $client->like('courriel', $pattern, 'or');
-        $client->like('telephone', $pattern, 'or');
-        $client->order('nom ASC, prenom ASC');
+        $rows = $client->query(
+            'SELECT * FROM client
+             WHERE deleted_at IS NULL
+               AND (nom LIKE :search OR prenom LIKE :search OR courriel LIKE :search OR telephone LIKE :search)
+             ORDER BY nom ASC, prenom ASC',
+            ['search' => $pattern]
+        );
 
-        return self::onlyClients($client->findAll());
+        return is_array($rows) ? self::onlyClients($rows) : [];
     }
 
     /**
@@ -105,16 +141,24 @@ class Client extends ActiveRecord
     public function getClientsWithPagination(int $limit, int $offset): array
     {
         $client = new self($this->getDatabaseConnection());
-        $client->order('nom ASC, prenom ASC')
-            ->limit(max(1, $limit))
-            ->offset(max(0, $offset));
+        $rows = $client->query(
+            'SELECT * FROM client
+             WHERE deleted_at IS NULL
+             ORDER BY nom ASC, prenom ASC
+             LIMIT :limit OFFSET :offset',
+            [
+                'limit' => max(1, $limit),
+                'offset' => max(0, $offset),
+            ]
+        );
 
-        return self::onlyClients($client->findAll());
+        return is_array($rows) ? self::onlyClients($rows) : [];
     }
 
     public function countClients(): int
     {
-        return (new self($this->getDatabaseConnection()))->count();
+        $rows = $this->query('SELECT COUNT(*) AS total FROM client WHERE deleted_at IS NULL');
+        return is_array($rows) && $rows !== [] ? (int) ($rows[0]->total ?? 0) : 0;
     }
 
     /**
@@ -180,6 +224,7 @@ class Client extends ActiveRecord
     {
         $where = [];
         $params = [];
+        $where[] = 'deleted_at IS NULL';
         $search = isset($filters['search']) ? trim((string) $filters['search']) : '';
 
         if ($search !== '') {

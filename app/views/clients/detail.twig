@@ -12,9 +12,16 @@
         </div>
         <div class="action-row">
             <a class="btn btn--secondary" href="{{ base_url }}clients/{{ client.id }}/modifier">Modifier</a>
-            <form data-submit-feedback data-confirm="Êtes-vous sûr de vouloir supprimer ce client ?" method="post" action="{{ base_url }}clients/{{ client.id }}/supprimer">
-                <button class="btn btn--danger" type="submit">Supprimer</button>
+            <form data-submit-feedback data-confirm="Archiver ce client ? Ses animaux et factures seront conservés." method="post" action="{{ base_url }}clients/{{ client.id }}/supprimer">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token|e }}">
+                <button class="btn btn--danger" type="submit">Archiver</button>
             </form>
+            {% if user_role == 'administrateur' %}
+                <form data-submit-feedback data-confirm="Supprimer définitivement ce client ? Cette action est irréversible." method="post" action="{{ base_url }}clients/{{ client.id }}/supprimer-definitivement">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token|e }}">
+                    <button class="btn btn--danger" type="submit">Supprimer définitivement</button>
+                </form>
+            {% endif %}
         </div>
     </header>
 

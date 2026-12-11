@@ -34,7 +34,10 @@ $router->group('', function (Router $router) use ($config, $app, $session) {
     if (DatabaseFactory::isEnabled($config)) {
 
         // Clients : utilisateurs authentifiés (les trois rôles métier)
-        $router->group('/clients', function (Router $router) {
+        $router->group('/clients', function (Router $router) use ($app, $session) {
+            $adminOnly = [static function () use ($app, $session): void {
+                (new RoleMiddleware($app, $session, 'administrateur'))->before([]);
+            }];
 
             $router->get('', [ClientController::class, 'listeClient']);
             $router->get('/nouveau', [ClientController::class, 'createForm']);
@@ -46,6 +49,8 @@ $router->group('', function (Router $router) use ($config, $app, $session) {
             $router->post('/@id:[0-9]+/modifier', [ClientController::class, 'updateClient']);
 
             $router->post('/@id:[0-9]+/supprimer', [ClientController::class, 'deleteClient']);
+            $router->post('/@id:[0-9]+/supprimer-definitivement', [ClientController::class, 'hardDeleteClient'])
+                ->addMiddleware($adminOnly);
 
         }, [AuthMiddleware::class]);
 
@@ -61,6 +66,9 @@ $router->group('', function (Router $router) use ($config, $app, $session) {
             $router->post('/nouveau', [ProduitController::class, 'createProduit'])->addMiddleware($adminOnly);
             $router->get('/@id:[0-9]+/modifier', [ProduitController::class, 'editForm'])->addMiddleware($adminOnly);
             $router->post('/@id:[0-9]+/modifier', [ProduitController::class, 'updateProduit'])->addMiddleware($adminOnly);
+            $router->post('/@id:[0-9]+/supprimer', [ProduitController::class, 'deleteProduit'])->addMiddleware($adminOnly);
+            $router->post('/@id:[0-9]+/supprimer-definitivement', [ProduitController::class, 'hardDeleteProduit'])
+                ->addMiddleware($adminOnly);
         }, [AuthMiddleware::class]);
 
         // Factures (commandes) : tout utilisateur connecté ; chacun ne voit et ne modifie que les siennes,

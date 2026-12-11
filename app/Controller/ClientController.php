@@ -7,6 +7,7 @@ namespace App\Controller;
 use App\Model\Client;
 use flight\database\SimplePdo;
 use flight\Engine;
+use flight\Session;
 
 class ClientController
 {
@@ -14,11 +15,13 @@ class ClientController
 
     private Engine $app;
     private SimplePdo $db;
+    private Session $session;
 
-    public function __construct(Engine $app, SimplePdo $db)
+    public function __construct(Engine $app, SimplePdo $db, Session $session)
     {
         $this->app = $app;
         $this->db = $db;
+        $this->session = $session;
     }
 
     public function listeClient(): void
@@ -230,6 +233,11 @@ class ClientController
      */
     public function deleteClient($id): void
     {
+        if (!$this->csrfValide()) {
+            $this->app->halt(403, 'Jeton CSRF invalide. Rechargez la page et réessayez.');
+            return;
+        }
+
         $clientModel = new Client($this->db);
         $client = $clientModel->getClientById((int) $id);
 
@@ -241,17 +249,59 @@ class ClientController
             return;
         }
 
-        try {
-            $clientModel->deleteClient((int) $id);
-        } catch (\PDOException $e) {
+        if (!$clientModel->softDeleteClient((int) $id)) {
             $this->app->response()->status(409);
             $this->app->render('clients/detail', [
                 'client' => $client,
-                'error' => 'Impossible de supprimer ce client car il est lié à des enregistrements existants.',
+                'error' => 'Le client n’a pas pu être archivé. Rechargez la page et réessayez.',
             ]);
             return;
         }
 
         $this->app->redirect('/clients');
+    }
+
+    /**
+     * @param string|int $id
+     */
+    public function hardDeleteClient($id): void
+    {
+        if (!$this->csrfValide()) {
+            $this->app->halt(403, 'Jeton CSRF invalide. Rechargez la page et réessayez.');
+            return;
+        }
+
+        $clientModel = new Client($this->db);
+        $client = $clientModel->getClientById((int) $id, true);
+        if ($client === null) {
+            $this->app->response()->status(404);
+            $this->app->render('errors/404', ['message' => 'Client introuvable']);
+            return;
+        }
+
+        try {
+            $deleted = $clientModel->hardDeleteClient((int) $id);
+        } catch (\PDOException $exception) {
+            $deleted = false;
+        }
+
+        if (!$deleted) {
+            $this->app->response()->status(409);
+            $this->app->render('clients/detail', [
+                'client' => $client,
+                'error' => 'Suppression définitive impossible : ce client possède des animaux ou des factures. Archivez-le plutôt pour conserver l’historique.',
+            ]);
+            return;
+        }
+
+        $this->app->redirect('/clients');
+    }
+
+    private function csrfValide(): bool
+    {
+        $soumis = $this->app->request()->data['csrf_token'] ?? null;
+        $attendu = $this->session->get('csrf_token');
+
+        return is_string($soumis) && is_string($attendu) && hash_equals($attendu, $soumis);
     }
 }

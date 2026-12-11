@@ -8,6 +8,7 @@ use App\Model\Categorie;
 use App\Model\Produit;
 use flight\database\SimplePdo;
 use flight\Engine;
+use flight\Session;
 
 class ProduitController
 {
@@ -15,11 +16,13 @@ class ProduitController
 
     private Engine $app;
     private SimplePdo $db;
+    private Session $session;
 
-    public function __construct(Engine $app, SimplePdo $db)
+    public function __construct(Engine $app, SimplePdo $db, Session $session)
     {
         $this->app = $app;
         $this->db = $db;
+        $this->session = $session;
     }
 
     public function listeProduits(): void
@@ -212,6 +215,74 @@ class ProduitController
 
         $produitModel->updateProduit((int) $id, $validation['data']);
         $this->app->redirect('/produits/' . (int) $id);
+    }
+
+    public function deleteProduit(string $id): void
+    {
+        if (!$this->csrfValide()) {
+            $this->app->halt(403, 'Jeton CSRF invalide. Rechargez la page et réessayez.');
+            return;
+        }
+
+        $produitModel = new Produit($this->db);
+        $produit = $produitModel->getProduitById((int) $id);
+        if ($produit === null) {
+            $this->app->response()->status(404);
+            $this->app->render('errors/404', ['message' => 'Produit introuvable']);
+            return;
+        }
+
+        if (!$produitModel->softDeleteProduit((int) $id)) {
+            $this->app->response()->status(409);
+            $this->app->render('produits/detail', [
+                'produit' => $produit,
+                'error' => 'Le produit n’a pas pu être archivé. Rechargez la page et réessayez.',
+            ]);
+            return;
+        }
+
+        $this->app->redirect('/produits');
+    }
+
+    public function hardDeleteProduit(string $id): void
+    {
+        if (!$this->csrfValide()) {
+            $this->app->halt(403, 'Jeton CSRF invalide. Rechargez la page et réessayez.');
+            return;
+        }
+
+        $produitModel = new Produit($this->db);
+        $produit = $produitModel->getProduitById((int) $id, true);
+        if ($produit === null) {
+            $this->app->response()->status(404);
+            $this->app->render('errors/404', ['message' => 'Produit introuvable']);
+            return;
+        }
+
+        try {
+            $deleted = $produitModel->hardDeleteProduit((int) $id);
+        } catch (\PDOException $exception) {
+            $deleted = false;
+        }
+
+        if (!$deleted) {
+            $this->app->response()->status(409);
+            $this->app->render('produits/detail', [
+                'produit' => $produit,
+                'error' => 'Suppression définitive impossible : ce produit est utilisé dans une ou plusieurs factures. Archivez-le plutôt pour conserver l’historique.',
+            ]);
+            return;
+        }
+
+        $this->app->redirect('/produits');
+    }
+
+    private function csrfValide(): bool
+    {
+        $soumis = $this->app->request()->data['csrf_token'] ?? null;
+        $attendu = $this->session->get('csrf_token');
+
+        return is_string($soumis) && is_string($attendu) && hash_equals($attendu, $soumis);
     }
 
     /**

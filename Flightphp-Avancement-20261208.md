@@ -135,15 +135,14 @@ Test effectué sur database/clinique.sqlite avec 42 factures et 54 lignes de fac
 
 ## Étape 5 : Suppression logique et suppression définitive
 
-- [ ] Champ `deleted_at` présent sur les entités concernées
-- [ ] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
-- [ ] Les listes et les recherches ignorent les lignes supprimées
-- [ ] Suppression définitive réservée à l'administrateur
-- [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
+- [x] Champ `deleted_at` présent sur les entités concernées
+- [x] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
+- [x] Les listes et les recherches ignorent les lignes supprimées
+- [x] Suppression définitive réservée à l'administrateur
+- [x] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
-**Règle choisie pour les données liées et justification :**
-
-…
+**Règle choisie pour les données liées et justification :** les suppressions normales archivent les clients et les produits sans toucher à leurs animaux, factures ou lignes de facture. La suppression définitive est proposée uniquement à l'administrateur et est bloquée si un client possède des animaux/des factures ou si un produit est référencé par une ligne de facture ; cela préserve les relations et l'historique financier.
+Le champ `deleted_at` est ajouté à `client` et `produit`. Les listes, recherches, sélecteurs de facture et consultations par identifiant ne renvoient que les éléments actifs ; les factures historiques continuent de référencer les données archivées.
 
 ---
 

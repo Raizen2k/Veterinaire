@@ -10,11 +10,16 @@
             <span class="eyebrow">Détail du produit</span>
             <h1>{{ produit.nom }}</h1>
         </div>
-        {% if currentUser is defined and currentUser and currentUser.role == 'administrateur' %}
+        {% if user_role == 'administrateur' %}
             <div class="action-row">
                 <a class="btn btn--secondary" href="{{ base_url }}produits/{{ produit.id }}/modifier">Modifier</a>
-                <form data-submit-feedback data-confirm="Êtes-vous sûr de vouloir supprimer ce produit ?" method="post" action="{{ base_url }}produits/{{ produit.id }}/supprimer">
-                    <button class="btn btn--danger" type="submit">Supprimer</button>
+                <form data-submit-feedback data-confirm="Archiver ce produit ? Il ne sera plus proposé à la vente, ses lignes de facture seront conservées." method="post" action="{{ base_url }}produits/{{ produit.id }}/supprimer">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token|e }}">
+                    <button class="btn btn--danger" type="submit">Archiver</button>
+                </form>
+                <form data-submit-feedback data-confirm="Supprimer définitivement ce produit ? Cette action est irréversible." method="post" action="{{ base_url }}produits/{{ produit.id }}/supprimer-definitivement">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token|e }}">
+                    <button class="btn btn--danger" type="submit">Supprimer définitivement</button>
                 </form>
             </div>
         {% endif %}

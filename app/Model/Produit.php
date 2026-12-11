@@ -16,6 +16,7 @@ use flight\ActiveRecord;
  * @property int $quantite_stock
  * @property int $actif
  * @property string|null $categorie_nom
+ * @property string|null $deleted_at
  * @method self order(string $field, ...$fields)
  */
 class Produit extends ActiveRecord
@@ -38,6 +39,7 @@ class Produit extends ActiveRecord
             'SELECT p.*, c.nom AS categorie_nom
              FROM produit p
              LEFT JOIN categorie c ON p.categorie_id = c.id
+             WHERE p.deleted_at IS NULL
              ORDER BY p.nom ASC'
         );
 
@@ -56,22 +58,26 @@ class Produit extends ActiveRecord
             'SELECT p.*, c.nom AS categorie_nom
              FROM produit p
              LEFT JOIN categorie c ON p.categorie_id = c.id
-             WHERE p.actif = 1
+             WHERE p.actif = 1 AND p.deleted_at IS NULL
              ORDER BY p.nom ASC'
         );
 
         return is_array($rows) ? self::onlyProduits($rows) : [];
     }
 
-    public function getProduitById(int $id): ?self
+    public function getProduitById(int $id, bool $includeDeleted = false): ?self
     {
-        $produit = $this->find($id);
+        $sql = 'SELECT * FROM produit WHERE id = :id';
+        if (!$includeDeleted) {
+            $sql .= ' AND deleted_at IS NULL';
+        }
+        $rows = $this->query($sql, ['id' => $id]);
 
-        if (!$produit instanceof self || !$produit->isHydrated()) {
+        if (!is_array($rows) || $rows === [] || !$rows[0] instanceof self) {
             return null;
         }
 
-        return $produit;
+        return $rows[0];
     }
 
     /**
@@ -102,10 +108,34 @@ class Produit extends ActiveRecord
         return true;
     }
 
-    public function deleteProduit(int $id): bool
+    public function softDeleteProduit(int $id): bool
     {
         $produit = $this->getProduitById($id);
-        return $produit !== null && (bool) $produit->delete();
+        if ($produit === null) {
+            return false;
+        }
+
+        $produit->deleted_at = date('Y-m-d H:i:s');
+        $produit->save();
+        return true;
+    }
+
+    public function hardDeleteProduit(int $id): bool
+    {
+        $produit = $this->getProduitById($id, true);
+        if ($produit === null) {
+            return false;
+        }
+
+        $rows = $this->query(
+            'SELECT COUNT(*) AS lignes FROM ligne_facture WHERE produit_id = :produit_id',
+            ['produit_id' => $id]
+        );
+        if (!is_array($rows) || $rows === [] || (int) $rows[0]->lignes > 0) {
+            return false;
+        }
+
+        return (bool) $produit->delete();
     }
 
 
@@ -114,16 +144,24 @@ class Produit extends ActiveRecord
      */
     public function getProduitsWithPagination(int $limit, int $offset): array
     {
-        $produit = new self($this->getDatabaseConnection());
-        $produit->limit(max(1, $limit))
-            ->offset(max(0, $offset));
+        $rows = $this->query(
+            'SELECT * FROM produit
+             WHERE deleted_at IS NULL
+             ORDER BY nom ASC
+             LIMIT :limit OFFSET :offset',
+            [
+                'limit' => max(1, $limit),
+                'offset' => max(0, $offset),
+            ]
+        );
 
-        return self::onlyProduits($produit->findAll());
+        return is_array($rows) ? self::onlyProduits($rows) : [];
     }
 
     public function countProduits(): int
     {
-        return (new self($this->getDatabaseConnection()))->count();
+        $rows = $this->query('SELECT COUNT(*) AS total FROM produit WHERE deleted_at IS NULL');
+        return is_array($rows) && $rows !== [] ? (int) ($rows[0]->total ?? 0) : 0;
     }
 
     /**
@@ -165,6 +203,7 @@ class Produit extends ActiveRecord
         $sql = "SELECT p.*, c.nom AS categorie_nom
                 FROM produit p
                 LEFT JOIN categorie c ON p.categorie_id = c.id
+                WHERE p.deleted_at IS NULL
                 ORDER BY p.nom ASC
                 LIMIT :limit OFFSET :offset";
 
@@ -245,6 +284,7 @@ class Produit extends ActiveRecord
     {
         $where = [];
         $params = [];
+        $where[] = 'p.deleted_at IS NULL';
         $search = isset($filters['search']) ? trim((string) $filters['search']) : '';
 
         if ($search !== '') {
@@ -272,7 +312,7 @@ class Produit extends ActiveRecord
         $sql = "SELECT p.*, c.nom AS categorie_nom
                 FROM produit p
                 LEFT JOIN categorie c ON p.categorie_id = c.id
-                WHERE p.id = :id";
+                WHERE p.id = :id AND p.deleted_at IS NULL";
 
         $rows = $this->query($sql, [
             'id' => $id,
