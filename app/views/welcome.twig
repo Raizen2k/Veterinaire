@@ -6,16 +6,10 @@
 <div class="page-stack">
     <section class="welcome-hero" aria-labelledby="welcome-title">
         <div>
-            <span class="eyebrow">Bienvenue à la clinique</span>
-            <h1 id="welcome-title">Des soins bien organisés, pour chaque compagnon.</h1>
-            {% if message %}
-                <p class="welcome-hero__copy">{{ message }}</p>
-            {% endif %}
-            <div class="action-row">
-                {% if database_enabled %}
-                    <a class="btn btn--primary" href="{{ base_url }}clients">Consulter les clients</a>
-                {% endif %}
-            </div>
+            <span class="eyebrow">Clinique vétérinaire</span>
+            <h1 id="welcome-title">Que souhaitez-vous faire&nbsp;?</h1>
+            <p class="welcome-hero__copy">Retrouvez rapidement les dossiers et le suivi de la clinique.</p>
+            {% if database_enabled %}<div class="action-row"><a class="btn btn--primary" href="{{ base_url }}factures/nouveau">Prendre une commande</a><a class="btn btn--secondary" href="{{ base_url }}clients/nouveau">Ajouter un client</a></div>{% endif %}
         </div>
         <div class="welcome-hero__art" aria-hidden="true">
             <svg viewBox="0 0 120 120" fill="none">
@@ -35,7 +29,7 @@
                     <span class="eyebrow">Tableau de bord</span>
                     <h2 id="dashboard-title">Activité du {{ dateDebut }} au {{ dateFin }}</h2>
                 </div>
-                <form method="get" action="{{ base_url }}" class="action-row">
+                <form method="get" action="{{ base_url }}" class="action-row dashboard-filters" data-submit-feedback>
                     <select name="periode" aria-label="Période">
                         <option value="7j" {% if periode == '7j' %}selected{% endif %}>7 derniers jours</option>
                         <option value="30j" {% if periode == '30j' %}selected{% endif %}>30 derniers jours</option>
@@ -48,7 +42,7 @@
                 </form>
             </div>
 
-            <div class="stats-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:1.5rem;">
+            <div class="stats-grid">
                 <div class="card card--soft">
                     <span class="eyebrow">Aujourd'hui</span>
                     <h3>{{ stats.commandes_jour }}</h3>
@@ -86,18 +80,17 @@
         </section>
     {% endif %}
 
-    <section class="card card--soft" aria-label="Informations de l'application">
-        <div class="card__header">
-            <div>
-                <span class="eyebrow">Espace de travail</span>
-                <h2>Un accueil simple et serein</h2>
+    {% if database_enabled and stats is null %}
+        <section class="card" aria-labelledby="quick-actions-title">
+            <div class="card__header">
+                <div><h2 id="quick-actions-title">Accès rapides</h2><p class="muted">Les tâches courantes de l’équipe.</p></div>
             </div>
-        </div>
-        <p class="muted">Retrouvez les fonctionnalités actuellement disponibles dans cette application.</p>
-        <div class="system-meta">
-            <span>Environnement : <code>{{ env }}</code></span>
-            <span>Mode debug : <code>{{ debug ? 'activé' : 'désactivé' }}</code></span>
-        </div>
-    </section>
+            <div class="quick-actions">
+                <a href="{{ base_url }}clients">Ouvrir les dossiers clients</a>
+                <a href="{{ base_url }}produits">Voir les produits et prestations</a>
+                <a href="{{ base_url }}factures">Suivre les commandes</a>
+            </div>
+        </section>
+    {% endif %}
 </div>
 {% endblock %}

@@ -6,18 +6,19 @@
 <div class="page-stack">
     <header class="page-heading">
         <div>
-            <a class="text-muted" href="{{ base_url }}clients">← Retour aux clients</a>
+            <nav class="breadcrumbs" aria-label="Fil d’Ariane"><a href="{{ base_url }}clients{% if returnQuery %}?{{ returnQuery|e }}{% endif %}">Clients</a><span aria-hidden="true">›</span><span aria-current="page">{{ client.prenom }} {{ client.nom }}</span></nav>
+            <a class="text-muted" href="{{ base_url }}clients{% if returnQuery %}?{{ returnQuery|e }}{% endif %}">← Retour aux clients</a>
             <span class="eyebrow">Dossier client</span>
             <h1>{{ client.prenom }} {{ client.nom }}</h1>
         </div>
         <div class="action-row">
-            <a class="btn btn--secondary" href="{{ base_url }}clients/{{ client.id }}/modifier">Modifier</a>
-            <form data-submit-feedback data-confirm="Archiver ce client ? Ses animaux et factures seront conservés." method="post" action="{{ base_url }}clients/{{ client.id }}/supprimer">
+            <a class="btn btn--secondary" href="{{ base_url }}clients/{{ client.id }}/modifier{% if returnQuery %}?{{ returnQuery|e }}{% endif %}">Modifier</a>
+            <form data-submit-feedback data-confirm="Archiver ce client ? Ses animaux et factures seront conservés." method="post" action="{{ base_url }}clients/{{ client.id }}/supprimer{% if returnQuery %}?{{ returnQuery|e }}{% endif %}">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token|e }}">
                 <button class="btn btn--danger" type="submit">Archiver</button>
             </form>
             {% if user_role == 'administrateur' %}
-                <form data-submit-feedback data-confirm="Supprimer définitivement ce client ? Cette action est irréversible." method="post" action="{{ base_url }}clients/{{ client.id }}/supprimer-definitivement">
+                <form data-submit-feedback data-confirm="Supprimer définitivement ce client ? Cette action est irréversible." method="post" action="{{ base_url }}clients/{{ client.id }}/supprimer-definitivement{% if returnQuery %}?{{ returnQuery|e }}{% endif %}">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token|e }}">
                     <button class="btn btn--danger" type="submit">Supprimer définitivement</button>
                 </form>
@@ -39,6 +40,7 @@
                 <div class="alert__content"><p>{{ error }}</p></div>
             </div>
         {% endif %}
+        {% if flash %}<div class="alert alert--success" role="status"><span class="alert__icon" aria-hidden="true">✓</span><div class="alert__content"><p>{{ flash.message }}</p></div></div>{% endif %}
         <dl class="data-list">
             <div>
                 <dt>Nom</dt>

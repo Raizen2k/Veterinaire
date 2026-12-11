@@ -6,7 +6,8 @@
 <div class="page-stack">
     <header class="page-heading">
         <div>
-            <a class="text-muted" href="{{ base_url }}produits/{{ produit.id }}">← Retour au produit</a>
+            <nav class="breadcrumbs" aria-label="Fil d’Ariane"><a href="{{ base_url }}produits{% if returnQuery %}?{{ returnQuery|e }}{% endif %}">Produits</a><span aria-hidden="true">›</span><a href="{{ base_url }}produits/{{ produit.id }}{% if returnQuery %}?{{ returnQuery|e }}{% endif %}">{{ produit.nom }}</a><span aria-hidden="true">›</span><span aria-current="page">Modification</span></nav>
+            <a class="text-muted" href="{{ base_url }}produits/{{ produit.id }}{% if returnQuery %}?{{ returnQuery|e }}{% endif %}">← Retour au produit</a>
             <span class="eyebrow">Catalogue</span>
             <h1>Modifier {{ produit.nom }}</h1>
         </div>
@@ -29,7 +30,9 @@
             </div>
         {% endif %}
 
-        <form method="post" action="{{ base_url }}produits/{{ produit.id }}/modifier" class="form-stack">
+        <form method="post" action="{{ base_url }}produits/{{ produit.id }}/modifier{% if returnQuery %}?{{ returnQuery|e }}{% endif %}" class="form-stack" data-submit-feedback>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token|e }}">
+            {% if errors is not empty %}<div class="alert alert--error" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__content"><p>Les modifications n’ont pas été enregistrées. Corrigez les champs signalés puis réessayez.</p></div></div>{% endif %}
             <div class="form-field">
                 <label for="nom">Nom *</label>
                 <input id="nom" name="nom" type="text" maxlength="150" required value="{{ old.nom|default('') }}" {% if errors.nom is defined %}aria-invalid="true" aria-describedby="nom-error"{% endif %}>
@@ -85,7 +88,7 @@
 
             <div class="action-row">
                 <button class="btn btn--primary" type="submit">Enregistrer</button>
-                <a class="btn btn--secondary" href="{{ base_url }}produits/{{ produit.id }}">Annuler</a>
+                <a class="btn btn--secondary" href="{{ base_url }}produits/{{ produit.id }}{% if returnQuery %}?{{ returnQuery|e }}{% endif %}">Annuler</a>
             </div>
         </form>
     </section>

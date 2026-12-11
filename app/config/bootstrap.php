@@ -40,8 +40,15 @@ $app = Flight::app();
 // Layer 2: literal config.php (Runway config:set / config:get safe)
 $fileConfig = require $configPath;
 
-// Layer 3: merge — env wins for mapped keys when set
-$merged = Config::mergeEnv($fileConfig, $_ENV);
+// Layer 3: merge — real environment wins for mapped keys; .env values remain available.
+$environment = $_ENV;
+foreach (array_keys(Config::ENV_MAP) as $envName) {
+    $value = getenv($envName);
+    if ($value !== false && $value !== '') {
+        $environment[$envName] = $value;
+    }
+}
+$merged = Config::mergeEnv($fileConfig, $environment);
 $config = new Config($merged);
 
 // Side effects from config (not inside the return array)

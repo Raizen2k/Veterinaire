@@ -10,10 +10,12 @@
             <h1>Clients</h1>
             <p>Les coordonnées et informations des personnes qui prennent soin de leurs animaux.</p>
         </div>
-        <a class="btn btn--primary" href="{{ base_url }}clients/nouveau">Nouveau client</a>
+        <a class="btn btn--primary" href="{{ base_url }}clients/nouveau?{{ returnQuery|e }}">Nouveau client</a>
     </header>
 
     <section class="card" aria-labelledby="clients-title">
+        {% if flash %}<div class="alert {{ flash.type == 'success' ? 'alert--success' : 'alert--error' }}" role="{{ flash.type == 'success' ? 'status' : 'alert' }}"><span class="alert__icon" aria-hidden="true">{{ flash.type == 'success' ? '✓' : '!' }}</span><div class="alert__content"><p>{{ flash.message }}</p></div></div>{% endif %}
+        {% if error is defined and error %}<div class="alert alert--error" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__content"><p>{{ error }}</p></div></div>{% endif %}
         <div class="card__header">
             <div>
                 <h2 id="clients-title">Répertoire des clients</h2>
@@ -24,7 +26,7 @@
             </span>
         </div>
 
-        <form method="get" action="{{ base_url }}clients" class="list-filters">
+        <form method="get" action="{{ base_url }}clients" class="list-filters" data-submit-feedback>
             <div class="form-field list-filters__search">
                 <label for="client-search">Recherche</label>
                 <input
@@ -57,7 +59,7 @@
                 </span>
                 <h3>Aucun client enregistré</h3>
                 <p>Les nouveaux dossiers apparaîtront ici une fois enregistrés.</p>
-                <a class="btn btn--primary" href="{{ base_url }}clients/nouveau">Créer un dossier client</a>
+                <a class="btn btn--primary" href="{{ base_url }}clients/nouveau?{{ returnQuery|e }}">Créer un dossier client</a>
             </div>
         {% elseif clients is empty %}
             <div class="empty-state" role="status">
@@ -91,7 +93,7 @@
                                 <td>{{ client.telephone|default('') }}</td>
                                 <td>{{ client.courriel|default('') }}</td>
                                 <td>{{ client.adresse|default('') }}</td>
-                                <td><a class="btn btn--ghost btn--sm" href="{{ base_url }}clients/{{ client.id }}">Détails</a></td>
+                                <td><a class="btn btn--ghost btn--sm" href="{{ base_url }}clients/{{ client.id }}?{{ returnQuery|e }}">Détails</a></td>
                             </tr>
                         {% endfor %}
                     </tbody>

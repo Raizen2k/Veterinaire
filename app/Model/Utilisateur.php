@@ -223,6 +223,57 @@ public function findById(int $id): ?array
     return $utilisateur ?: null;
 }
 
+public function updateProfile(int $id, string $nomUtilisateur, string $courriel): bool
+{
+    $duplicate = $this->db->prepare(
+        'SELECT id FROM utilisateur
+         WHERE (nom_utilisateur = :nom OR courriel = :courriel) AND id <> :id
+         LIMIT 1'
+    );
+    $duplicate->execute([
+        'nom' => $nomUtilisateur,
+        'courriel' => $courriel,
+        'id' => $id,
+    ]);
+
+    if ($duplicate->fetch(\PDO::FETCH_ASSOC)) {
+        return false;
+    }
+
+    $update = $this->db->prepare(
+        'UPDATE utilisateur
+         SET nom_utilisateur = :nom, courriel = :courriel
+         WHERE id = :id'
+    );
+
+    return $update->execute([
+        'nom' => $nomUtilisateur,
+        'courriel' => $courriel,
+        'id' => $id,
+    ]);
+}
+
+public function findPasswordHashById(int $id): ?string
+{
+    $stmt = $this->db->prepare('SELECT mot_de_passe FROM utilisateur WHERE id = :id LIMIT 1');
+    $stmt->execute(['id' => $id]);
+    $hash = $stmt->fetchColumn();
+
+    return is_string($hash) ? $hash : null;
+}
+
+public function updatePasswordHash(int $id, string $passwordHash): bool
+{
+    $stmt = $this->db->prepare(
+        'UPDATE utilisateur SET mot_de_passe = :mot_de_passe WHERE id = :id'
+    );
+
+    return $stmt->execute([
+        'mot_de_passe' => $passwordHash,
+        'id' => $id,
+    ]);
+}
+
 
 
 }

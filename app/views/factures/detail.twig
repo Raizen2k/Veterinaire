@@ -6,25 +6,26 @@
 <div class="page-stack">
     <header class="page-heading">
         <div>
-            <a class="text-muted" href="{{ base_url }}factures">← Retour aux factures</a>
+            <nav class="breadcrumbs" aria-label="Fil d’Ariane"><a href="{{ base_url }}factures{% if returnQuery %}?{{ returnQuery|e }}{% endif %}">Factures</a><span aria-hidden="true">›</span><span aria-current="page">Facture n° {{ facture.id }}</span></nav>
+            <a class="text-muted" href="{{ base_url }}factures{% if returnQuery %}?{{ returnQuery|e }}{% endif %}">← Retour aux factures</a>
             <span class="eyebrow">Facture</span>
             <h1>Facture n° {{ facture.id }} {% include 'factures/_statut.twig' with {statut: facture.statut} %}</h1>
         </div>
         <div class="action-row">
             {% if peutConfirmer %}
-                <form data-submit-feedback data-confirm="Confirmer cette facture ? Ses lignes ne seront plus modifiables." method="post" action="{{ base_url }}factures/{{ facture.id }}/confirmer">
+                <form data-submit-feedback data-confirm="Confirmer cette facture ? Ses lignes ne seront plus modifiables." method="post" action="{{ base_url }}factures/{{ facture.id }}/confirmer{% if returnQuery %}?{{ returnQuery|e }}{% endif %}">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                     <button class="btn btn--primary" type="submit">Confirmer</button>
                 </form>
             {% endif %}
             {% if peutPayer %}
-                <form data-submit-feedback data-confirm="Marquer cette facture comme payée ?" method="post" action="{{ base_url }}factures/{{ facture.id }}/payer">
+                <form data-submit-feedback data-confirm="Marquer cette facture comme payée ?" method="post" action="{{ base_url }}factures/{{ facture.id }}/payer{% if returnQuery %}?{{ returnQuery|e }}{% endif %}">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                     <button class="btn btn--primary" type="submit">Marquer comme payée</button>
                 </form>
             {% endif %}
             {% if peutAnnuler %}
-                <form data-submit-feedback data-confirm="Annuler cette facture ? Cette action est définitive." method="post" action="{{ base_url }}factures/{{ facture.id }}/annuler">
+                <form data-submit-feedback data-confirm="Annuler cette facture ? Cette action est définitive." method="post" action="{{ base_url }}factures/{{ facture.id }}/annuler{% if returnQuery %}?{{ returnQuery|e }}{% endif %}">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                     <button class="btn btn--danger" type="submit">Annuler la facture</button>
                 </form>
@@ -81,7 +82,7 @@
                                 <td>{{ ligne.animal_nom ? ligne.animal_nom : '—' }}</td>
                                 <td>
                                     {% if peutModifierLignes %}
-                                        <form class="inline-form" data-submit-feedback method="post" action="{{ base_url }}factures/{{ facture.id }}/lignes/{{ ligne.id }}/modifier">
+                                        <form class="inline-form" data-submit-feedback method="post" action="{{ base_url }}factures/{{ facture.id }}/lignes/{{ ligne.id }}/modifier{% if returnQuery %}?{{ returnQuery|e }}{% endif %}">
                                             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                                             <label class="sr-only" for="qte-{{ ligne.id }}">Quantité</label>
                                             <input class="input-qty" type="number" id="qte-{{ ligne.id }}" name="quantite" min="1" max="9999" step="1" value="{{ ligne.quantite }}" required>
@@ -95,7 +96,7 @@
                                 <td>{{ ligne.sous_total|number_format(0, ',', ' ') }}</td>
                                 {% if peutModifierLignes %}
                                     <td>
-                                        <form data-submit-feedback data-confirm="Supprimer cette ligne ?" method="post" action="{{ base_url }}factures/{{ facture.id }}/lignes/{{ ligne.id }}/supprimer">
+                                        <form data-submit-feedback data-confirm="Supprimer cette ligne ?" method="post" action="{{ base_url }}factures/{{ facture.id }}/lignes/{{ ligne.id }}/supprimer{% if returnQuery %}?{{ returnQuery|e }}{% endif %}">
                                             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                                             <button class="btn btn--danger btn--sm" type="submit">Supprimer</button>
                                         </form>
@@ -123,7 +124,7 @@
                     <h2 id="facture-ajout-title">Ajouter une ligne</h2>
                 </div>
             </div>
-            <form class="form-stack" data-submit-feedback method="post" action="{{ base_url }}factures/{{ facture.id }}/lignes">
+            <form class="form-stack" data-submit-feedback method="post" action="{{ base_url }}factures/{{ facture.id }}/lignes{% if returnQuery %}?{{ returnQuery|e }}{% endif %}">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                 <div class="form-grid">
                     {% include 'factures/_ligne_champs.twig' with {

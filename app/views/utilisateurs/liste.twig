@@ -11,7 +11,7 @@
             <h1>Utilisateurs</h1>
             <p>Gérez les comptes et les accès du personnel de la clinique.</p>
         </div>
-        <a class="btn btn--primary" href="{{ base_url }}utilisateurs/nouveau">Nouvel utilisateur</a>
+        <a class="btn btn--primary" href="{{ base_url }}utilisateurs/nouveau{% if returnQuery %}?{{ returnQuery|e }}{% endif %}">Nouvel utilisateur</a>
     </header>
 
     <section class="card" aria-labelledby="utilisateurs-title">
@@ -25,7 +25,7 @@
             </span>
         </div>
 
-        <form method="get" action="{{ base_url }}utilisateurs" class="list-filters">
+        <form method="get" action="{{ base_url }}utilisateurs" class="list-filters" data-submit-feedback>
             <div class="form-field list-filters__search">
                 <label for="utilisateur-search">Recherche</label>
                 <input id="utilisateur-search" type="search" name="search" value="{{ search|e }}" placeholder="Identifiant ou courriel" data-search-delay>
@@ -52,7 +52,7 @@
                 <span class="empty-state__icon" aria-hidden="true">👤</span>
                 <h3>Aucun utilisateur enregistré</h3>
                 <p>Les comptes créés apparaîtront ici.</p>
-                <a class="btn btn--primary" href="{{ base_url }}utilisateurs/nouveau">
+                <a class="btn btn--primary" href="{{ base_url }}utilisateurs/nouveau{% if returnQuery %}?{{ returnQuery|e }}{% endif %}">
                     Créer un utilisateur
                 </a>
             </div>
@@ -83,7 +83,7 @@
                                 <td>{{ utilisateur.courriel }}</td>
                                 <td>{{ utilisateur.role|default('Non défini') }}</td>
                                 <td>
-                                    <a class="btn btn--ghost btn--sm" href="{{ base_url }}utilisateurs/{{ utilisateur.id }}">Détails</a>
+                                    <a class="btn btn--ghost btn--sm" href="{{ base_url }}utilisateurs/{{ utilisateur.id }}{% if returnQuery %}?{{ returnQuery|e }}{% endif %}">Détails</a>
                                 </td>
                             </tr>
                         {% endfor %}

@@ -11,6 +11,7 @@
 
         function closeSidebar(returnFocus) {
             sidebar.hidden = true;
+            sidebar.setAttribute('aria-hidden', 'true');
             sidebarToggle.setAttribute('aria-expanded', 'false');
             sidebarToggle.setAttribute('aria-label', 'Ouvrir la navigation');
 
@@ -21,9 +22,11 @@
 
         function syncSidebarToViewport() {
             if (isMobileSidebar()) {
+                sidebarToggle.hidden = false;
                 closeSidebar(false);
             } else {
                 sidebar.hidden = false;
+                sidebarToggle.hidden = true;
                 sidebarToggle.setAttribute('aria-expanded', 'false');
                 sidebarToggle.setAttribute('aria-label', 'Ouvrir la navigation');
             }
@@ -32,9 +35,16 @@
         sidebarToggle.addEventListener('click', function () {
             var isOpen = sidebarToggle.getAttribute('aria-expanded') === 'true';
             sidebar.hidden = isOpen;
+            sidebar.setAttribute('aria-hidden', isOpen ? 'true' : 'false');
             sidebarToggle.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
             sidebarToggle.setAttribute('aria-label', isOpen ? 'Ouvrir la navigation' : 'Fermer la navigation');
         });
+
+        if (isMobileSidebar()) {
+            sidebarToggle.hidden = false;
+            sidebar.hidden = true;
+            sidebar.setAttribute('aria-hidden', 'true');
+        }
 
         document.addEventListener('click', function (event) {
             if (isMobileSidebar() && !sidebar.hidden && !sidebar.contains(event.target) && !sidebarToggle.contains(event.target)) {
@@ -107,7 +117,7 @@
             clearTimeout(timer);
             timer = setTimeout(function () {
                 if (input.form) {
-                    input.form.submit();
+                    input.form.requestSubmit();
                 }
             }, 400);
         });

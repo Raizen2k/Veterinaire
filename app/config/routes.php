@@ -19,6 +19,7 @@ use App\Middleware\RoleMiddleware;
 use App\Utils\DatabaseFactory;
 use flight\net\Router;
 use App\Controller\UtilisateurController;
+use App\Controller\ProfilController;
 
 /** @var \flight\Session $session */
 $router->group('', function (Router $router) use ($config, $app, $session) {
@@ -106,6 +107,12 @@ $router->group('', function (Router $router) use ($config, $app, $session) {
                 (new RoleMiddleware($app, $session, 'administrateur'))->before([]);
             }
         ]);
+
+        $router->group('/profil', function (Router $router) {
+            $router->get('', [ProfilController::class, 'index']);
+            $router->post('/modifier', [ProfilController::class, 'modifier']);
+            $router->post('/mot-de-passe', [ProfilController::class, 'changerMotDePasse']);
+        }, [AuthMiddleware::class]);
     }
 
 }, [SecurityHeadersMiddleware::class]);

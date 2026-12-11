@@ -6,15 +6,18 @@
 <div class="page-stack">
     <header class="page-heading">
         <div>
+            <nav class="breadcrumbs" aria-label="Fil d’Ariane"><a href="{{ base_url }}clients{% if returnQuery %}?{{ returnQuery|e }}{% endif %}">Clients</a><span aria-hidden="true">›</span><span aria-current="page">Nouveau client</span></nav>
             <span class="eyebrow">Dossiers de la clinique</span>
             <h1>Nouveau client</h1>
             <p>Ajoutez les coordonnées d'un nouveau client de la clinique.</p>
         </div>
-        <a class="btn btn--secondary" href="{{ base_url }}clients">Retour aux clients</a>
+        <a class="btn btn--secondary" href="{{ base_url }}clients{% if returnQuery %}?{{ returnQuery|e }}{% endif %}">Retour aux clients</a>
     </header>
 
     <section class="card" aria-label="Formulaire de création d'un client">
-        <form class="form-stack" data-submit-feedback method="post" action="{{ base_url }}clients/nouveau">
+        {% if errors is not empty %}<div class="alert alert--error" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__content"><p>Le client n’a pas été enregistré. Corrigez les champs signalés puis réessayez.</p></div></div>{% endif %}
+        <form class="form-stack" data-submit-feedback method="post" action="{{ base_url }}clients/nouveau{% if returnQuery %}?{{ returnQuery|e }}{% endif %}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token|e }}">
             <div class="form-grid">
                 <div class="form-group">
                     <label for="nom">Nom</label>
@@ -44,7 +47,7 @@
             </div>
             <div class="form-actions">
                 <button class="btn btn--primary" type="submit">Créer le client</button>
-                <a class="btn btn--secondary" href="{{ base_url }}clients">Annuler</a>
+                <a class="btn btn--secondary" href="{{ base_url }}clients{% if returnQuery %}?{{ returnQuery|e }}{% endif %}">Annuler</a>
             </div>
         </form>
     </section>

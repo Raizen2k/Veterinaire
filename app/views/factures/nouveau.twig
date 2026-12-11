@@ -7,7 +7,7 @@
 <div class="page-stack">
     <header class="page-heading">
         <div>
-            <a class="text-muted" href="{{ base_url }}factures">← Retour aux factures</a>
+            <nav class="breadcrumbs" aria-label="Fil d’Ariane"><a href="{{ base_url }}factures{% if returnQuery %}?{{ returnQuery|e }}{% endif %}">Factures</a><span aria-hidden="true">›</span><span aria-current="page">Nouvelle facture</span></nav>
             <span class="eyebrow">Facturation</span>
             <h1>Nouvelle facture</h1>
             <p>Choisissez le client puis ajoutez une ou plusieurs lignes. Le prix de chaque ligne est celui du catalogue au moment de l'enregistrement.</p>
@@ -19,13 +19,14 @@
             <div class="error-messages" role="alert">
                 <span class="alert__icon" aria-hidden="true">!</span>
                 <div class="alert__content">
+                    <p>La facture n’a pas été créée. Corrigez les points suivants :</p>
                     <ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
                 </div>
             </div>
         {% endif %}
 
-        <form class="form-stack" data-submit-feedback data-facture-form method="post" action="{{ base_url }}factures/nouveau">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <form class="form-stack" data-submit-feedback data-facture-form method="post" action="{{ base_url }}factures/nouveau{% if returnQuery %}?{{ returnQuery|e }}{% endif %}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token|e }}">
 
             <div class="form-grid">
                 <div class="form-group">
@@ -81,8 +82,8 @@
             </template>
 
             <div class="form-actions">
-                <button class="btn btn--primary" type="submit">Créer la facture</button>
-                <a class="btn btn--secondary" href="{{ base_url }}factures">Annuler</a>
+                    <button class="btn btn--primary" type="submit">Créer la facture</button>
+                <a class="btn btn--secondary" href="{{ base_url }}factures{% if returnQuery %}?{{ returnQuery|e }}{% endif %}">Annuler</a>
             </div>
         </form>
     </section>

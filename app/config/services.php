@@ -38,11 +38,13 @@ if (!is_dir($logDir)) {
     mkdir($logDir, 0775, true);
 }
 
-if ($config->isDebug()) {
+$debugMode = $config->isDebug();
+if ($debugMode) {
     Debugger::enable(Debugger::Development);
 } else {
     Debugger::enable(Debugger::Production);
 }
+Debugger::$showBar = $debugMode;
 Debugger::$logDirectory = $logDir;
 Debugger::$strictMode = true;
 
@@ -86,15 +88,6 @@ $twig->addGlobal('base_url', $config->baseUrl());
 $currentPath = parse_url($app->request()->url, PHP_URL_PATH);
 $twig->addGlobal('current_path', is_string($currentPath) ? rtrim($currentPath, '/') ?: '/' : '/');
 
-// Map Flight render → Twig (single documented view path)
-$app->map('render', function (string $template, array $data = []) use ($app, $twig) {
-    // Allow "welcome" or "welcome.twig"
-    if (substr($template, -5) !== '.twig') {
-        $template .= '.twig';
-    }
-    $app->response()->write($twig->render($template, $data));
-});
-
 // ---------------------------------------------------------------------------
 // Session (flightphp/session)
 // ---------------------------------------------------------------------------
@@ -120,6 +113,26 @@ if (!is_string($csrfToken) || strlen($csrfToken) < 32) {
     $session->set('csrf_token', $csrfToken);
 }
 $twig->addGlobal('csrf_token', $csrfToken);
+
+// Map Flight render → Twig (single documented view path)
+$app->map('render', function (string $template, array $data = []) use ($app, $twig, $session) {
+    // Allow "welcome" or "welcome.twig"
+    if (substr($template, -5) !== '.twig') {
+        $template .= '.twig';
+    }
+
+    $flash = $session->get('global_flash');
+    if (is_array($flash) && isset($flash['type'], $flash['message'])) {
+        $type = in_array($flash['type'], ['success', 'error'], true) ? $flash['type'] : 'error';
+        $data['global_flash'] = [
+            'type' => $type,
+            'message' => (string) $flash['message'],
+        ];
+        $session->delete('global_flash');
+    }
+
+    $app->response()->write($twig->render($template, $data));
+});
 
 // ---------------------------------------------------------------------------
 // Dice + Engine substitutions (required — see Flight DI docs)

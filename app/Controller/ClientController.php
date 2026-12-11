@@ -26,8 +26,8 @@ class ClientController
 
     public function listeClient(): void
     {
-        $clientModel = new Client($this->db);
         $query = $this->app->request()->query->getData();
+        $clientModel = new Client($this->db);
         $search = mb_substr(trim((string) ($query['search'] ?? '')), 0, 100);
 
         $sortAllowed = ['nom', 'prenom', 'telephone', 'courriel', 'adresse'];
@@ -71,6 +71,15 @@ class ClientController
             'sort' => $sort,
             'dir' => $dir,
             'queryString' => $queryString,
+            'returnQuery' => http_build_query([
+                'search' => $search,
+                'sort' => $sort,
+                'dir' => strtolower($dir),
+                'page' => $currentPage,
+            ]),
+            'global_flash' => $this->session->get('global_flash'),
+            'flash' => $this->prendreFlash(),
+            'error' => $this->prendreErreur(),
         ]);
     }
 
@@ -89,14 +98,23 @@ class ClientController
 
         $this->app->render('clients/detail', [
             'client' => $client,
+            'flash' => $this->prendreFlash(),
+            'returnUrl' => $this->returnUrl(),
+            'returnQuery' => $this->validatedReturnQuery(),
+            'error' => $this->prendreErreur(),
+            'global_flash' => $this->session->get('global_flash'),
         ]);
     }
 
     public function createForm(): void
     {
+        $returnQuery = http_build_query($this->currentListQuery());
         $this->app->render('clients/nouveau', [
             'old' => [],
             'errors' => [],
+            'csrf_token' => $this->session->get('csrf_token'),
+            'flash' => $this->prendreFlash(),
+            'returnQuery' => $returnQuery,
         ]);
     }
 
@@ -145,6 +163,7 @@ class ClientController
 
     public function storeClient(): void
     {
+        $returnQuery = http_build_query($this->currentListQuery());
         $data = [
             'nom' => trim($this->app->request()->data->nom ?? ''),
             'prenom' => trim($this->app->request()->data->prenom ?? ''),
@@ -160,18 +179,22 @@ class ClientController
             $this->app->render('clients/nouveau', [
                 'old' => $data,
                 'errors' => $errors,
+                'csrf_token' => $this->session->get('csrf_token'),
+                'flash' => $this->prendreFlash(),
+                'returnQuery' => $returnQuery,
             ]);
             return;
         }
 
         $clientModel = new Client($this->db);
         $clientModel->createClient($data);
-
-        $this->app->redirect('/clients');
+        $this->flash('success', 'Le client a été créé.');
+        $this->app->redirect($this->urlWithCurrentQuery('/clients'));
     }
 
     public function editForm(string|int $id): void
     {
+        $returnQuery = $this->validatedReturnQuery();
         $clientModel = new Client($this->db);
         $client = $clientModel->getClientById((int) $id);
 
@@ -187,11 +210,15 @@ class ClientController
             'client' => $client,
             'old' => $client,
             'errors' => [],
+            'csrf_token' => $this->session->get('csrf_token'),
+            'flash' => $this->prendreFlash(),
+            'returnQuery' => $returnQuery,
         ]);
     }
 
     public function updateClient(string|int $id): void
     {
+        $returnQuery = $this->validatedReturnQuery();
         $clientModel = new Client($this->db);
         $client = $clientModel->getClientById((int) $id);
 
@@ -219,13 +246,16 @@ class ClientController
                 'client' => $client,
                 'old' => $data,
                 'errors' => $errors,
+                'csrf_token' => $this->session->get('csrf_token'),
+                'flash' => $this->prendreFlash(),
+                'returnQuery' => $returnQuery,
             ]);
             return;
         }
 
         $clientModel->updateClient((int) $id, $data);
-
-        $this->app->redirect('/clients/' . (int) $id);
+        $this->flash('success', 'Les coordonnées du client ont été mises à jour.');
+        $this->app->redirect($this->urlWithCurrentQuery('/clients/' . (int) $id));
     }
 
     /**
@@ -250,15 +280,12 @@ class ClientController
         }
 
         if (!$clientModel->softDeleteClient((int) $id)) {
-            $this->app->response()->status(409);
-            $this->app->render('clients/detail', [
-                'client' => $client,
-                'error' => 'Le client n’a pas pu être archivé. Rechargez la page et réessayez.',
-            ]);
+            $this->erreur('Le client n’a pas pu être archivé. Rechargez la page et réessayez.');
+            $this->app->redirect($this->urlWithCurrentQuery('/clients/' . (int) $id));
             return;
         }
-
-        $this->app->redirect('/clients');
+        $this->flash('success', 'Le client a été archivé.');
+        $this->app->redirect($this->urlWithCurrentQuery('/clients'));
     }
 
     /**
@@ -286,15 +313,83 @@ class ClientController
         }
 
         if (!$deleted) {
-            $this->app->response()->status(409);
-            $this->app->render('clients/detail', [
-                'client' => $client,
-                'error' => 'Suppression définitive impossible : ce client possède des animaux ou des factures. Archivez-le plutôt pour conserver l’historique.',
-            ]);
+            $this->erreur('Suppression définitive impossible : ce client possède des animaux ou des factures. Archivez-le plutôt pour conserver l’historique.');
+            $this->app->redirect($this->urlWithCurrentQuery('/clients/' . (int) $id));
             return;
         }
+        $this->flash('success', 'Le client a été supprimé définitivement.');
+        $this->app->redirect($this->urlWithCurrentQuery('/clients'));
+    }
 
-        $this->app->redirect('/clients');
+    private function flash(string $type, string $message): void
+    {
+        $this->session->set('flash_client', ['type' => $type, 'message' => $message]);
+        $this->session->set('global_flash', ['type' => $type, 'message' => $message]);
+    }
+
+    private function erreur(string $message): void
+    {
+        $this->session->set('erreur_client', $message);
+    }
+
+    private function prendreErreur(): ?string
+    {
+        $message = $this->session->get('erreur_client');
+        $this->session->delete('erreur_client');
+        return is_string($message) ? $message : null;
+    }
+
+    /** @return array{type: string, message: string}|null */
+    private function prendreFlash(): ?array
+    {
+        $flash = $this->session->get('flash_client');
+        $this->session->delete('flash_client');
+        return is_array($flash) && isset($flash['type'], $flash['message'])
+            ? ['type' => (string) $flash['type'], 'message' => (string) $flash['message']]
+            : null;
+    }
+
+    private function returnUrl(): string
+    {
+        return $this->urlWithCurrentQuery('/clients');
+    }
+
+    private function urlWithCurrentQuery(string $path): string
+    {
+        $query = $this->app->request()->query->getData();
+        $search = mb_substr(trim((string) ($query['search'] ?? '')), 0, 100);
+        $sort = in_array((string) ($query['sort'] ?? 'nom'), ['nom', 'prenom', 'telephone', 'courriel', 'adresse'], true)
+            ? (string) $query['sort']
+            : 'nom';
+        $dir = strtolower((string) ($query['dir'] ?? 'asc')) === 'desc' ? 'desc' : 'asc';
+        $page = filter_var($query['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $query = array_filter([
+            'search' => $search,
+            'sort' => $sort,
+            'dir' => $dir,
+            'page' => is_int($page) ? $page : 1,
+        ], static fn ($value) => $value !== null && $value !== '');
+        return $path . ($query !== [] ? '?' . http_build_query($query) : '');
+    }
+
+    private function validatedReturnQuery(): string
+    {
+        return http_build_query($this->currentListQuery());
+    }
+
+    /** @return array{search: string, sort: string, dir: string, page: int} */
+    private function currentListQuery(): array
+    {
+        $query = $this->app->request()->query->getData();
+        $page = filter_var($query['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        return [
+            'search' => mb_substr(trim((string) ($query['search'] ?? '')), 0, 100),
+            'sort' => in_array((string) ($query['sort'] ?? 'nom'), ['nom', 'prenom', 'telephone', 'courriel', 'adresse'], true)
+                ? (string) ($query['sort'] ?? 'nom')
+                : 'nom',
+            'dir' => strtolower((string) ($query['dir'] ?? 'asc')) === 'desc' ? 'desc' : 'asc',
+            'page' => is_int($page) ? $page : 1,
+        ];
     }
 
     private function csrfValide(): bool

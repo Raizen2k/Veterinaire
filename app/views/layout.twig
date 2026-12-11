@@ -78,7 +78,8 @@
                                 <small>{{ roleLabel|e }}</small>
                             </span>
                         </div>
-                        <form class="app-nav__logout-form" method="post" action="{{ base_url }}logout">
+                        <a class="app-nav__link" href="{{ base_url }}profil">Mon profil</a>
+                        <form class="app-nav__logout-form" data-submit-feedback method="post" action="{{ base_url }}logout">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token|e }}">
                             <button class="app-nav__link app-nav__logout" type="submit">
                                 <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
@@ -98,7 +99,7 @@
     <div class="app-shell">
         <aside class="app-sidebar" id="app-sidebar" data-sidebar>
             <nav class="app-sidebar__panel" aria-label="Navigation principale">
-                <span class="app-sidebar__eyebrow">Navigation</span>
+                <span class="app-sidebar__eyebrow">Navigation principale</span>
                 <a
                     class="app-sidebar__link{% if activePath == '/' %} is-active{% endif %}"
                     href="{{ base_url }}"
@@ -180,6 +181,12 @@
             </nav>
         </aside>
         <main class="app-main">
+            {% if global_flash is defined and global_flash %}
+                <div class="alert {{ global_flash.type == 'success' ? 'alert--success' : 'alert--error' }}" role="{{ global_flash.type == 'success' ? 'status' : 'alert' }}">
+                    <span class="alert__icon" aria-hidden="true">{{ global_flash.type == 'success' ? '✓' : '!' }}</span>
+                    <div class="alert__content"><p>{{ global_flash.message }}</p></div>
+                </div>
+            {% endif %}
             {% block body %}{% endblock %}
         </main>
     </div>

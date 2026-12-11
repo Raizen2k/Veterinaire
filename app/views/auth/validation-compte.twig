@@ -7,6 +7,7 @@
     <div class="auth-layout">
         {% include 'auth/_aside.twig' %}
         <div class="auth-card">
+            <nav class="breadcrumbs" aria-label="Fil d’Ariane"><a href="{{ base_url }}utilisateurs{% if returnQuery %}?{{ returnQuery|e }}{% endif %}">Utilisateurs</a><span aria-hidden="true">›</span><a href="{{ base_url }}utilisateurs/nouveau{% if returnQuery %}?{{ returnQuery|e }}{% endif %}">Créer un compte</a><span aria-hidden="true">›</span><span aria-current="page">Vérification</span></nav>
             <div class="auth-heading">
                 <span class="eyebrow">Dernière étape</span>
                 <h1 id="auth-title">Vérification du nouveau compte</h1>
@@ -28,13 +29,13 @@
                 </div>
             </dl>
 
-            <form class="auth-form" data-submit-feedback method="POST" action="{{ base_url }}utilisateurs/confirmer">
+            <form class="auth-form" data-submit-feedback method="POST" action="{{ base_url }}utilisateurs/confirmer{% if returnQuery %}?{{ returnQuery|e }}{% endif %}">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token|e }}">
                 <button class="btn btn--primary" type="submit">Confirmer la création</button>
             </form>
 
             <div class="auth-secondary">
-                <a href="{{ base_url }}utilisateurs/nouveau">Modifier les informations</a>
+                <a href="{{ base_url }}utilisateurs/nouveau{% if returnQuery %}?{{ returnQuery|e }}{% endif %}">Modifier les informations</a>
             </div>
         </div>
     </div>

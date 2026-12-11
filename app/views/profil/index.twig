@@ -1,0 +1,91 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Mon profil — Clinique vétérinaire{% endblock %}
+
+{% block body %}
+<div class="page-stack">
+    <header class="page-heading">
+        <div>
+            <nav class="breadcrumbs" aria-label="Fil d’Ariane"><a href="{{ base_url }}">Accueil</a><span aria-hidden="true">›</span><span aria-current="page">Mon profil</span></nav>
+            <span class="eyebrow">Compte personnel</span>
+            <h1>Mon profil</h1>
+            <p>Modifiez vos coordonnées ou mettez à jour votre mot de passe.</p>
+        </div>
+    </header>
+
+    <section class="card" aria-labelledby="profile-details-title">
+        <div class="card__header">
+            <div>
+                <h2 id="profile-details-title">Informations du compte</h2>
+                <p class="muted">Votre fonction : {{ utilisateur.role|default('Non défini') }}</p>
+            </div>
+        </div>
+
+        {% if errors is not empty %}
+            <div class="alert alert--error" role="alert">
+                <span class="alert__icon" aria-hidden="true">!</span>
+                <div class="alert__content"><p>Le profil n’a pas été enregistré. Corrigez les champs signalés.</p></div>
+            </div>
+        {% endif %}
+
+        <form class="form-stack" data-submit-feedback method="post" action="{{ base_url }}profil/modifier">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token|e }}">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="nom_utilisateur">Nom d’utilisateur</label>
+                    <input type="text" id="nom_utilisateur" name="nom_utilisateur" maxlength="100" value="{{ old.nom_utilisateur|e }}" required {% if errors.nom_utilisateur is defined %}aria-invalid="true" aria-describedby="nom-utilisateur-error"{% endif %}>
+                    {% if errors.nom_utilisateur is defined %}<p class="form-error" id="nom-utilisateur-error" role="alert">{{ errors.nom_utilisateur|e }}</p>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="courriel">Adresse e-mail</label>
+                    <input type="email" id="courriel" name="courriel" maxlength="180" value="{{ old.courriel|e }}" required {% if errors.courriel is defined %}aria-invalid="true" aria-describedby="courriel-error"{% endif %}>
+                    {% if errors.courriel is defined %}<p class="form-error" id="courriel-error" role="alert">{{ errors.courriel|e }}</p>{% endif %}
+                </div>
+            </div>
+            <div class="form-actions">
+                <button class="btn btn--primary" type="submit">Enregistrer le profil</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="card" aria-labelledby="password-title">
+        <div class="card__header">
+            <div>
+                <h2 id="password-title">Changer le mot de passe</h2>
+                <p class="muted">Saisissez votre mot de passe actuel pour confirmer le changement.</p>
+            </div>
+        </div>
+
+        {% if passwordErrors is not empty %}
+            <div class="alert alert--error" role="alert">
+                <span class="alert__icon" aria-hidden="true">!</span>
+                <div class="alert__content"><p>Le mot de passe n’a pas été modifié. Vérifiez les champs signalés.</p></div>
+            </div>
+        {% endif %}
+
+        <form class="form-stack" data-submit-feedback method="post" action="{{ base_url }}profil/mot-de-passe">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token|e }}">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="ancien_mot_de_passe">Mot de passe actuel</label>
+                    <input type="password" id="ancien_mot_de_passe" name="ancien_mot_de_passe" autocomplete="current-password" maxlength="128" required {% if passwordErrors.ancien_mot_de_passe is defined %}aria-invalid="true" aria-describedby="ancien-mot-de-passe-error"{% endif %}>
+                    {% if passwordErrors.ancien_mot_de_passe is defined %}<p class="form-error" id="ancien-mot-de-passe-error" role="alert">{{ passwordErrors.ancien_mot_de_passe|e }}</p>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="nouveau_mot_de_passe">Nouveau mot de passe</label>
+                    <input type="password" id="nouveau_mot_de_passe" name="nouveau_mot_de_passe" autocomplete="new-password" minlength="8" maxlength="128" required {% if passwordErrors.nouveau_mot_de_passe is defined %}aria-invalid="true" aria-describedby="nouveau-mot-de-passe-error"{% endif %}>
+                    {% if passwordErrors.nouveau_mot_de_passe is defined %}<p class="form-error" id="nouveau-mot-de-passe-error" role="alert">{{ passwordErrors.nouveau_mot_de_passe|e }}</p>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="confirmation_mot_de_passe">Confirmer le nouveau mot de passe</label>
+                    <input type="password" id="confirmation_mot_de_passe" name="confirmation_mot_de_passe" autocomplete="new-password" minlength="8" maxlength="128" required {% if passwordErrors.confirmation_mot_de_passe is defined %}aria-invalid="true" aria-describedby="confirmation-mot-de-passe-error"{% endif %}>
+                    {% if passwordErrors.confirmation_mot_de_passe is defined %}<p class="form-error" id="confirmation-mot-de-passe-error" role="alert">{{ passwordErrors.confirmation_mot_de_passe|e }}</p>{% endif %}
+                </div>
+            </div>
+            <div class="form-actions">
+                <button class="btn btn--primary" type="submit">Changer le mot de passe</button>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}

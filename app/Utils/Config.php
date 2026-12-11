@@ -75,6 +75,10 @@ final class Config
 
     public function isDebug(): bool
     {
+        if (strtolower($this->env()) !== 'development') {
+            return false;
+        }
+
         $debug = $this->get('app.debug', false);
 
         if (is_bool($debug)) {

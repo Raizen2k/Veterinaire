@@ -11,11 +11,13 @@
             <p>Consultez les articles et services proposés par la clinique.</p>
         </div>
         {% if currentUser is defined and currentUser and currentUser.role == 'administrateur' %}
-            <a class="btn btn--primary" href="{{ base_url }}produits/nouveau">+ Nouveau produit</a>
+            <a class="btn btn--primary" href="{{ base_url }}produits/nouveau?{{ returnQuery|e }}">+ Nouveau produit</a>
         {% endif %}
     </header>
 
     <section class="card" aria-labelledby="produits-title">
+        {% if flash %}<div class="alert alert--success" role="status"><span class="alert__icon" aria-hidden="true">✓</span><div class="alert__content"><p>{{ flash.message }}</p></div></div>{% endif %}
+        {% if error is defined and error %}<div class="alert alert--error" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__content"><p>{{ error }}</p></div></div>{% endif %}
         <div class="card__header">
             <div>
                 <h2 id="produits-title">Catalogue</h2>
@@ -26,7 +28,7 @@
             </span>
         </div>
 
-        <form method="get" action="{{ base_url }}produits" class="list-filters">
+        <form method="get" action="{{ base_url }}produits" class="list-filters" data-submit-feedback>
             <div class="form-field list-filters__search">
                 <label for="produit-search">Recherche</label>
                 <input
@@ -67,6 +69,7 @@
 
         {% if produits is empty and search == '' and statut == null and categorieId == null %}
             <div class="empty-state" role="status">
+                <span class="empty-state__icon" aria-hidden="true">📦</span>
                 <h3>Aucun produit enregistré</h3>
                 <p>Les produits et prestations apparaîtront ici lorsqu’ils seront ajoutés.</p>
             </div>
@@ -106,7 +109,7 @@
                                 <td>{{ produit.quantite_stock }}</td>
                                 <td>{{ produit.actif ? 'Actif' : 'Inactif' }}</td>
                                 <td>
-                                    <a href="{{ base_url }}produits/{{ produit.id }}" class="button button--small">Voir détail</a>
+                                    <a href="{{ base_url }}produits/{{ produit.id }}?{{ returnQuery|e }}" class="button button--small">Voir détail</a>
                                 </td>
                             </tr>
                         {% endfor %}

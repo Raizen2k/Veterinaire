@@ -90,6 +90,17 @@ class ProduitController
             'sort' => $sort,
             'dir' => $dir,
             'queryString' => $queryString,
+            'returnQuery' => http_build_query([
+                'search' => $search,
+                'statut' => $statut,
+                'categorie' => $categorieId,
+                'sort' => $sort,
+                'dir' => strtolower($dir),
+                'page' => $currentPage,
+            ]),
+            'global_flash' => $this->session->get('global_flash'),
+            'flash' => $this->prendreFlash(),
+            'error' => $this->prendreErreur(),
         ]);
     }
 
@@ -105,16 +116,22 @@ class ProduitController
 
         $this->app->render('produits/detail', [
             'produit' => $produit,
+            'flash' => $this->prendreFlash(),
+            'returnQuery' => $this->validatedReturnQuery(),
+            'error' => $this->prendreErreur(),
+            'global_flash' => $this->session->get('global_flash'),
         ]);
     }
 
     public function newForm(): void
     {
+        $returnQuery = $this->validatedReturnQuery();
         $categories = (new Categorie($this->db))->getAllCategories();
 
         $this->app->render('produits/nouveau', [
             'categories' => $categories,
             'errors' => [],
+            'csrf_token' => $this->session->get('csrf_token'),
             'old' => [
                 'nom' => '',
                 'categorie_id' => '',
@@ -124,12 +141,14 @@ class ProduitController
                 'actif' => '1',
                 'description' => '',
             ],
+            'returnQuery' => $returnQuery,
         ]);
     }
 
     public function createProduit(): void
     {
         $request = $this->app->request();
+        $returnQuery = $this->validatedReturnQuery();
         $rawData = [
             'nom' => (string) ($request->data->nom ?? ''),
             'categorie_id' => (string) ($request->data->categorie_id ?? ''),
@@ -147,16 +166,20 @@ class ProduitController
                 'categories' => (new Categorie($this->db))->getAllCategories(),
                 'errors' => $validation['errors'],
                 'old' => $rawData,
+                'csrf_token' => $this->session->get('csrf_token'),
+                'returnQuery' => $returnQuery,
             ]);
             return;
         }
 
         $id = (new Produit($this->db))->createProduit($validation['data']);
-        $this->app->redirect('/produits/' . $id);
+        $this->flash('success', 'Le produit a été créé.');
+        $this->app->redirect($this->urlWithCurrentQuery('/produits/' . $id));
     }
 
     public function editForm(string $id): void
     {
+        $returnQuery = $this->validatedReturnQuery();
         $produit = (new Produit($this->db))->getProduitById((int) $id);
         if ($produit === null) {
             $this->app->response()->status(404);
@@ -177,11 +200,14 @@ class ProduitController
                 'actif' => (string) $produit->actif,
                 'description' => $produit->description ?? '',
             ],
+            'csrf_token' => $this->session->get('csrf_token'),
+            'returnQuery' => $returnQuery,
         ]);
     }
 
     public function updateProduit(string $id): void
     {
+        $returnQuery = $this->validatedReturnQuery();
         $produitModel = new Produit($this->db);
         $produit = $produitModel->getProduitById((int) $id);
         if ($produit === null) {
@@ -209,12 +235,15 @@ class ProduitController
                 'categories' => (new Categorie($this->db))->getAllCategories(),
                 'errors' => $validation['errors'],
                 'old' => $rawData,
+                'csrf_token' => $this->session->get('csrf_token'),
+                'returnQuery' => $returnQuery,
             ]);
             return;
         }
 
         $produitModel->updateProduit((int) $id, $validation['data']);
-        $this->app->redirect('/produits/' . (int) $id);
+        $this->flash('success', 'Le produit a été mis à jour.');
+        $this->app->redirect($this->urlWithCurrentQuery('/produits/' . (int) $id));
     }
 
     public function deleteProduit(string $id): void
@@ -233,15 +262,12 @@ class ProduitController
         }
 
         if (!$produitModel->softDeleteProduit((int) $id)) {
-            $this->app->response()->status(409);
-            $this->app->render('produits/detail', [
-                'produit' => $produit,
-                'error' => 'Le produit n’a pas pu être archivé. Rechargez la page et réessayez.',
-            ]);
+            $this->erreur('Le produit n’a pas pu être archivé. Rechargez la page et réessayez.');
+            $this->app->redirect($this->urlWithCurrentQuery('/produits/' . (int) $id));
             return;
         }
-
-        $this->app->redirect('/produits');
+        $this->flash('success', 'Le produit a été archivé.');
+        $this->app->redirect($this->urlWithCurrentQuery('/produits'));
     }
 
     public function hardDeleteProduit(string $id): void
@@ -266,15 +292,40 @@ class ProduitController
         }
 
         if (!$deleted) {
-            $this->app->response()->status(409);
-            $this->app->render('produits/detail', [
-                'produit' => $produit,
-                'error' => 'Suppression définitive impossible : ce produit est utilisé dans une ou plusieurs factures. Archivez-le plutôt pour conserver l’historique.',
-            ]);
+            $this->erreur('Suppression définitive impossible : ce produit est utilisé dans une ou plusieurs factures. Archivez-le plutôt pour conserver l’historique.');
+            $this->app->redirect($this->urlWithCurrentQuery('/produits/' . (int) $id));
             return;
         }
+        $this->flash('success', 'Le produit a été supprimé définitivement.');
+        $this->app->redirect($this->urlWithCurrentQuery('/produits'));
+    }
 
-        $this->app->redirect('/produits');
+    private function flash(string $type, string $message): void
+    {
+        $this->session->set('flash_produit', ['type' => $type, 'message' => $message]);
+        $this->session->set('global_flash', ['type' => $type, 'message' => $message]);
+    }
+
+    private function erreur(string $message): void
+    {
+        $this->session->set('erreur_produit', $message);
+    }
+
+    private function prendreErreur(): ?string
+    {
+        $message = $this->session->get('erreur_produit');
+        $this->session->delete('erreur_produit');
+        return is_string($message) ? $message : null;
+    }
+
+    /** @return array{type: string, message: string}|null */
+    private function prendreFlash(): ?array
+    {
+        $flash = $this->session->get('flash_produit');
+        $this->session->delete('flash_produit');
+        return is_array($flash) && isset($flash['type'], $flash['message'])
+            ? ['type' => (string) $flash['type'], 'message' => (string) $flash['message']]
+            : null;
     }
 
     private function csrfValide(): bool
@@ -283,6 +334,47 @@ class ProduitController
         $attendu = $this->session->get('csrf_token');
 
         return is_string($soumis) && is_string($attendu) && hash_equals($attendu, $soumis);
+    }
+
+    private function urlWithCurrentQuery(string $path): string
+    {
+        $query = $this->app->request()->query->getData();
+        $search = mb_substr(trim((string) ($query['search'] ?? '')), 0, 100);
+        $statut = in_array(($query['statut'] ?? null), ['actif', 'inactif'], true) ? $query['statut'] : null;
+        $categorie = filter_var($query['categorie'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $sort = in_array((string) ($query['sort'] ?? 'nom'), ['nom', 'categorie_nom', 'type', 'prix_unitaire', 'quantite_stock', 'actif'], true)
+            ? (string) $query['sort']
+            : 'nom';
+        $dir = strtolower((string) ($query['dir'] ?? 'asc')) === 'desc' ? 'desc' : 'asc';
+        $page = filter_var($query['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $query = array_filter([
+            'search' => $search,
+            'statut' => $statut,
+            'categorie' => is_int($categorie) ? $categorie : null,
+            'sort' => $sort,
+            'dir' => $dir,
+            'page' => is_int($page) ? $page : 1,
+        ], static fn ($value) => $value !== null && $value !== '');
+        return $path . ($query !== [] ? '?' . http_build_query($query) : '');
+    }
+
+    private function validatedReturnQuery(): string
+    {
+        $query = $this->app->request()->query->getData();
+        $status = in_array(($query['statut'] ?? null), ['actif', 'inactif'], true) ? (string) $query['statut'] : '';
+        $category = filter_var($query['categorie'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $sort = in_array((string) ($query['sort'] ?? 'nom'), ['nom', 'categorie_nom', 'type', 'prix_unitaire', 'quantite_stock', 'actif'], true)
+            ? (string) $query['sort']
+            : 'nom';
+        $page = filter_var($query['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        return http_build_query(array_filter([
+            'search' => mb_substr(trim((string) ($query['search'] ?? '')), 0, 100),
+            'statut' => $status,
+            'categorie' => is_int($category) ? $category : '',
+            'sort' => $sort,
+            'dir' => strtolower((string) ($query['dir'] ?? 'asc')) === 'desc' ? 'desc' : 'asc',
+            'page' => is_int($page) ? $page : 1,
+        ], static fn ($value) => $value !== ''));
     }
 
     /**

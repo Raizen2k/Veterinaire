@@ -108,6 +108,7 @@ class FactureController
             'nextPage' => $pageCourante + 1,
             'voitTout' => $this->estGestionnaire(),
             'flash' => $this->prendreFlash(),
+            'returnUrl' => $this->returnUrl(),
             'search' => $search,
             'statut' => $statut,
             'dateFrom' => $dateFrom,
@@ -115,6 +116,15 @@ class FactureController
             'sort' => $sort,
             'dir' => $dir,
             'queryString' => $queryString,
+            'returnQuery' => http_build_query([
+                'search' => $search,
+                'statut' => $statut,
+                'date_from' => $dateFrom,
+                'date_to' => $dateTo,
+                'sort' => $sort,
+                'dir' => strtolower($dir),
+                'page' => $pageCourante,
+            ]),
         ]);
     }
 
@@ -137,11 +147,13 @@ class FactureController
 
     public function nouveauForm(): void
     {
-        $this->afficherFormulaireCreation(['client_id' => '', 'notes' => '', 'lignes' => []], [], 200);
+        $returnQuery = $this->validatedReturnQueryString();
+        $this->afficherFormulaireCreation(['client_id' => '', 'notes' => '', 'lignes' => []], [], 200, $returnQuery);
     }
 
     public function creer(): void
     {
+        $returnQuery = $this->validatedReturnQueryString();
         if (!$this->csrfValide()) {
             $this->refuserCsrf();
             return;
@@ -192,7 +204,7 @@ class FactureController
                 'client_id' => (string) ($donnees['client_id'] ?? ''),
                 'notes' => $notes,
                 'lignes' => $lignesBrutes,
-            ], $errors, 422);
+            ], $errors, 422, $returnQuery);
             return;
         }
 
@@ -209,7 +221,7 @@ class FactureController
         });
 
         $this->flash('success', 'Facture n° ' . $factureId . ' créée en brouillon.');
-        $this->app->redirect('/factures/' . $factureId);
+        $this->app->redirect('/factures/' . $factureId . ($returnQuery !== '' ? '?' . $returnQuery : ''));
     }
 
     // ------------------------------------------------------------------
@@ -239,7 +251,7 @@ class FactureController
             $this->flash('success', 'Ligne ajoutée. Le total a été recalculé.');
         }
 
-        $this->app->redirect('/factures/' . (int) $facture->id);
+        $this->app->redirect($this->detailUrl((int) $facture->id));
     }
 
     /**
@@ -267,7 +279,7 @@ class FactureController
             $this->flash('success', 'Quantité modifiée. Le total a été recalculé.');
         }
 
-        $this->app->redirect('/factures/' . (int) $facture->id);
+        $this->app->redirect($this->detailUrl((int) $facture->id));
     }
 
     /**
@@ -290,7 +302,7 @@ class FactureController
             $this->flash('success', 'Ligne supprimée. Le total a été recalculé.');
         }
 
-        $this->app->redirect('/factures/' . (int) $facture->id);
+        $this->app->redirect($this->detailUrl((int) $facture->id));
     }
 
     // ------------------------------------------------------------------
@@ -352,7 +364,7 @@ class FactureController
             $this->flash('success', $messageSucces);
         }
 
-        $this->app->redirect('/factures/' . $id);
+        $this->app->redirect($this->detailUrl($id));
     }
 
     /**
@@ -394,7 +406,7 @@ class FactureController
 
         if ($facture->statut !== Facture::BROUILLON) {
             $this->flash('error', 'Les lignes ne sont modifiables que tant que la facture est en brouillon.');
-            $this->app->redirect('/factures/' . $id);
+            $this->app->redirect($this->detailUrl($id));
             return null;
         }
 
@@ -454,7 +466,7 @@ class FactureController
      * @param array<string, mixed> $old
      * @param array<int, string> $errors
      */
-    private function afficherFormulaireCreation(array $old, array $errors, int $statut): void
+    private function afficherFormulaireCreation(array $old, array $errors, int $statut, string $returnQuery = ''): void
     {
         $this->app->response()->status($statut);
         $this->app->render('factures/nouveau', [
@@ -463,6 +475,9 @@ class FactureController
             'animaux' => (new Animal($this->db))->getAnimauxAvecProprietaire(),
             'old' => $old,
             'errors' => $errors,
+            'flash' => $this->prendreFlash(),
+            'csrf_token' => $this->session->get('csrf_token'),
+            'returnQuery' => $returnQuery,
         ]);
     }
 
@@ -485,6 +500,8 @@ class FactureController
             'peutAnnuler' => $this->estGestionnaire() && Facture::peutChangerVers($facture->statut, Facture::ANNULEE),
             'errors' => $errors,
             'flash' => $this->prendreFlash(),
+            'returnUrl' => $this->returnUrl(),
+            'returnQuery' => $this->validatedReturnQueryString(),
         ]);
     }
 
@@ -528,6 +545,7 @@ class FactureController
     private function flash(string $type, string $message): void
     {
         $this->session->set('flash_facture', ['type' => $type, 'message' => $message]);
+        $this->session->set('global_flash', ['type' => $type, 'message' => $message]);
     }
 
     /**
@@ -543,5 +561,53 @@ class FactureController
         }
 
         return null;
+    }
+
+    private function returnUrl(): string
+    {
+        $query = $this->validatedReturnQuery();
+        return '/factures' . ($query !== [] ? '?' . http_build_query($query) : '');
+    }
+
+    private function returnQuery(): string
+    {
+        return $this->validatedReturnQueryString();
+    }
+
+    /** @return array<string, int|string> */
+    private function validatedReturnQuery(): array
+    {
+        $query = $this->app->request()->query->getData();
+        $search = mb_substr(trim((string) ($query['search'] ?? '')), 0, 100);
+        $statut = in_array(($query['statut'] ?? null), [Facture::BROUILLON, Facture::CONFIRMEE, Facture::PAYEE, Facture::ANNULEE], true)
+            ? (string) $query['statut']
+            : '';
+        $dateFrom = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($query['date_from'] ?? '')) === 1 ? (string) $query['date_from'] : '';
+        $dateTo = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($query['date_to'] ?? '')) === 1 ? (string) $query['date_to'] : '';
+        $sort = in_array((string) ($query['sort'] ?? 'date_creation'), ['id', 'date_creation', 'client', 'total', 'statut'], true)
+            ? (string) ($query['sort'] ?? 'date_creation')
+            : 'date_creation';
+        $dir = strtolower((string) ($query['dir'] ?? 'desc')) === 'asc' ? 'asc' : 'desc';
+        $page = filter_var($query['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        return array_filter([
+            'search' => $search,
+            'statut' => $statut,
+            'date_from' => $dateFrom,
+            'date_to' => $dateTo,
+            'sort' => $sort,
+            'dir' => $dir,
+            'page' => is_int($page) ? $page : 1,
+        ], static fn ($value) => $value !== '');
+    }
+
+    private function validatedReturnQueryString(): string
+    {
+        return http_build_query($this->validatedReturnQuery());
+    }
+
+    private function detailUrl(int $id): string
+    {
+        $query = $this->returnQuery();
+        return '/factures/' . $id . ($query !== '' ? '?' . $query : '');
     }
 }

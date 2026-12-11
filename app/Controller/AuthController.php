@@ -74,6 +74,7 @@ class AuthController
             $this->session->set('csrf_token', $csrfToken);
         }
 
+        $this->flash('success', 'Connexion réussie.');
         $this->app->redirect($returnUrl);
     }
 
@@ -88,6 +89,7 @@ class AuthController
 
         $this->session->regenerate(true);
 
+        $this->flash('success', 'Vous êtes déconnecté.');
         $this->app->redirect('/login');
     }
 
@@ -141,6 +143,7 @@ class AuthController
                     'role_id' => is_int($roleId) ? (string) $roleId : '',
                 ],
                 'errors' => $errors,
+                'returnQuery' => $this->returnQuery(),
             ]);
             return;
         }
@@ -160,7 +163,8 @@ class AuthController
             2 => 'Vétérinaire',
             3 => 'Accueil'
         ][$roleId],
-        'csrf_token' => $this->csrfToken()
+        'csrf_token' => $this->csrfToken(),
+        'returnQuery' => $this->returnQuery(),
         ]);
     }
 
@@ -173,7 +177,7 @@ class AuthController
         $compte = $this->session->get('compte_en_attente');
 
     if ($compte === null) {
-        $this->app->redirect('/utilisateurs/nouveau');
+        $this->app->redirect($this->urlWithCurrentQuery('/utilisateurs/nouveau'));
         return;
     }
 
@@ -196,12 +200,14 @@ class AuthController
             'errors' => [
                 'nom_utilisateur' => 'Ce nom d’utilisateur ou cette adresse e-mail existe déjà.',
             ],
+            'returnQuery' => $this->returnQuery(),
         ]);
         return;
     }
 
     $this->session->delete('compte_en_attente');
-        $this->app->redirect('/utilisateurs/nouveau');
+        $this->flash('success', 'Le compte utilisateur a été créé.');
+        $this->app->redirect($this->urlWithCurrentQuery('/utilisateurs'));
     }
     public function afficherFormulaireCreation(): void
     {
@@ -213,7 +219,24 @@ class AuthController
                 'role_id' => '',
             ],
             'errors' => [],
+            'returnQuery' => $this->returnQuery(),
         ]);
+    }
+
+    private function flash(string $type, string $message): void
+    {
+        $this->session->set('global_flash', ['type' => $type, 'message' => $message]);
+    }
+
+    private function returnQuery(): string
+    {
+        return http_build_query($this->app->request()->query->getData());
+    }
+
+    private function urlWithCurrentQuery(string $path): string
+    {
+        $query = $this->returnQuery();
+        return $path . ($query !== '' ? '?' . $query : '');
     }
 
     private function csrfToken(): string

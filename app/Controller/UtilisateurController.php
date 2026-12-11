@@ -52,6 +52,13 @@ class UtilisateurController
             'search' => $search,
             'role' => $role,
         ], static fn ($value) => $value !== null && $value !== ''));
+        $returnQuery = http_build_query([
+            'search' => $search,
+            'role' => $role,
+            'sort' => $sort,
+            'dir' => strtolower($dir),
+            'page' => $page,
+        ]);
 
         $this->app->render('utilisateurs/liste', [
             'utilisateurs' => $utilisateurs,
@@ -65,12 +72,14 @@ class UtilisateurController
             'sort' => $sort,
             'dir' => $dir,
             'queryString' => $queryString,
+            'returnQuery' => $returnQuery,
         ]);
     }
 
 
     public function detailUtilisateur(string|int $id): void
     {
+        $returnQuery = http_build_query($this->app->request()->query->getData());
         $utilisateurModel = new Utilisateur($this->db);
         $utilisateur = $utilisateurModel->findById((int) $id);
 
@@ -84,6 +93,7 @@ class UtilisateurController
 
         $this->app->render('utilisateurs/detail', [
             'utilisateur' => $utilisateur,
+            'returnQuery' => $returnQuery,
         ]);
     }
 

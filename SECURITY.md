@@ -87,7 +87,7 @@ When adding pages with third-party scripts, styles, or iframes, **update CSP del
 ## Dependencies and debug mode
 
 - Keep Composer dependencies updated; review advisories for `flightphp/*`, Twig, Tracy, etc.
-- **`app.debug` / Tracy** must be **off in production** (`APP_DEBUG=false` / non-development env). Debug bars and stack traces leak internals.
+- **`app.debug` / Tracy** must be **off in production** (`APP_DEBUG=false`). Debug mode is enabled only when `APP_ENV=development`; other environments stay in production error mode even if `APP_DEBUG=true`. Debug bars and stack traces leak internals.
 - Do not enable Tracy “show bar” on public production hosts.
 
 ---

@@ -7,11 +7,12 @@
 <div class="page-stack">
     <header class="page-heading">
         <div>
+            <nav class="breadcrumbs" aria-label="Fil d’Ariane"><a href="{{ base_url }}utilisateurs{% if returnQuery %}?{{ returnQuery|e }}{% endif %}">Utilisateurs</a><span aria-hidden="true">›</span><span aria-current="page">{{ utilisateur.nom_utilisateur }}</span></nav>
             <span class="eyebrow">Administration</span>
             <h1>Détail de l'utilisateur</h1>
             <p>Informations du compte utilisateur.</p>
         </div>
-        <a class="btn btn--ghost" href="{{ base_url }}utilisateurs">← Retour à la liste</a>
+        <a class="btn btn--ghost" href="{{ base_url }}utilisateurs{% if returnQuery %}?{{ returnQuery|e }}{% endif %}">← Retour à la liste</a>
     </header>
 
     <section class="card">

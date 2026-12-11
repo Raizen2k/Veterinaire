@@ -188,15 +188,16 @@ Les contrôles PHP passent. Le profil n’accepte que le nom d’utilisateur et 
 
 ## Étape 8 : Navigation et retours à l'utilisateur
 
-- [ ] Fil d'Ariane sur les écrans de détail et de formulaire
-- [ ] Retour arrière et rafraîchissement sans perte de contexte
-- [ ] Message de succès et d'erreur après chaque action
-- [ ] Indicateur de chargement ou retour visuel après une action
-- [ ] État « liste vide » avec consigne
-- [ ] Aucune trace technique affichée à l'utilisateur
-- [ ] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
+- [x] Fil d'Ariane sur les écrans de détail et de formulaire
+- [x] Retour arrière et rafraîchissement sans perte de contexte
+- [x] Message de succès et d'erreur après chaque action
+- [x] Indicateur de chargement ou retour visuel après une action
+- [x] État « liste vide » avec consigne
+- [x] Aucune trace technique affichée à l'utilisateur
+- [x] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
-**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** …
+
+**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** sur une base SQLite isolée, liste filtrée des clients (/clients?search=Test&sort=nom&dir=asc&page=1) → détail → formulaire de modification : les fils d'Ariane, liens de retour, retour navigateur et rafraîchissement conservent les paramètres de recherche/tri. Les formulaires produit et facture, le détail utilisateur, le profil et l'authentification affichent aussi leur fil d'Ariane. La création d'un client redirige vers la liste filtrée avec un message de succès; une connexion invalide affiche une erreur près du champ et conserve l'identifiant. Le gestionnaire de soumission a été vérifié : bouton désactivé, indicateur animé, texte « Traitement en cours… » et rejet d'un second envoi. En mode APP_ENV=production avec APP_DEBUG=true, la barre Tracy est absente; les réponses 404/500 testées sont génériques et sans trace technique. À investiguer séparément : /produits/1 a renvoyé un 500 dans la base de test, donc son fil d'Ariane n'a pas pu être vérifié à l'exécution.
 
 ---
 
@@ -243,15 +244,19 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Étape 3 | GitHub Copilot dans VS Code | Diagnostiquer l'avertissement `Undefined array key "sort"` et sécuriser les filtres de liste. | Vérification des valeurs permises et du comportement quand `sort` est absent ou invalide. | Le paramètre de tri est borné à une liste autorisée et revient à `nom` si nécessaire. |
+| Étapes 4–5 | GitHub Copilot dans VS Code | Compléter la validation des formulaires et la suppression logique des clients et produits. | Vérification des validations serveur, des migrations et de l'exclusion des éléments archivés des listes. | Messages par champ et conservation de la saisie; ajout/usage de `deleted_at`, avec suppression définitive protégée et contraintes sur les relations. |
+| Étape 6 | GitHub Copilot dans VS Code | Vérifier les indicateurs du tableau de bord, le graphique et la requête SQL. | Comparaison des totaux avec les listes et test sur les données de démonstration. | Requête de total fondée sur les lignes de facture et graphique journalier du chiffre d'affaires. |
+| Étape 7 | GitHub Copilot dans VS Code | Ajouter et vérifier le profil, le changement de mot de passe et la protection du rôle. | Contrôle des champs acceptés, vérification de l'ancien mot de passe et essai d'envoi de `role`/`role_id`. | Le profil accepte le nom et l'e-mail; le changement de mot de passe exige l'ancien; le rôle reste géré par l'administration. |
+| Étape 8 | GitHub Copilot dans VS Code | Améliorer les fils d'Ariane, le contexte de navigation, les retours d'action et les indicateurs de chargement. | Parcours navigateur sur une base SQLite isolée; tests de retour/rafraîchissement, succès/erreur, double envoi et affichage en mode production. | Paramètres conservés dans les liens, retours visuels et messages ajoutés; configuration d'environnement et barre Tracy ajustées. Un 500 sur le détail produit a été signalé séparément, sans masquer le problème. |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+Lors du contrôle de l'étape 8, une première vérification semblait indiquer que Tracy était désactivé en production, mais le navigateur affichait encore sa barre de débogage. Le test a révélé que les variables d'environnement n'étaient pas fusionnées si `$_ENV` était vide et que l'affichage de la barre devait être désactivé explicitement. Nous avons corrigé ces points puis rechargé la page avec `APP_ENV=production` et confirmé l'absence de la barre et de traces techniques.
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
-…
+Un message « flash » est gardé temporairement en session après une action, puis affiché une seule fois après la redirection. Cela permet d'informer la personne que l'action a réussi ou d'expliquer l'erreur, sans renvoyer le formulaire si elle rafraîchit la page.
 
 ---
 
@@ -262,7 +267,8 @@ Une ligne par séance de travail.
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
 | 10-12-2026 | 2h | Implémentation pour les produits | Etape 2 a 10 | aucune |
-| 10-12-2026 | 2h | ... | ... | ... |
+| 10-12-2026 | 2h | Implémentation pour les factures | Etape 3 a 10 | aucune |
+| 11-12-2026 | 3h | Etape 4 a 9 | Etape 10 | aucune |
 
 ---
 
@@ -270,17 +276,17 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (FENOHERILIANTSOA Ny Aina Andreane) | CRUD clients et produits (pagination, suppression logique, droits), gestion complète des factures et lignes, filtres et tris, validation avancée des formulaires, tableau de bord (KPIs et graphique), profil utilisateur, migrations SQL/seeds et documentation. |
+| Membre 2 (Raizen2k) | Authentification (connexion, session), middlewares (`AuthMiddleware`, `RoleMiddleware`), CRUD utilisateurs et confirmation de création de compte, maquette et navigation (sidebar, avatar, pages protégées), redirections internes. |
 
 ---
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :** Répartition claire des modules (authentification/utilisateurs/maquette d'un côté, métier clients/produits/factures/tableau de bord de l'autre), respect de l'architecture FlightPHP + Twig + ActiveRecord/SimplePdo, sécurité soignée (CSRF, CSP avec nonce, rôles, validation serveur) et couverture complète des étapes fonctionnelles.
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** Synchronisation des branches Git et des schémas SQLite entre les deux postes, gestion des contraintes strictes (typage PHPStan niveau 8, CSP bloquant les scripts sans nonce) et articulation des droits fins sur les factures (propriétaire vs administrateur, statut brouillon).
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** Routage HTTP (`GET`/`POST`, paramètres typés, middlewares d'authentification et de rôle), validation et assainissement des données envoyées côté serveur (CSRF, conservation de saisie, codes HTTP `403`/`404`/`422`), et accès sécurisé à la base via requêtes préparées PDO/ActiveRecord et transactions.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** Validation des choix d'architecture pour la gestion des rôles et des droits sur les factures, ainsi que les bonnes pratiques de déploiement et de migration SQLite en production.
