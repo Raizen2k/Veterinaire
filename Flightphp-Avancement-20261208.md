@@ -237,7 +237,7 @@ Aucune autre remarque sur le design.
 
 **Résultat de l'exécution (11-12-2026) :** scénario joué de bout en bout sur une base SQLite neuve recréée depuis `schema.sql` et `seed.sql`, avec le serveur PHP local. Les 29 vérifications HTTP et SQL ont réussi : création du compte `demo` puis connexion ; courriel invalide refusé en 422 avec saisie conservée, puis client créé après correction ; facture de deux lignes (30 000 + 2 × 45 000) enregistrée en brouillon avec un total de **120 000** ; filtre `statut=brouillon` et tri par total conservés dans l'adresse, détail ouvert ; page **403** sur `/utilisateurs` et sur la facture d'un autre utilisateur avec le compte accueil ; suppression définitive d'un client lié refusée avec un message explicite, archivage confirmé et facture conservée ; tableau de bord du 01/07/2026 au 31/07/2026 affichant **48 000**, identique au total de la facture payée du seed ; changement de mot de passe avec l'ancien, puis reconnexion réussie avec le nouveau. Le détail produit `/produits/1` répond désormais en 200 après correction du bug de tri.
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit : `ce26ee3461ab4414c056d589e5bd5381b59d7d43`**
 
 ---
 
