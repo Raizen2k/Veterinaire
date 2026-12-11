@@ -1,7 +1,7 @@
 {# Champs d'une ligne : produit, animal (facultatif), quantité. Variables : prefix, produits, animaux, valeurs #}
 <div class="form-group">
     <label for="{{ prefix }}-produit">Produit ou prestation</label>
-    <select id="{{ prefix }}-produit" name="{{ name_prefix ? name_prefix ~ '[produit_id]' : 'produit_id' }}" data-produit-select>
+    <select id="{{ prefix }}-produit" name="{{ name_prefix ? name_prefix ~ '[produit_id]' : 'produit_id' }}" data-produit-select required>
         <option value="">— Choisir —</option>
         {% for produit in produits %}
             <option value="{{ produit.id }}" data-prix="{{ produit.prix_unitaire }}" {% if (valeurs.produit_id|default('')) == (produit.id ~ '') %}selected{% endif %}>

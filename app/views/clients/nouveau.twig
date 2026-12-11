@@ -14,40 +14,32 @@
     </header>
 
     <section class="card" aria-label="Formulaire de création d'un client">
-        {% if errors is defined and errors is not empty %}
-            <div class="error-messages" role="alert">
-                <span class="alert__icon" aria-hidden="true">!</span>
-                <div class="alert__content">
-                    <ul>
-                        {% for error in errors %}
-                            <li>{{ error }}</li>
-                        {% endfor %}
-                    </ul>
-                </div>
-            </div>
-        {% endif %}
-
         <form class="form-stack" data-submit-feedback method="post" action="{{ base_url }}clients/nouveau">
             <div class="form-grid">
                 <div class="form-group">
                     <label for="nom">Nom</label>
-                    <input type="text" id="nom" name="nom" value="{{ old.nom|default('') }}" required>
+                    <input type="text" id="nom" name="nom" maxlength="100" value="{{ old.nom|default('') }}" {% if errors.nom is defined %}aria-invalid="true" aria-describedby="nom-error"{% endif %} required>
+                    {% if errors.nom is defined %}<p class="form-error" id="nom-error" role="alert">{{ errors.nom }}</p>{% endif %}
                 </div>
                 <div class="form-group">
                     <label for="prenom">Prénom</label>
-                    <input type="text" id="prenom" name="prenom" value="{{ old.prenom|default('') }}" required>
+                    <input type="text" id="prenom" name="prenom" maxlength="100" value="{{ old.prenom|default('') }}" {% if errors.prenom is defined %}aria-invalid="true" aria-describedby="prenom-error"{% endif %} required>
+                    {% if errors.prenom is defined %}<p class="form-error" id="prenom-error" role="alert">{{ errors.prenom }}</p>{% endif %}
                 </div>
                 <div class="form-group">
                     <label for="telephone">Téléphone</label>
-                    <input type="text" id="telephone" name="telephone" value="{{ old.telephone|default('') }}">
+                    <input type="tel" id="telephone" name="telephone" maxlength="30" value="{{ old.telephone|default('') }}" {% if errors.telephone is defined %}aria-invalid="true" aria-describedby="telephone-error"{% endif %} required>
+                    {% if errors.telephone is defined %}<p class="form-error" id="telephone-error" role="alert">{{ errors.telephone }}</p>{% endif %}
                 </div>
                 <div class="form-group">
                     <label for="courriel">Courriel</label>
-                    <input type="email" id="courriel" name="courriel" value="{{ old.courriel|default('') }}">
+                    <input type="email" id="courriel" name="courriel" maxlength="180" value="{{ old.courriel|default('') }}" {% if errors.courriel is defined %}aria-invalid="true" aria-describedby="courriel-error"{% endif %} required>
+                    {% if errors.courriel is defined %}<p class="form-error" id="courriel-error" role="alert">{{ errors.courriel }}</p>{% endif %}
                 </div>
                 <div class="form-group">
                     <label for="adresse">Adresse</label>
-                    <input type="text" id="adresse" name="adresse" value="{{ old.adresse|default('') }}">
+                    <input type="text" id="adresse" name="adresse" maxlength="255" value="{{ old.adresse|default('') }}" {% if errors.adresse is defined %}aria-invalid="true" aria-describedby="adresse-error"{% endif %} required>
+                    {% if errors.adresse is defined %}<p class="form-error" id="adresse-error" role="alert">{{ errors.adresse }}</p>{% endif %}
                 </div>
             </div>
             <div class="form-actions">

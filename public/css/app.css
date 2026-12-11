@@ -833,6 +833,19 @@ button:disabled {
     margin: 0;
     color: var(--color-danger);
     font-size: var(--font-size-sm);
+}
+
+.form-error {
+    margin: 0;
+    color: var(--color-danger);
+    font-size: var(--font-size-sm);
+}
+
+.form-group [aria-invalid="true"],
+.form-field [aria-invalid="true"],
+.auth-field [aria-invalid="true"] {
+    border-color: var(--color-danger);
+    box-shadow: 0 0 0 3px rgb(173 65 71 / 12%);
     font-weight: 600;
 }
 

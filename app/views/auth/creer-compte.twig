@@ -17,27 +17,31 @@
                 <input type="hidden" name="csrf_token" value="{{ csrf_token|e }}">
                 <div class="auth-field">
                     <label for="nom_utilisateur">Nom d'utilisateur</label>
-                    <input type="text" id="nom_utilisateur" name="nom_utilisateur" autocomplete="username" required>
+                    <input type="text" id="nom_utilisateur" name="nom_utilisateur" autocomplete="username" maxlength="100" pattern="[A-Za-z0-9._-]+" value="{{ old.nom_utilisateur|default('')|e }}" {% if errors.nom_utilisateur is defined %}aria-invalid="true" aria-describedby="nom-utilisateur-error"{% endif %} required>
+                    {% if errors.nom_utilisateur is defined %}<p class="auth-field__error" id="nom-utilisateur-error" role="alert">{{ errors.nom_utilisateur|e }}</p>{% endif %}
                 </div>
 
                 <div class="auth-field">
                     <label for="courriel">Adresse e-mail</label>
-                    <input type="email" id="courriel" name="courriel" autocomplete="email" required>
+                    <input type="email" id="courriel" name="courriel" autocomplete="email" maxlength="180" value="{{ old.courriel|default('')|e }}" {% if errors.courriel is defined %}aria-invalid="true" aria-describedby="courriel-error"{% endif %} required>
+                    {% if errors.courriel is defined %}<p class="auth-field__error" id="courriel-error" role="alert">{{ errors.courriel|e }}</p>{% endif %}
                 </div>
 
                 <div class="auth-field">
                     <label for="mot_de_passe">Mot de passe initial</label>
-                    <input type="password" id="mot_de_passe" name="mot_de_passe" minlength="8" autocomplete="new-password" required>
+                    <input type="password" id="mot_de_passe" name="mot_de_passe" minlength="8" maxlength="128" autocomplete="new-password" {% if errors.mot_de_passe is defined %}aria-invalid="true" aria-describedby="mot-de-passe-error"{% endif %} required>
+                    {% if errors.mot_de_passe is defined %}<p class="auth-field__error" id="mot-de-passe-error" role="alert">{{ errors.mot_de_passe|e }}</p>{% endif %}
                 </div>
 
                 <div class="auth-field">
                     <label for="role_id">Rôle</label>
-                    <select id="role_id" name="role_id" required>
+                    <select id="role_id" name="role_id" {% if errors.role_id is defined %}aria-invalid="true" aria-describedby="role-error"{% endif %} required>
                         <option value="">Choisir un rôle</option>
-                        <option value="1">Administrateur</option>
-                        <option value="2">Vétérinaire</option>
-                        <option value="3">Accueil</option>
+                        <option value="1" {% if old.role_id|default('') == '1' %}selected{% endif %}>Administrateur</option>
+                        <option value="2" {% if old.role_id|default('') == '2' %}selected{% endif %}>Vétérinaire</option>
+                        <option value="3" {% if old.role_id|default('') == '3' %}selected{% endif %}>Accueil</option>
                     </select>
+                    {% if errors.role_id is defined %}<p class="auth-field__error" id="role-error" role="alert">{{ errors.role_id|e }}</p>{% endif %}
                 </div>
 
                 <button class="btn btn--primary" type="submit">Créer le compte</button>

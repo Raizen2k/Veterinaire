@@ -37,6 +37,15 @@ class AuthController
 
         $identifiant = trim((string) ($request->data['identifiant'] ?? ''));
         $motDePasse = (string) ($request->data['mot_de_passe'] ?? '');
+        if (mb_strlen($identifiant) > 180 || strlen($motDePasse) > 128) {
+            $this->app->response()->status(422);
+            $this->app->render('auth/login', [
+                'identifiant' => mb_substr($identifiant, 0, 180),
+                'login_error' => 'Les informations saisies sont trop longues.',
+                'csrf_token' => $this->csrfToken(),
+            ]);
+            return;
+        }
 
         $utilisateur = $this->utilisateurModel->findByIdentifiant($identifiant);
 
@@ -94,14 +103,45 @@ class AuthController
         $courriel = trim((string) ($requestData['courriel'] ?? ''));
         $motDePasse = (string) ($requestData['mot_de_passe'] ?? '');
         $roleId = filter_var($requestData['role_id'] ?? null, FILTER_VALIDATE_INT);
+        $errors = [];
 
-    if (
-        $nomUtilisateur === '' ||
-        !filter_var($courriel, FILTER_VALIDATE_EMAIL) ||
-            strlen($motDePasse) < 8 ||
-            !in_array($roleId, [1, 2, 3], true)
-        ) {
-            $this->app->halt(400, 'Informations invalides.');
+        if ($nomUtilisateur === '') {
+            $errors['nom_utilisateur'] = 'Le nom d’utilisateur est obligatoire.';
+        } elseif (mb_strlen($nomUtilisateur) > 100) {
+            $errors['nom_utilisateur'] = 'Le nom d’utilisateur ne doit pas dépasser 100 caractères.';
+        } elseif (!preg_match('/^[a-zA-Z0-9._-]+$/', $nomUtilisateur)) {
+            $errors['nom_utilisateur'] = 'Utilisez uniquement des lettres, chiffres, points, tirets et underscores.';
+        }
+
+        if ($courriel === '') {
+            $errors['courriel'] = 'L’adresse e-mail est obligatoire.';
+        } elseif (mb_strlen($courriel) > 180) {
+            $errors['courriel'] = 'L’adresse e-mail ne doit pas dépasser 180 caractères.';
+        } elseif (!filter_var($courriel, FILTER_VALIDATE_EMAIL)) {
+            $errors['courriel'] = 'L’adresse e-mail n’est pas valide.';
+        }
+
+        if (strlen($motDePasse) < 8) {
+            $errors['mot_de_passe'] = 'Le mot de passe doit contenir au moins 8 caractères.';
+        } elseif (strlen($motDePasse) > 128) {
+            $errors['mot_de_passe'] = 'Le mot de passe ne doit pas dépasser 128 caractères.';
+        }
+
+        if (!in_array($roleId, [1, 2, 3], true)) {
+            $errors['role_id'] = 'Choisissez un rôle valide.';
+        }
+
+        if ($errors !== []) {
+            $this->app->response()->status(422);
+            $this->app->render('auth/creer-compte', [
+                'csrf_token' => $this->csrfToken(),
+                'old' => [
+                    'nom_utilisateur' => $nomUtilisateur,
+                    'courriel' => $courriel,
+                    'role_id' => is_int($roleId) ? (string) $roleId : '',
+                ],
+                'errors' => $errors,
+            ]);
             return;
         }
 
@@ -144,18 +184,36 @@ class AuthController
         $compte['role_id']
     );
 
-    $this->session->delete('compte_en_attente');
-
     if (!$succes) {
-        $this->app->halt(409, 'Ce nom d’utilisateur ou cette adresse e-mail existe déjà.');
+        $this->app->response()->status(409);
+        $this->app->render('auth/creer-compte', [
+            'csrf_token' => $this->csrfToken(),
+            'old' => [
+                'nom_utilisateur' => (string) ($compte['nom_utilisateur'] ?? ''),
+                'courriel' => (string) ($compte['courriel'] ?? ''),
+                'role_id' => (string) ($compte['role_id'] ?? ''),
+            ],
+            'errors' => [
+                'nom_utilisateur' => 'Ce nom d’utilisateur ou cette adresse e-mail existe déjà.',
+            ],
+        ]);
         return;
     }
 
+    $this->session->delete('compte_en_attente');
         $this->app->redirect('/utilisateurs/nouveau');
     }
     public function afficherFormulaireCreation(): void
     {
-        $this->app->render('auth/creer-compte', ['csrf_token' => $this->csrfToken()]);
+        $this->app->render('auth/creer-compte', [
+            'csrf_token' => $this->csrfToken(),
+            'old' => [
+                'nom_utilisateur' => '',
+                'courriel' => '',
+                'role_id' => '',
+            ],
+            'errors' => [],
+        ]);
     }
 
     private function csrfToken(): string

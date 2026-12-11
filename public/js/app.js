@@ -134,6 +134,7 @@
 
             var submitter = event.submitter;
             if (submitter && submitter.matches('button[type="submit"], input[type="submit"]')) {
+                submitter.disabled = true;
                 submitter.setAttribute('aria-busy', 'true');
 
                 var spinner = document.createElement('span');
@@ -233,6 +234,9 @@
             form.removeAttribute('aria-busy');
             form.querySelectorAll('[aria-busy="true"]').forEach(function (element) {
                 element.removeAttribute('aria-busy');
+            });
+            form.querySelectorAll('button[type="submit"], input[type="submit"]').forEach(function (button) {
+                button.disabled = false;
             });
             form.querySelectorAll('.submit-status').forEach(function (status) {
                 status.remove();

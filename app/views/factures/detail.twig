@@ -84,7 +84,7 @@
                                         <form class="inline-form" data-submit-feedback method="post" action="{{ base_url }}factures/{{ facture.id }}/lignes/{{ ligne.id }}/modifier">
                                             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                                             <label class="sr-only" for="qte-{{ ligne.id }}">Quantité</label>
-                                            <input class="input-qty" type="number" id="qte-{{ ligne.id }}" name="quantite" min="1" max="9999" step="1" value="{{ ligne.quantite }}">
+                                            <input class="input-qty" type="number" id="qte-{{ ligne.id }}" name="quantite" min="1" max="9999" step="1" value="{{ ligne.quantite }}" required>
                                             <button class="btn btn--secondary btn--sm" type="submit">Mettre à jour</button>
                                         </form>
                                     {% else %}

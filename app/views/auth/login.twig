@@ -23,6 +23,7 @@
                         name="identifiant"
                         autocomplete="username"
                         value="{{ identifiant|default('')|e }}"
+                        maxlength="180"
                         {% if login_error is defined %}aria-invalid="true" aria-describedby="login-credentials-error"{% endif %}
                         required
                     >
@@ -35,6 +36,8 @@
                         id="mot_de_passe"
                         name="mot_de_passe"
                         autocomplete="current-password"
+                        minlength="8"
+                        maxlength="128"
                         {% if login_error is defined %}aria-invalid="true" aria-describedby="login-credentials-error"{% endif %}
                         required
                     >

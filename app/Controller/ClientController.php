@@ -99,32 +99,42 @@ class ClientController
 
     /**
      * @param array<string, string> $data
-     * @return array<int, string>
+     * @return array<string, string>
      */
     private function validateClientData(array $data): array
     {
         $errors = [];
 
-        if (empty($data['nom'])) {
-            $errors[] = 'Le nom est obligatoire.';
+        if ($data['nom'] === '') {
+            $errors['nom'] = 'Le nom est obligatoire.';
+        } elseif (mb_strlen($data['nom']) > 100) {
+            $errors['nom'] = 'Le nom ne doit pas dépasser 100 caractères.';
         }
 
-        if (empty($data['prenom'])) {
-            $errors[] = 'Le prénom est obligatoire.';
+        if ($data['prenom'] === '') {
+            $errors['prenom'] = 'Le prénom est obligatoire.';
+        } elseif (mb_strlen($data['prenom']) > 100) {
+            $errors['prenom'] = 'Le prénom ne doit pas dépasser 100 caractères.';
         }
 
-        if (empty($data['telephone'])) {
-            $errors[] = 'Le téléphone est obligatoire.';
+        if ($data['telephone'] === '') {
+            $errors['telephone'] = 'Le téléphone est obligatoire.';
+        } elseif (mb_strlen($data['telephone']) > 30) {
+            $errors['telephone'] = 'Le téléphone ne doit pas dépasser 30 caractères.';
         }
 
-        if (empty($data['courriel'])) {
-            $errors[] = 'Le courriel est obligatoire.';
+        if ($data['courriel'] === '') {
+            $errors['courriel'] = 'Le courriel est obligatoire.';
+        } elseif (mb_strlen($data['courriel']) > 180) {
+            $errors['courriel'] = 'Le courriel ne doit pas dépasser 180 caractères.';
         } elseif (!filter_var($data['courriel'], FILTER_VALIDATE_EMAIL)) {
-            $errors[] = 'Le courriel n\'est pas valide.';
+            $errors['courriel'] = 'Le courriel n\'est pas valide.';
         }
 
-        if (empty($data['adresse'])) {
-            $errors[] = 'L\'adresse est obligatoire.';
+        if ($data['adresse'] === '') {
+            $errors['adresse'] = 'L\'adresse est obligatoire.';
+        } elseif (mb_strlen($data['adresse']) > 255) {
+            $errors['adresse'] = 'L\'adresse ne doit pas dépasser 255 caractères.';
         }
 
         return $errors;

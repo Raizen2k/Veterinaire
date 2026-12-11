@@ -115,15 +115,21 @@ Test effectué sur database/clinique.sqlite avec 42 factures et 54 lignes de fac
 
 ## Étape 4 : Formulaires complets
 
-- [ ] Message d'erreur affiché près du champ concerné
-- [ ] Saisie conservée après une erreur
-- [ ] Protection contre le double envoi (bouton désactivé ou jeton)
-- [ ] Validation côté serveur au moins aussi stricte que côté client
-- [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
+- [x] Message d'erreur affiché près du champ concerné
+- [x] Saisie conservée après une erreur
+- [x] Protection contre le double envoi (bouton désactivé ou jeton)
+- [x] Validation côté serveur au moins aussi stricte que côté client
+- [x] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
 | Formulaire | Règles de validation | Message d'erreur affiché |
 |---|---|---|
-| … | … | … |
+| Connexion | Identifiant requis (180 car. max) ; mot de passe requis (8–128 car.). | Erreur près du mot de passe ; identifiant conservé. |
+| Client (création/modif.) | Nom, prénom (100 car.), téléphone (30 car.), courriel valide (180 car.) et adresse (255 car.) requis. | Message par champ ; saisie conservée. |
+| Produit (création/modif.) | Nom requis (150 car.) ; catégorie optionnelle ; type (produit/prestation) ; prix ≥ 0 ; stock entier ≥ 0 ; description ≤ 2 000 car. | Message sous chaque champ ; saisie conservée. |
+| Compte utilisateur | Nom ([a-zA-Z0-9._-], ≤ 100 car.), courriel valide (≤ 180 car.), mot de passe (8–128 car.), rôle (1–3) requis. | Message par champ ; nom, courriel et rôle conservés. |
+| Confirmation compte | CSRF valide ; données en session ; unicité nom/courriel en base. | Erreur de doublon près du nom d'utilisateur. |
+| Facture (création/modif.) | CSRF valide ; client existant ; notes ≤ 500 car. ; 1–50 lignes (produit existant, animal du client, quantité 1–9 999). | Alerte globale ou par champ ; saisie conservée. |
+| Lignes de facture | CSRF valide ; facture en brouillon et autorisée ; ligne existante ; quantité 1–9 999. | Message flash ou erreur sur le détail. |
 
 ---
 

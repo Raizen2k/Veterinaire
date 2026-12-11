@@ -225,6 +225,8 @@ class ProduitController
         $nom = trim($rawData['nom'] ?? '');
         if ($nom === '') {
             $errors['nom'] = 'Le nom du produit est obligatoire.';
+        } elseif (mb_strlen($nom) > 150) {
+            $errors['nom'] = 'Le nom ne doit pas dépasser 150 caractères.';
         }
 
         $type = trim($rawData['type'] ?? '');
@@ -246,6 +248,8 @@ class ProduitController
         $prixRaw = str_replace(',', '.', trim($rawData['prix_unitaire'] ?? ''));
         if ($prixRaw === '' || !is_numeric($prixRaw) || (float) $prixRaw < 0) {
             $errors['prix_unitaire'] = 'Le prix unitaire doit être un nombre positif ou nul.';
+        } elseif ((float) $prixRaw > 999999999.99) {
+            $errors['prix_unitaire'] = 'Le prix unitaire est trop élevé.';
         }
 
         $stockRaw = trim($rawData['quantite_stock'] ?? '');
@@ -256,6 +260,9 @@ class ProduitController
 
         $actif = ($rawData['actif'] ?? '0') === '1' ? 1 : 0;
         $description = trim($rawData['description'] ?? '');
+        if (mb_strlen($description) > 2000) {
+            $errors['description'] = 'La description ne doit pas dépasser 2 000 caractères.';
+        }
 
         return [
             'errors' => $errors,
