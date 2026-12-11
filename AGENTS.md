@@ -1,6 +1,6 @@
 # AGENTS.md — FlightPHP Skeleton
 
-**Source of truth for AI coding tools.** There is no separate Copilot / Cursor / Gemini / Windsurf rules file in this project — use this file and the **scoped `AGENTS.md` files under `app/` and `migrations/`**.
+**Source of truth for AI coding tools.** There is no separate Copilot / Cursor / Gemini / Windsurf rules file in this project — use this file and the **scoped `AGENTS.md` files under `app/` and `database/migrations/`**.
 
 **Humans coding by hand:** start with **[README.md](README.md)**. You do not need this file to ship features; it keeps hand-written and generated code on the same pattern.
 
@@ -23,7 +23,7 @@
 | Runway CLI commands | [app/commands/AGENTS.md](app/commands/AGENTS.md) |
 | Bootstrap / routes / services / config.php | [app/config/AGENTS.md](app/config/AGENTS.md) |
 | Utils classes (`Config`, `Env`, …) | [app/Utils/AGENTS.md](app/Utils/AGENTS.md) |
-| SQL migrations | [migrations/AGENTS.md](migrations/AGENTS.md) |
+| SQL migrations | [database/migrations/AGENTS.md](database/migrations/AGENTS.md) |
 | Security-sensitive changes | [SECURITY.md](SECURITY.md) |
 
 If a directory has no scoped file yet, follow root rules + Flight docs; do not invent a second layout.
@@ -92,7 +92,7 @@ Composer PSR-4: `"App\\": "app/"`. Directory names **must** match case on Linux.
 | Controller | `app/Controller/` | Constructor injection; see scoped AGENTS |
 | Middleware | `app/Middleware/` | `before(array $params)` / optional `after`; attach on group/route |
 | Model | `app/Model/` | Extend `flight\ActiveRecord`; pass SimplePdo |
-| Migration | `migrations/` | SQLite: `YYYYMMDDHHMMSS_description.sql`; MySQL: `…_description.mysql.sql`; then `php runway migrate` |
+| Migration | `database/migrations/` | SQLite: `YYYYMMDDHHMMSS_description.sql`; MySQL: `…_description.mysql.sql`; then `php runway migrate` |
 | Config key | sample + ENV_MAP + Config | Literals in `config.php`; secrets in `.env` |
 | View | `app/views/` | Twig; extend `layout.twig` when HTML |
 | Command | `app/commands/` | Extend Runway `AbstractBaseCommand` |
@@ -166,7 +166,7 @@ Do not document phantom commands. Do not build product around `ai:init` / `ai:ge
 ## Database (overview)
 
 - Connection: `flight\database\SimplePdo` (not deprecated PdoWrapper as the public API)
-- Migrations: driver-specific files — plain `.sql` for SQLite, `.mysql.sql` for MySQL (see `migrations/AGENTS.md`)
+- Migrations: driver-specific files — plain `.sql` for SQLite, `.mysql.sql` for MySQL (see `database/migrations/AGENTS.md`)
 - Default: **SQLite** (`database.sqlite`)
 - Models: ActiveRecord only — no parallel static Model base
 - App code **injects** `SimplePdo`; optional `Flight::db()` is for ecosystem only

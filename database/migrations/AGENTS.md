@@ -14,7 +14,7 @@ Driver comes from `database.driver` in config (overridable by `DB_DRIVER` in `.e
    - **SQLite (default):** `YYYYMMDDHHMMSS_description.sql`
    - **MySQL:** `YYYYMMDDHHMMSS_description.mysql.sql`
    - Prefer the same timestamp prefix for a paired change so humans can match SQLite ↔ MySQL files.
-2. **Directory:** project root `migrations/` only.
+2. **Directory:** `database/migrations/` only.
 3. **Tracking table:** `_migrations` (`name`, `applied_at`) — DDL is driver-specific inside `MigrateCommand`.
 4. **Idempotency:** command skips already-applied names; still write SQL that is safe to reason about (`CREATE TABLE IF NOT EXISTS` where appropriate).
 5. **Do not put MySQL SQL in plain `.sql` files** (or SQLite SQL in `*.mysql.sql`). Glob would match both; the command filters by suffix.
@@ -25,8 +25,8 @@ Driver comes from `database.driver` in config (overridable by `DB_DRIVER` in `.e
 ## Workflow
 
 ```bash
-# SQLite (default): add migrations/20260315120000_add_widgets.sql
-# MySQL:            add migrations/20260315120000_add_widgets.mysql.sql
+# SQLite (default): add database/migrations/20260315120000_add_widgets.sql
+# MySQL:            add database/migrations/20260315120000_add_widgets.mysql.sql
 php runway migrate
 ```
 

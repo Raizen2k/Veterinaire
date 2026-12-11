@@ -18,7 +18,8 @@ CREATE TABLE IF NOT EXISTS client (
     prenom TEXT NOT NULL,
     telephone TEXT,
     courriel TEXT COLLATE NOCASE,
-    adresse TEXT
+    adresse TEXT,
+    deleted_at TEXT NULL
 );
 
 CREATE TABLE IF NOT EXISTS animal (
@@ -46,6 +47,7 @@ CREATE TABLE IF NOT EXISTS produit (
     prix_unitaire NUMERIC NOT NULL CHECK (prix_unitaire >= 0),
     quantite_stock INTEGER NOT NULL DEFAULT 0 CHECK (quantite_stock >= 0),
     actif INTEGER NOT NULL DEFAULT 1 CHECK (actif IN (0, 1)),
+    deleted_at TEXT NULL,
     FOREIGN KEY (categorie_id) REFERENCES categorie(id) ON DELETE SET NULL
 );
 
@@ -80,3 +82,5 @@ CREATE INDEX IF NOT EXISTS idx_facture_utilisateur ON facture(cree_par);
 CREATE INDEX IF NOT EXISTS idx_ligne_facture_facture ON ligne_facture(facture_id);
 CREATE INDEX IF NOT EXISTS idx_ligne_facture_produit ON ligne_facture(produit_id);
 CREATE INDEX IF NOT EXISTS idx_ligne_facture_animal ON ligne_facture(animal_id);
+CREATE INDEX IF NOT EXISTS idx_client_deleted_at ON client(deleted_at);
+CREATE INDEX IF NOT EXISTS idx_produit_deleted_at ON produit(deleted_at);

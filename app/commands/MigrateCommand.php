@@ -12,13 +12,13 @@ use flight\database\SimplePdo;
 use PDOException;
 
 /**
- * Apply pending SQL migrations from migrations/.
+ * Apply pending SQL migrations from database/migrations/.
  *
  * Usage: php runway migrate
  *
  * Files (driver selected from config / .env DB_DRIVER):
- *   SQLite (default): migrations/{YYYYMMDDHHMMSS}_{description}.sql
- *   MySQL:            migrations/{YYYYMMDDHHMMSS}_{description}.mysql.sql
+ *   SQLite (default): database/migrations/{YYYYMMDDHHMMSS}_{description}.sql
+ *   MySQL:            database/migrations/{YYYYMMDDHHMMSS}_{description}.mysql.sql
  *
  * Tracking table: _migrations (id, name, applied_at)
  *
@@ -32,7 +32,7 @@ class MigrateCommand extends AbstractBaseCommand
      */
     public function __construct(array $config)
     {
-        parent::__construct('migrate', 'Apply pending SQL migrations from migrations/', $config);
+        parent::__construct('migrate', 'Apply pending SQL migrations from database/migrations/', $config);
     }
 
     public function execute(): void
@@ -53,9 +53,10 @@ class MigrateCommand extends AbstractBaseCommand
             return;
         }
 
-        $migrationsDir = $projectRoot . DIRECTORY_SEPARATOR . 'migrations';
+        $migrationsDir = $projectRoot . DIRECTORY_SEPARATOR . 'database'
+            . DIRECTORY_SEPARATOR . 'migrations';
         if (!is_dir($migrationsDir)) {
-            $io->error('migrations/ directory not found.', true);
+            $io->error('database/migrations/ directory not found.', true);
             return;
         }
 
@@ -117,6 +118,10 @@ class MigrateCommand extends AbstractBaseCommand
         $files = [];
         foreach ($all as $file) {
             $name = basename($file);
+            if (preg_match('/^\d{14}_.+\.sql$/', $name) !== 1) {
+                continue;
+            }
+
             $isMysql = self::isMysqlMigrationName($name);
 
             if ($driver === 'mysql') {

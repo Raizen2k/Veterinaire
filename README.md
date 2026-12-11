@@ -19,10 +19,11 @@ permet de se connecter avec `admin` et le mot de passe `ChangeMoi123!`.
 
 ### Créer une base SQLite de démonstration
 
-Les scripts canoniques sont [`database/migrations/schema.sql`](database/migrations/schema.sql)
-et [`database/seeds/seed.sql`](database/seeds/seed.sql). Ils créent le schéma puis
-insèrent les données de démonstration. Sur une nouvelle base, exécuter depuis la
-racine du dépôt :
+Le schéma canonique est [`database/migrations/schema.sql`](database/migrations/schema.sql)
+et les migrations horodatées sont dans [`database/migrations/`](database/migrations/).
+Le seed canonique est [`database/seeds/seed.sql`](database/seeds/seed.sql). Le schéma
+crée les tables, puis le seed insère les données de démonstration. Sur une nouvelle
+base, exécuter depuis la racine du dépôt :
 
 ```bash
 sqlite3 database/clinique.sqlite < database/migrations/schema.sql
@@ -33,7 +34,8 @@ sqlite3 database/clinique.sqlite < database/seeds/seed.sql
 une base existante; pour repartir de zéro, sauvegarder d’abord les données puis
 supprimer explicitement le fichier SQLite local.
 
-Pour une installation sans données d’exemple, utiliser plutôt les migrations Runway :
+Pour une installation sans données d’exemple, utiliser plutôt les migrations Runway
+stockées dans `database/migrations/` :
 
 ```bash
 php runway migrate
