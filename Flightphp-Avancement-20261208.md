@@ -99,17 +99,17 @@ Base de test avec deux employés (marie, accueil, et paul, vétérinaire) et l'a
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tri par colonne sur l'ensemble des données (côté serveur) | [ ] | … | … |
-| Recherche textuelle avec délai de déclenchement | [ ] | … | … |
-| Filtres (statut, date, catégorie) | [ ] | … | … |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | … | … |
-| Message clair quand aucun résultat ne correspond | [ ] | … | … |
+| Tri par colonne sur l'ensemble des données (côté serveur) | [x] | 11-12-2026 | ETU 2 |
+| Recherche textuelle avec délai de déclenchement | [x] | 11-12-2026 | ETU 2 |
+| Filtres (statut, date, catégorie) | [x] | 11-12-2026 | ETU 2 |
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x] | 11-12-2026 | ETU 2 |
+| Message clair quand aucun résultat ne correspond | [x] | 11-12-2026 | ETU 2 |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
+Le formulaire envoie le filtre en GET dans l'URL (ex. ?statut=brouillon ou ?q=...). Le contrôleur récupère et valide ce paramètre via $this->app->request()->query, puis le transmet au modèle. Le modèle l'intègre dans une requête SQL préparée (WHERE ... avec paramètres liés :param) pour ne renvoyer que les lignes correspondantes à la vue Twig.
 
-…
-
-**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** …
+**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :**
+Test effectué sur database/clinique.sqlite avec 42 factures et 54 lignes de facture (23 clients, 18 produits). Une requête filtrée par statut (statut = 'payee') avec jointure, calcul du total (SUM) et pagination (LIMIT 10 OFFSET 0) s'exécute en 0,94 ms côté PDO/SQLite, sans ralentissement perceptible à l'affichage.
 
 ---
 

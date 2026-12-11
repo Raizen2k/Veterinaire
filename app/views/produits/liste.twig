@@ -26,22 +26,73 @@
             </span>
         </div>
 
-        {% if produits is empty %}
+        <form method="get" action="{{ base_url }}produits" class="list-filters">
+            <div class="form-field list-filters__search">
+                <label for="produit-search">Recherche</label>
+                <input
+                    id="produit-search"
+                    type="search"
+                    name="search"
+                    value="{{ search|e }}"
+                    placeholder="Nom, description ou catégorie"
+                    data-search-delay
+                >
+            </div>
+            <div class="form-field">
+                <label for="produit-statut">État</label>
+                <select id="produit-statut" name="statut">
+                    <option value="">Tous les états</option>
+                    <option value="actif" {% if statut == 'actif' %}selected{% endif %}>Actif</option>
+                    <option value="inactif" {% if statut == 'inactif' %}selected{% endif %}>Inactif</option>
+                </select>
+            </div>
+            <div class="form-field">
+                <label for="produit-categorie">Catégorie</label>
+                <select id="produit-categorie" name="categorie">
+                    <option value="">Toutes les catégories</option>
+                    {% for categorie in categories %}
+                        <option value="{{ categorie.id }}" {% if categorie.id == categorieId %}selected{% endif %}>
+                            {{ categorie.nom|e }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <input type="hidden" name="sort" value="{{ sort|e }}">
+            <input type="hidden" name="dir" value="{{ dir|lower|e }}">
+            <div class="list-filters__actions">
+                <button type="submit" class="btn btn--primary">Filtrer</button>
+                <a class="btn btn--ghost" href="{{ base_url }}produits">Réinitialiser</a>
+            </div>
+        </form>
+
+        {% if produits is empty and search == '' and statut == null and categorieId == null %}
             <div class="empty-state" role="status">
                 <h3>Aucun produit enregistré</h3>
                 <p>Les produits et prestations apparaîtront ici lorsqu’ils seront ajoutés.</p>
+            </div>
+        {% elseif produits is empty %}
+            <div class="empty-state" role="status">
+                <h3>Aucun résultat ne correspond</h3>
+                <p>Modifiez les mots clés ou les filtres sélectionnés.</p>
+                <a class="btn btn--ghost" href="{{ base_url }}produits">Effacer les filtres</a>
             </div>
         {% else %}
             <div class="table-scroll">
                 <table class="data-table">
                     <thead>
                         <tr>
-                            <th scope="col">Nom</th>
-                            <th scope="col">Catégorie</th>
-                            <th scope="col">Type</th>
-                            <th scope="col">Prix unitaire</th>
-                            <th scope="col">Stock</th>
-                            <th scope="col">État</th>
+                            {% set nomDir = sort == 'nom' and dir == 'ASC' ? 'desc' : 'asc' %}
+                            <th scope="col"><a class="sortable-heading" href="{{ base_url }}produits?{% if queryString %}{{ queryString }}&amp;{% endif %}sort=nom&amp;dir={{ nomDir }}">Nom{% if sort == 'nom' %} {{ dir == 'ASC' ? '▲' : '▼' }}{% endif %}</a></th>
+                            {% set categorieDir = sort == 'categorie_nom' and dir == 'ASC' ? 'desc' : 'asc' %}
+                            <th scope="col"><a class="sortable-heading" href="{{ base_url }}produits?{% if queryString %}{{ queryString }}&amp;{% endif %}sort=categorie_nom&amp;dir={{ categorieDir }}">Catégorie{% if sort == 'categorie_nom' %} {{ dir == 'ASC' ? '▲' : '▼' }}{% endif %}</a></th>
+                            {% set typeDir = sort == 'type' and dir == 'ASC' ? 'desc' : 'asc' %}
+                            <th scope="col"><a class="sortable-heading" href="{{ base_url }}produits?{% if queryString %}{{ queryString }}&amp;{% endif %}sort=type&amp;dir={{ typeDir }}">Type{% if sort == 'type' %} {{ dir == 'ASC' ? '▲' : '▼' }}{% endif %}</a></th>
+                            {% set prixDir = sort == 'prix_unitaire' and dir == 'ASC' ? 'desc' : 'asc' %}
+                            <th scope="col"><a class="sortable-heading" href="{{ base_url }}produits?{% if queryString %}{{ queryString }}&amp;{% endif %}sort=prix_unitaire&amp;dir={{ prixDir }}">Prix unitaire{% if sort == 'prix_unitaire' %} {{ dir == 'ASC' ? '▲' : '▼' }}{% endif %}</a></th>
+                            {% set stockDir = sort == 'quantite_stock' and dir == 'ASC' ? 'desc' : 'asc' %}
+                            <th scope="col"><a class="sortable-heading" href="{{ base_url }}produits?{% if queryString %}{{ queryString }}&amp;{% endif %}sort=quantite_stock&amp;dir={{ stockDir }}">Stock{% if sort == 'quantite_stock' %} {{ dir == 'ASC' ? '▲' : '▼' }}{% endif %}</a></th>
+                            {% set actifDir = sort == 'actif' and dir == 'ASC' ? 'desc' : 'asc' %}
+                            <th scope="col"><a class="sortable-heading" href="{{ base_url }}produits?{% if queryString %}{{ queryString }}&amp;{% endif %}sort=actif&amp;dir={{ actifDir }}">État{% if sort == 'actif' %} {{ dir == 'ASC' ? '▲' : '▼' }}{% endif %}</a></th>
                             <th scope="col">Actions</th>
                         </tr>
                     </thead>
@@ -67,11 +118,11 @@
         {% if totalPages > 1 %}
             <nav class="pagination" aria-label="Pagination des produits">
                 {% if currentPage > 1 %}
-                    <a href="{{ base_url }}produits?page={{ previousPage }}">← Précédent</a>
+                    <a href="{{ base_url }}produits?page={{ previousPage }}{% if queryString %}&amp;{{ queryString }}{% endif %}&amp;sort={{ sort }}&amp;dir={{ dir|lower }}">← Précédent</a>
                 {% endif %}
                 <span aria-current="page">Page {{ currentPage }} sur {{ totalPages }}</span>
                 {% if currentPage < totalPages %}
-                    <a href="{{ base_url }}produits?page={{ nextPage }}">Suivant →</a>
+                    <a href="{{ base_url }}produits?page={{ nextPage }}{% if queryString %}&amp;{{ queryString }}{% endif %}&amp;sort={{ sort }}&amp;dir={{ dir|lower }}">Suivant →</a>
                 {% endif %}
             </nav>
         {% endif %}

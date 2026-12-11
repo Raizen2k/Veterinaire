@@ -24,7 +24,27 @@
             </span>
         </div>
 
-        {% if clients is empty %}
+        <form method="get" action="{{ base_url }}clients" class="list-filters">
+            <div class="form-field list-filters__search">
+                <label for="client-search">Recherche</label>
+                <input
+                    id="client-search"
+                    type="search"
+                    name="search"
+                    value="{{ search|e }}"
+                    placeholder="Nom, prénom, téléphone ou courriel"
+                    data-search-delay
+                >
+            </div>
+            <input type="hidden" name="sort" value="{{ sort|e }}">
+            <input type="hidden" name="dir" value="{{ dir|lower|e }}">
+            <div class="list-filters__actions">
+                <button type="submit" class="btn btn--primary">Rechercher</button>
+                <a class="btn btn--ghost" href="{{ base_url }}clients">Réinitialiser</a>
+            </div>
+        </form>
+
+        {% if clients is empty and search == '' %}
             <div class="empty-state" role="status">
                 <span class="empty-state__icon" aria-hidden="true">
                     <svg viewBox="0 0 32 32" fill="none">
@@ -39,16 +59,27 @@
                 <p>Les nouveaux dossiers apparaîtront ici une fois enregistrés.</p>
                 <a class="btn btn--primary" href="{{ base_url }}clients/nouveau">Créer un dossier client</a>
             </div>
+        {% elseif clients is empty %}
+            <div class="empty-state" role="status">
+                <h3>Aucun résultat ne correspond</h3>
+                <p>Modifiez les mots clés de votre recherche.</p>
+                <a class="btn btn--ghost" href="{{ base_url }}clients">Effacer la recherche</a>
+            </div>
         {% else %}
             <div class="table-scroll">
                 <table class="data-table">
                     <thead>
                         <tr>
-                            <th scope="col">Nom</th>
-                            <th scope="col">Prénom</th>
-                            <th scope="col">Téléphone</th>
-                            <th scope="col">Courriel</th>
-                            <th scope="col">Adresse</th>
+                            {% set nomDir = sort == 'nom' and dir == 'ASC' ? 'desc' : 'asc' %}
+                            <th scope="col"><a class="sortable-heading" href="{{ base_url }}clients?{% if queryString %}{{ queryString }}&amp;{% endif %}sort=nom&amp;dir={{ nomDir }}">Nom{% if sort == 'nom' %} {{ dir == 'ASC' ? '▲' : '▼' }}{% endif %}</a></th>
+                            {% set prenomDir = sort == 'prenom' and dir == 'ASC' ? 'desc' : 'asc' %}
+                            <th scope="col"><a class="sortable-heading" href="{{ base_url }}clients?{% if queryString %}{{ queryString }}&amp;{% endif %}sort=prenom&amp;dir={{ prenomDir }}">Prénom{% if sort == 'prenom' %} {{ dir == 'ASC' ? '▲' : '▼' }}{% endif %}</a></th>
+                            {% set telephoneDir = sort == 'telephone' and dir == 'ASC' ? 'desc' : 'asc' %}
+                            <th scope="col"><a class="sortable-heading" href="{{ base_url }}clients?{% if queryString %}{{ queryString }}&amp;{% endif %}sort=telephone&amp;dir={{ telephoneDir }}">Téléphone{% if sort == 'telephone' %} {{ dir == 'ASC' ? '▲' : '▼' }}{% endif %}</a></th>
+                            {% set courrielDir = sort == 'courriel' and dir == 'ASC' ? 'desc' : 'asc' %}
+                            <th scope="col"><a class="sortable-heading" href="{{ base_url }}clients?{% if queryString %}{{ queryString }}&amp;{% endif %}sort=courriel&amp;dir={{ courrielDir }}">Courriel{% if sort == 'courriel' %} {{ dir == 'ASC' ? '▲' : '▼' }}{% endif %}</a></th>
+                            {% set adresseDir = sort == 'adresse' and dir == 'ASC' ? 'desc' : 'asc' %}
+                            <th scope="col"><a class="sortable-heading" href="{{ base_url }}clients?{% if queryString %}{{ queryString }}&amp;{% endif %}sort=adresse&amp;dir={{ adresseDir }}">Adresse{% if sort == 'adresse' %} {{ dir == 'ASC' ? '▲' : '▼' }}{% endif %}</a></th>
                             <th scope="col">Actions</th>
                         </tr>
                     </thead>
@@ -71,11 +102,11 @@
         {% if totalPages > 1 %}
             <nav class="pagination" aria-label="Pagination des clients">
                 {% if currentPage > 1 %}
-                    <a href="{{ base_url }}clients?page={{ previousPage }}">← Précédent</a>
+                    <a href="{{ base_url }}clients?page={{ previousPage }}{% if queryString %}&amp;{{ queryString }}{% endif %}&amp;sort={{ sort }}&amp;dir={{ dir|lower }}">← Précédent</a>
                 {% endif %}
                 <span aria-current="page">Page {{ currentPage }} sur {{ totalPages }}</span>
                 {% if currentPage < totalPages %}
-                    <a href="{{ base_url }}clients?page={{ nextPage }}">Suivant →</a>
+                    <a href="{{ base_url }}clients?page={{ nextPage }}{% if queryString %}&amp;{{ queryString }}{% endif %}&amp;sort={{ sort }}&amp;dir={{ dir|lower }}">Suivant →</a>
                 {% endif %}
             </nav>
         {% endif %}

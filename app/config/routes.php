@@ -20,6 +20,7 @@ use App\Utils\DatabaseFactory;
 use flight\net\Router;
 use App\Controller\UtilisateurController;
 
+/** @var \flight\Session $session */
 $router->group('', function (Router $router) use ($config, $app, $session) {
 
     // Pages publiques
@@ -53,7 +54,9 @@ $router->group('', function (Router $router) use ($config, $app, $session) {
             $router->get('', [ProduitController::class, 'listeProduits']);
             $router->get('/@id:[0-9]+', [ProduitController::class, 'detailProduit']);
 
-            $adminOnly = [new RoleMiddleware($app, $session, 'administrateur')];
+            $adminOnly = [static function () use ($app, $session): void {
+                (new RoleMiddleware($app, $session, 'administrateur'))->before([]);
+            }];
             $router->get('/nouveau', [ProduitController::class, 'newForm'])->addMiddleware($adminOnly);
             $router->post('/nouveau', [ProduitController::class, 'createProduit'])->addMiddleware($adminOnly);
             $router->get('/@id:[0-9]+/modifier', [ProduitController::class, 'editForm'])->addMiddleware($adminOnly);
@@ -91,7 +94,9 @@ $router->group('', function (Router $router) use ($config, $app, $session) {
 
         }, [
             AuthMiddleware::class,
-            new RoleMiddleware($app, $session, 'administrateur')
+            static function () use ($app, $session): void {
+                (new RoleMiddleware($app, $session, 'administrateur'))->before([]);
+            }
         ]);
     }
 

@@ -28,12 +28,20 @@ class Produit extends ActiveRecord
         parent::__construct($databaseConnection, 'produit');
     }
 
+    /**
+     * @return array<int, Produit>
+     */
     public function getAllProduits(): array
     {
         $produit = new self($this->getDatabaseConnection());
-        $rows = $produit->order('nom ASC')->findAll();
+        $rows = $produit->query(
+            'SELECT p.*, c.nom AS categorie_nom
+             FROM produit p
+             LEFT JOIN categorie c ON p.categorie_id = c.id
+             ORDER BY p.nom ASC'
+        );
 
-        return self::onlyProduits($rows);
+        return is_array($rows) ? self::onlyProduits($rows) : [];
     }
 
     /**
@@ -44,9 +52,15 @@ class Produit extends ActiveRecord
     public function getProduitsActifs(): array
     {
         $produit = new self($this->getDatabaseConnection());
-        $rows = $produit->eq('actif', 1)->order('nom ASC')->findAll();
+        $rows = $produit->query(
+            'SELECT p.*, c.nom AS categorie_nom
+             FROM produit p
+             LEFT JOIN categorie c ON p.categorie_id = c.id
+             WHERE p.actif = 1
+             ORDER BY p.nom ASC'
+        );
 
-        return self::onlyProduits($rows);
+        return is_array($rows) ? self::onlyProduits($rows) : [];
     }
 
     public function getProduitById(int $id): ?self
@@ -95,6 +109,9 @@ class Produit extends ActiveRecord
     }
 
 
+    /**
+     * @return array<int, Produit>
+     */
     public function getProduitsWithPagination(int $limit, int $offset): array
     {
         $produit = new self($this->getDatabaseConnection());
@@ -109,6 +126,9 @@ class Produit extends ActiveRecord
         return (new self($this->getDatabaseConnection()))->count();
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     private function copyProduitFields(array $data): void
     {
         foreach (
@@ -121,6 +141,10 @@ class Produit extends ActiveRecord
     }
 
 
+    /**
+     * @param array<int, mixed> $rows
+     * @return array<int, Produit>
+     */
     private static function onlyProduits(array $rows): array
     {
         $produits = [];
@@ -150,6 +174,97 @@ class Produit extends ActiveRecord
         ]);
 
         return is_array($rows) ? self::onlyProduits($rows) : [];
+    }
+
+    /**
+     * @param array<string, mixed> $filters
+     * @return array<int, Produit>
+     */
+    public function searchProduits(array $filters, int $limit, int $offset): array
+    {
+        $allowedSort = [
+            'nom' => 'p.nom',
+            'categorie_nom' => 'c.nom',
+            'type' => 'p.type',
+            'prix_unitaire' => 'p.prix_unitaire',
+            'quantite_stock' => 'p.quantite_stock',
+            'actif' => 'p.actif',
+        ];
+
+        $sort = isset($filters['sort']) && is_string($filters['sort']) && isset($allowedSort[$filters['sort']])
+            ? $filters['sort']
+            : 'nom';
+        $dir = isset($filters['dir']) && strtoupper((string) $filters['dir']) === 'DESC' ? 'DESC' : 'ASC';
+
+        [$where, $params] = $this->buildSearchFilters($filters);
+        $sql = "SELECT p.*, c.nom AS categorie_nom
+                FROM produit p
+                LEFT JOIN categorie c ON p.categorie_id = c.id";
+
+        if ($where !== []) {
+            $sql .= ' WHERE ' . implode(' AND ', $where);
+        }
+
+        $sql .= ' ORDER BY ' . $allowedSort[$sort] . ' ' . $dir . ', p.id ' . $dir
+            . ' LIMIT :limit OFFSET :offset';
+        $params['limit'] = max(1, $limit);
+        $params['offset'] = max(0, $offset);
+
+        $rows = $this->query($sql, $params);
+
+        return is_array($rows) ? self::onlyProduits($rows) : [];
+    }
+
+    /**
+     * @param array<string, mixed> $filters
+     */
+    public function countProduitsFiltres(array $filters): int
+    {
+        [$where, $params] = $this->buildSearchFilters($filters);
+        $sql = 'SELECT COUNT(*) AS total
+                FROM produit p
+                LEFT JOIN categorie c ON p.categorie_id = c.id';
+
+        if ($where !== []) {
+            $sql .= ' WHERE ' . implode(' AND ', $where);
+        }
+
+        $rows = $this->query($sql, $params);
+        if (!is_array($rows) || $rows === []) {
+            return 0;
+        }
+
+        return (int) ($rows[0]->total ?? 0);
+    }
+
+    /**
+     * @param array<string, mixed> $filters
+     * @return array{0: array<int, string>, 1: array<string, mixed>}
+     */
+    private function buildSearchFilters(array $filters): array
+    {
+        $where = [];
+        $params = [];
+        $search = isset($filters['search']) ? trim((string) $filters['search']) : '';
+
+        if ($search !== '') {
+            $where[] = '(p.nom LIKE :search OR p.description LIKE :search OR c.nom LIKE :search)';
+            $params['search'] = '%' . $search . '%';
+        }
+
+        if (($filters['statut'] ?? null) === 'actif') {
+            $where[] = 'p.actif = 1';
+        } elseif (($filters['statut'] ?? null) === 'inactif') {
+            $where[] = 'p.actif = 0';
+        }
+
+        $categorieId = $filters['categorie_id'] ?? null;
+        if (is_int($categorieId) && $categorieId > 0) {
+            $where[] = 'p.categorie_id = :categorie_id';
+            $params['categorie_id'] = $categorieId;
+        }
+
+        return [$where, $params];
     }
 
     public function getProduitByIdAvecCategorie(int $id): ?self

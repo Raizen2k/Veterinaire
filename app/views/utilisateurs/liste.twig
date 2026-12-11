@@ -21,11 +21,33 @@
                 <p class="muted">Les comptes enregistrés dans l'application.</p>
             </div>
             <span class="count-badge">
-                {{ utilisateurs|length }} utilisateur{% if utilisateurs|length > 1 %}s{% endif %}
+                {{ totalUtilisateurs }} utilisateur{% if totalUtilisateurs > 1 %}s{% endif %}
             </span>
         </div>
 
-        {% if utilisateurs is empty %}
+        <form method="get" action="{{ base_url }}utilisateurs" class="list-filters">
+            <div class="form-field list-filters__search">
+                <label for="utilisateur-search">Recherche</label>
+                <input id="utilisateur-search" type="search" name="search" value="{{ search|e }}" placeholder="Identifiant ou courriel" data-search-delay>
+            </div>
+            <div class="form-field">
+                <label for="utilisateur-role">Rôle</label>
+                <select id="utilisateur-role" name="role">
+                    <option value="">Tous les rôles</option>
+                    <option value="administrateur" {% if role == 'administrateur' %}selected{% endif %}>Administrateur</option>
+                    <option value="veterinaire" {% if role == 'veterinaire' %}selected{% endif %}>Vétérinaire</option>
+                    <option value="accueil" {% if role == 'accueil' %}selected{% endif %}>Accueil</option>
+                </select>
+            </div>
+            <input type="hidden" name="sort" value="{{ sort|e }}">
+            <input type="hidden" name="dir" value="{{ dir|lower|e }}">
+            <div class="list-filters__actions">
+                <button type="submit" class="btn btn--primary">Filtrer</button>
+                <a class="btn btn--ghost" href="{{ base_url }}utilisateurs">Réinitialiser</a>
+            </div>
+        </form>
+
+        {% if utilisateurs is empty and search == '' and role == null %}
             <div class="empty-state" role="status">
                 <span class="empty-state__icon" aria-hidden="true">👤</span>
                 <h3>Aucun utilisateur enregistré</h3>
@@ -34,14 +56,23 @@
                     Créer un utilisateur
                 </a>
             </div>
+        {% elseif utilisateurs is empty %}
+            <div class="empty-state" role="status">
+                <h3>Aucun résultat ne correspond</h3>
+                <p>Modifiez les mots clés ou le filtre de rôle.</p>
+                <a class="btn btn--ghost" href="{{ base_url }}utilisateurs">Effacer les filtres</a>
+            </div>
         {% else %}
             <div class="table-scroll">
                 <table class="data-table">
                     <thead>
                         <tr>
-                            <th scope="col">Identifiant</th>
-                            <th scope="col">Courriel</th>
-                            <th scope="col">Rôle</th>
+                            {% set identifiantDir = sort == 'nom_utilisateur' and dir == 'ASC' ? 'desc' : 'asc' %}
+                            <th scope="col"><a class="sortable-heading" href="{{ base_url }}utilisateurs?{% if queryString %}{{ queryString }}&amp;{% endif %}sort=nom_utilisateur&amp;dir={{ identifiantDir }}">Identifiant{% if sort == 'nom_utilisateur' %} {{ dir == 'ASC' ? '▲' : '▼' }}{% endif %}</a></th>
+                            {% set courrielDir = sort == 'courriel' and dir == 'ASC' ? 'desc' : 'asc' %}
+                            <th scope="col"><a class="sortable-heading" href="{{ base_url }}utilisateurs?{% if queryString %}{{ queryString }}&amp;{% endif %}sort=courriel&amp;dir={{ courrielDir }}">Courriel{% if sort == 'courriel' %} {{ dir == 'ASC' ? '▲' : '▼' }}{% endif %}</a></th>
+                            {% set roleDir = sort == 'role' and dir == 'ASC' ? 'desc' : 'asc' %}
+                            <th scope="col"><a class="sortable-heading" href="{{ base_url }}utilisateurs?{% if queryString %}{{ queryString }}&amp;{% endif %}sort=role&amp;dir={{ roleDir }}">Rôle{% if sort == 'role' %} {{ dir == 'ASC' ? '▲' : '▼' }}{% endif %}</a></th>
                             <th scope="col">Actions</th>
                         </tr>
                     </thead>
@@ -59,6 +90,18 @@
                     </tbody>
                 </table>
             </div>
+        {% endif %}
+
+        {% if totalPages > 1 %}
+            <nav class="pagination" aria-label="Pagination des utilisateurs">
+                {% if currentPage > 1 %}
+                    <a href="{{ base_url }}utilisateurs?page={{ previousPage }}{% if queryString %}&amp;{{ queryString }}{% endif %}&amp;sort={{ sort }}&amp;dir={{ dir|lower }}">← Précédent</a>
+                {% endif %}
+                <span aria-current="page">Page {{ currentPage }} sur {{ totalPages }}</span>
+                {% if currentPage < totalPages %}
+                    <a href="{{ base_url }}utilisateurs?page={{ nextPage }}{% if queryString %}&amp;{{ queryString }}{% endif %}&amp;sort={{ sort }}&amp;dir={{ dir|lower }}">Suivant →</a>
+                {% endif %}
+            </nav>
         {% endif %}
     </section>
 </div>

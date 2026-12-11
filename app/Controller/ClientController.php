@@ -12,9 +12,8 @@ class ClientController
 {
     private const CLIENTS_PER_PAGE = 10;
 
-    private $app;
-
-    private $db;
+    private Engine $app;
+    private SimplePdo $db;
 
     public function __construct(Engine $app, SimplePdo $db)
     {
@@ -25,10 +24,23 @@ class ClientController
     public function listeClient(): void
     {
         $clientModel = new Client($this->db);
-        $totalClients = $clientModel->countClients();
+        $query = $this->app->request()->query->getData();
+        $search = mb_substr(trim((string) ($query['search'] ?? '')), 0, 100);
+
+        $sortAllowed = ['nom', 'prenom', 'telephone', 'courriel', 'adresse'];
+        $sortParam = (string) ($query['sort'] ?? 'nom');
+        $sort = in_array($sortParam, $sortAllowed, true) ? $sortParam : 'nom';
+        $dir = strtolower((string) ($query['dir'] ?? 'asc')) === 'desc' ? 'DESC' : 'ASC';
+        $filters = [
+            'search' => $search,
+            'sort' => $sort,
+            'dir' => $dir,
+        ];
+
+        $totalClients = $clientModel->countClientsFiltres($filters);
         $totalPages = max(1, (int) ceil($totalClients / self::CLIENTS_PER_PAGE));
 
-        $requestedPage = $this->app->request()->query->page ?? 1;
+        $requestedPage = $query['page'] ?? 1;
         $page = filter_var(
             $requestedPage,
             FILTER_VALIDATE_INT,
@@ -36,7 +48,14 @@ class ClientController
         );
         $currentPage = max(1, min(is_int($page) ? $page : 1, $totalPages));
         $offset = ($currentPage - 1) * self::CLIENTS_PER_PAGE;
-        $clients = $clientModel->getClientsWithPagination(self::CLIENTS_PER_PAGE, $offset);
+        $clients = $clientModel->searchClientsFiltres($filters, self::CLIENTS_PER_PAGE, $offset);
+        $queryParams = [
+            'search' => $search,
+        ];
+        $queryString = http_build_query(array_filter(
+            $queryParams,
+            static fn ($value) => $value !== null && $value !== ''
+        ));
 
         $this->app->render('clients/liste', [
             'clients' => $clients,
@@ -45,10 +64,14 @@ class ClientController
             'totalClients' => $totalClients,
             'previousPage' => $currentPage - 1,
             'nextPage' => $currentPage + 1,
+            'search' => $search,
+            'sort' => $sort,
+            'dir' => $dir,
+            'queryString' => $queryString,
         ]);
     }
 
-    public function detailClient($id): void
+    public function detailClient(string|int $id): void
     {
         $clientModel = new Client($this->db);
         $client = $clientModel->getClientById((int) $id);
@@ -74,6 +97,10 @@ class ClientController
         ]);
     }
 
+    /**
+     * @param array<string, string> $data
+     * @return array<int, string>
+     */
     private function validateClientData(array $data): array
     {
         $errors = [];
@@ -130,7 +157,7 @@ class ClientController
         $this->app->redirect('/clients');
     }
 
-    public function editForm($id): void
+    public function editForm(string|int $id): void
     {
         $clientModel = new Client($this->db);
         $client = $clientModel->getClientById((int) $id);
@@ -150,7 +177,7 @@ class ClientController
         ]);
     }
 
-    public function updateClient($id): void
+    public function updateClient(string|int $id): void
     {
         $clientModel = new Client($this->db);
         $client = $clientModel->getClientById((int) $id);

@@ -47,20 +47,60 @@ class FactureController
     {
         $modele = new Facture($this->db);
         $filtre = $this->estGestionnaire() ? null : $this->utilisateurId();
+        $query = $this->app->request()->query->getData();
+        $search = mb_substr(trim((string) ($query['search'] ?? '')), 0, 100);
 
-        $total = $modele->countFactures($filtre);
+        $statutParam = (string) ($query['statut'] ?? '');
+        $statut = in_array(
+            $statutParam,
+            [Facture::BROUILLON, Facture::CONFIRMEE, Facture::PAYEE, Facture::ANNULEE],
+            true
+        ) ? $statutParam : null;
+
+        $dateFrom = (string) ($query['date_from'] ?? '');
+        $dateFrom = preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateFrom) === 1 ? $dateFrom : null;
+        $dateTo = (string) ($query['date_to'] ?? '');
+        $dateTo = preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateTo) === 1 ? $dateTo : null;
+
+        $sortAllowed = ['id', 'date_creation', 'client', 'total', 'statut'];
+        $sortParam = (string) ($query['sort'] ?? 'date_creation');
+        $sort = in_array($sortParam, $sortAllowed, true) ? $sortParam : 'date_creation';
+        $dir = strtolower((string) ($query['dir'] ?? 'desc')) === 'asc' ? 'ASC' : 'DESC';
+
+        $filters = [
+            'search' => $search,
+            'statut' => $statut,
+            'date_from' => $dateFrom,
+            'date_to' => $dateTo,
+            'sort' => $sort,
+            'dir' => $dir,
+        ];
+
+        $total = $modele->countFacturesFiltres($filters, $filtre);
         $totalPages = max(1, (int) ceil($total / self::FACTURES_PAR_PAGE));
 
         $page = filter_var(
-            $this->app->request()->query->page ?? 1,
+            $query['page'] ?? 1,
             FILTER_VALIDATE_INT,
             ['options' => ['min_range' => 1]]
         );
         $pageCourante = max(1, min(is_int($page) ? $page : 1, $totalPages));
         $offset = ($pageCourante - 1) * self::FACTURES_PAR_PAGE;
+        $factures = $modele->searchFactures($filters, self::FACTURES_PAR_PAGE, $offset, $filtre);
+
+        $queryParams = [
+            'search' => $search,
+            'statut' => $statut,
+            'date_from' => $dateFrom,
+            'date_to' => $dateTo,
+        ];
+        $queryString = http_build_query(array_filter(
+            $queryParams,
+            static fn ($value) => $value !== null && $value !== ''
+        ));
 
         $this->app->render('factures/liste', [
-            'factures' => $modele->getFacturesAvecTotal(self::FACTURES_PAR_PAGE, $offset, $filtre),
+            'factures' => $factures,
             'totalFactures' => $total,
             'currentPage' => $pageCourante,
             'totalPages' => $totalPages,
@@ -68,6 +108,13 @@ class FactureController
             'nextPage' => $pageCourante + 1,
             'voitTout' => $this->estGestionnaire(),
             'flash' => $this->prendreFlash(),
+            'search' => $search,
+            'statut' => $statut,
+            'dateFrom' => $dateFrom,
+            'dateTo' => $dateTo,
+            'sort' => $sort,
+            'dir' => $dir,
+            'queryString' => $queryString,
         ]);
     }
 

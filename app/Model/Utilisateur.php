@@ -15,6 +15,9 @@ public function __construct(SimplePdo $db)
     $this->db = $db;
 }
 
+    /**
+     * @return array<string, mixed>|null
+     */
     public function findByIdentifiant(string $id): ?array{
          $sql = "
             SELECT
@@ -91,6 +94,9 @@ public function creer(
     ]);
 }
 
+/**
+ * @return array<int, array<string, mixed>>
+ */
 public function findAll(): array
 {
     $sql = "
@@ -111,7 +117,89 @@ public function findAll(): array
     return $stmt->fetchAll(\PDO::FETCH_ASSOC);
 }
 
+/**
+ * @param array<string, mixed> $filters
+ * @return array<int, array<string, mixed>>
+ */
+public function searchUsers(array $filters, int $limit, int $offset): array
+{
+    $allowedSort = [
+        'nom_utilisateur' => 'u.nom_utilisateur',
+        'courriel' => 'u.courriel',
+        'role' => 'r.nom',
+    ];
+    $sort = isset($filters['sort']) && is_string($filters['sort']) && isset($allowedSort[$filters['sort']])
+        ? $filters['sort']
+        : 'nom_utilisateur';
+    $dir = isset($filters['dir']) && strtoupper((string) $filters['dir']) === 'DESC' ? 'DESC' : 'ASC';
+    $role = isset($filters['role']) ? trim((string) $filters['role']) : '';
+    $search = isset($filters['search']) ? trim((string) $filters['search']) : '';
 
+    $where = [];
+    $params = [];
+    if ($search !== '') {
+        $where[] = '(u.nom_utilisateur LIKE :search OR u.courriel LIKE :search)';
+        $params['search'] = '%' . $search . '%';
+    }
+    if ($role !== '') {
+        $where[] = 'r.nom = :role';
+        $params['role'] = $role;
+    }
+
+    $sql = 'SELECT u.id, u.nom_utilisateur, u.courriel, u.role_id, r.nom AS role
+            FROM utilisateur u
+            LEFT JOIN role r ON r.id = u.role_id';
+    if ($where !== []) {
+        $sql .= ' WHERE ' . implode(' AND ', $where);
+    }
+    $sql .= ' ORDER BY ' . $allowedSort[$sort] . ' ' . $dir
+        . ', u.id ' . $dir . ' LIMIT :limit OFFSET :offset';
+    $params['limit'] = max(1, $limit);
+    $params['offset'] = max(0, $offset);
+
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute($params);
+
+    return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+}
+
+/**
+ * @param array<string, mixed> $filters
+ */
+public function countUsers(array $filters): int
+{
+    $role = isset($filters['role']) ? trim((string) $filters['role']) : '';
+    $search = isset($filters['search']) ? trim((string) $filters['search']) : '';
+    $where = [];
+    $params = [];
+
+    if ($search !== '') {
+        $where[] = '(u.nom_utilisateur LIKE :search OR u.courriel LIKE :search)';
+        $params['search'] = '%' . $search . '%';
+    }
+    if ($role !== '') {
+        $where[] = 'r.nom = :role';
+        $params['role'] = $role;
+    }
+
+    $sql = 'SELECT COUNT(*) AS total
+            FROM utilisateur u
+            LEFT JOIN role r ON r.id = u.role_id';
+    if ($where !== []) {
+        $sql .= ' WHERE ' . implode(' AND ', $where);
+    }
+
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute($params);
+    $row = $stmt->fetch(\PDO::FETCH_ASSOC);
+
+    return is_array($row) ? (int) ($row['total'] ?? 0) : 0;
+}
+
+
+/**
+ * @return array<string, mixed>|null
+ */
 public function findById(int $id): ?array
 {
     $sql = "

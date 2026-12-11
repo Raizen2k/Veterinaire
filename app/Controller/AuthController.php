@@ -168,7 +168,7 @@ class AuthController
         return $token;
     }
 
-    private function validCsrfToken($submitted): bool
+    private function validCsrfToken(mixed $submitted): bool
     {
         $token = $this->session->get('csrf_token');
         return is_string($submitted) && is_string($token) && hash_equals($token, $submitted);

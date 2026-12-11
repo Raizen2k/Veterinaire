@@ -24,24 +24,73 @@
             <span class="count-badge">{{ totalFactures }} facture{% if totalFactures > 1 %}s{% endif %}</span>
         </div>
 
-        {% if factures is empty %}
+        <form method="get" action="{{ base_url }}factures" class="list-filters">
+            <div class="form-field list-filters__search">
+                <label for="facture-search">Recherche</label>
+                <input
+                    id="facture-search"
+                    type="search"
+                    name="search"
+                    value="{{ search|e }}"
+                    placeholder="N°, client ou créateur"
+                    data-search-delay
+                >
+            </div>
+            <div class="form-field">
+                <label for="facture-statut">Statut</label>
+                <select id="facture-statut" name="statut">
+                    <option value="">Tous les statuts</option>
+                    <option value="brouillon" {% if statut == 'brouillon' %}selected{% endif %}>Brouillon</option>
+                    <option value="confirmee" {% if statut == 'confirmee' %}selected{% endif %}>Confirmée</option>
+                    <option value="payee" {% if statut == 'payee' %}selected{% endif %}>Payée</option>
+                    <option value="annulee" {% if statut == 'annulee' %}selected{% endif %}>Annulée</option>
+                </select>
+            </div>
+            <div class="form-field">
+                <label for="facture-date-from">Du</label>
+                <input id="facture-date-from" type="date" name="date_from" value="{{ dateFrom|default('')|e }}">
+            </div>
+            <div class="form-field">
+                <label for="facture-date-to">Au</label>
+                <input id="facture-date-to" type="date" name="date_to" value="{{ dateTo|default('')|e }}">
+            </div>
+            <input type="hidden" name="sort" value="{{ sort|e }}">
+            <input type="hidden" name="dir" value="{{ dir|lower|e }}">
+            <div class="list-filters__actions">
+                <button type="submit" class="btn btn--primary">Filtrer</button>
+                <a class="btn btn--ghost" href="{{ base_url }}factures">Réinitialiser</a>
+            </div>
+        </form>
+
+        {% if factures is empty and search == '' and statut == null and dateFrom == null and dateTo == null %}
             <div class="empty-state" role="status">
                 <h3>Aucune facture pour le moment</h3>
                 <p>Créez une première facture pour un client : choisissez le client, puis ajoutez ses produits ou prestations.</p>
                 <a class="btn btn--primary" href="{{ base_url }}factures/nouveau">Créer une facture</a>
+            </div>
+        {% elseif factures is empty %}
+            <div class="empty-state" role="status">
+                <h3>Aucun résultat ne correspond</h3>
+                <p>Modifiez les mots clés, le statut ou les dates sélectionnées.</p>
+                <a class="btn btn--ghost" href="{{ base_url }}factures">Effacer les filtres</a>
             </div>
         {% else %}
             <div class="table-scroll">
                 <table class="data-table">
                     <thead>
                         <tr>
-                            <th scope="col">N°</th>
-                            <th scope="col">Date</th>
-                            <th scope="col">Client</th>
+                            {% set idDir = sort == 'id' and dir == 'ASC' ? 'desc' : 'asc' %}
+                            <th scope="col"><a class="sortable-heading" href="{{ base_url }}factures?{% if queryString %}{{ queryString }}&amp;{% endif %}sort=id&amp;dir={{ idDir }}">N°{% if sort == 'id' %} {{ dir == 'ASC' ? '▲' : '▼' }}{% endif %}</a></th>
+                            {% set dateDir = sort == 'date_creation' and dir == 'ASC' ? 'desc' : 'asc' %}
+                            <th scope="col"><a class="sortable-heading" href="{{ base_url }}factures?{% if queryString %}{{ queryString }}&amp;{% endif %}sort=date_creation&amp;dir={{ dateDir }}">Date{% if sort == 'date_creation' %} {{ dir == 'ASC' ? '▲' : '▼' }}{% endif %}</a></th>
+                            {% set clientDir = sort == 'client' and dir == 'ASC' ? 'desc' : 'asc' %}
+                            <th scope="col"><a class="sortable-heading" href="{{ base_url }}factures?{% if queryString %}{{ queryString }}&amp;{% endif %}sort=client&amp;dir={{ clientDir }}">Client{% if sort == 'client' %} {{ dir == 'ASC' ? '▲' : '▼' }}{% endif %}</a></th>
                             {% if voitTout %}<th scope="col">Créée par</th>{% endif %}
                             <th scope="col">Lignes</th>
-                            <th scope="col">Total</th>
-                            <th scope="col">Statut</th>
+                            {% set totalDir = sort == 'total' and dir == 'ASC' ? 'desc' : 'asc' %}
+                            <th scope="col"><a class="sortable-heading" href="{{ base_url }}factures?{% if queryString %}{{ queryString }}&amp;{% endif %}sort=total&amp;dir={{ totalDir }}">Total{% if sort == 'total' %} {{ dir == 'ASC' ? '▲' : '▼' }}{% endif %}</a></th>
+                            {% set statutDir = sort == 'statut' and dir == 'ASC' ? 'desc' : 'asc' %}
+                            <th scope="col"><a class="sortable-heading" href="{{ base_url }}factures?{% if queryString %}{{ queryString }}&amp;{% endif %}sort=statut&amp;dir={{ statutDir }}">Statut{% if sort == 'statut' %} {{ dir == 'ASC' ? '▲' : '▼' }}{% endif %}</a></th>
                             <th scope="col">Actions</th>
                         </tr>
                     </thead>
@@ -65,9 +114,9 @@
 
         {% if totalPages > 1 %}
             <nav class="pagination" aria-label="Pagination des factures">
-                {% if currentPage > 1 %}<a href="{{ base_url }}factures?page={{ previousPage }}">← Précédent</a>{% endif %}
+                {% if currentPage > 1 %}<a href="{{ base_url }}factures?page={{ previousPage }}{% if queryString %}&amp;{{ queryString }}{% endif %}&amp;sort={{ sort }}&amp;dir={{ dir|lower }}">← Précédent</a>{% endif %}
                 <span aria-current="page">Page {{ currentPage }} sur {{ totalPages }}</span>
-                {% if currentPage < totalPages %}<a href="{{ base_url }}factures?page={{ nextPage }}">Suivant →</a>{% endif %}
+                {% if currentPage < totalPages %}<a href="{{ base_url }}factures?page={{ nextPage }}{% if queryString %}&amp;{{ queryString }}{% endif %}&amp;sort={{ sort }}&amp;dir={{ dir|lower }}">Suivant →</a>{% endif %}
             </nav>
         {% endif %}
     </section>

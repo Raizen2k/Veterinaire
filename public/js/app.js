@@ -100,6 +100,19 @@
         });
     });
 
+    document.querySelectorAll('[data-search-delay]').forEach(function (input) {
+        var timer;
+
+        input.addEventListener('input', function () {
+            clearTimeout(timer);
+            timer = setTimeout(function () {
+                if (input.form) {
+                    input.form.submit();
+                }
+            }, 400);
+        });
+    });
+
     document.querySelectorAll('form[data-submit-feedback]').forEach(function (form) {
         form.addEventListener('submit', function (event) {
             if (event.defaultPrevented) {

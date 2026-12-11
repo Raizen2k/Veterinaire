@@ -10,8 +10,8 @@ use flight\Engine;
 
 class UtilisateurController
 {
-    private $app;
-    private $db;
+    private Engine $app;
+    private SimplePdo $db;
 
     public function __construct(Engine $app, SimplePdo $db)
     {
@@ -22,15 +22,54 @@ class UtilisateurController
     public function listeUtilisateur(): void
     {
         $utilisateurModel = new Utilisateur($this->db);
-        $utilisateurs = $utilisateurModel->findAll();
+        $query = $this->app->request()->query->getData();
+        $search = mb_substr(trim((string) ($query['search'] ?? '')), 0, 100);
+        $roleParam = (string) ($query['role'] ?? '');
+        $role = in_array($roleParam, ['administrateur', 'veterinaire', 'accueil'], true) ? $roleParam : null;
+        $sortAllowed = ['nom_utilisateur', 'courriel', 'role'];
+        $sortParam = (string) ($query['sort'] ?? 'nom_utilisateur');
+        $sort = in_array($sortParam, $sortAllowed, true) ? $sortParam : 'nom_utilisateur';
+        $dir = strtolower((string) ($query['dir'] ?? 'asc')) === 'desc' ? 'DESC' : 'ASC';
+        $filters = [
+            'search' => $search,
+            'role' => $role,
+            'sort' => $sort,
+            'dir' => $dir,
+        ];
+
+        $perPage = 10;
+        $total = $utilisateurModel->countUsers($filters);
+        $totalPages = max(1, (int) ceil($total / $perPage));
+        $requestedPage = filter_var(
+            $query['page'] ?? 1,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        );
+        $page = max(1, min(is_int($requestedPage) ? $requestedPage : 1, $totalPages));
+        $offset = ($page - 1) * $perPage;
+        $utilisateurs = $utilisateurModel->searchUsers($filters, $perPage, $offset);
+        $queryString = http_build_query(array_filter([
+            'search' => $search,
+            'role' => $role,
+        ], static fn ($value) => $value !== null && $value !== ''));
 
         $this->app->render('utilisateurs/liste', [
             'utilisateurs' => $utilisateurs,
+            'totalUtilisateurs' => $total,
+            'currentPage' => $page,
+            'totalPages' => $totalPages,
+            'previousPage' => $page - 1,
+            'nextPage' => $page + 1,
+            'search' => $search,
+            'role' => $role,
+            'sort' => $sort,
+            'dir' => $dir,
+            'queryString' => $queryString,
         ]);
     }
 
 
-    public function detailUtilisateur($id): void
+    public function detailUtilisateur(string|int $id): void
     {
         $utilisateurModel = new Utilisateur($this->db);
         $utilisateur = $utilisateurModel->findById((int) $id);

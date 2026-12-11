@@ -25,10 +25,35 @@ class ProduitController
     public function listeProduits(): void
     {
         $produitModel = new Produit($this->db);
-        $totalProduits = $produitModel->countProduits();
+        $query = $this->app->request()->query->getData();
+        $search = mb_substr(trim((string) ($query['search'] ?? '')), 0, 100);
+
+        $sortAllowed = ['nom', 'categorie_nom', 'type', 'prix_unitaire', 'quantite_stock', 'actif'];
+        $sortParam = (string) ($query['sort'] ?? 'nom');
+        $sort = in_array($sortParam, $sortAllowed, true) ? $sortParam : 'nom';
+        $dir = strtolower((string) ($query['dir'] ?? 'asc')) === 'desc' ? 'DESC' : 'ASC';
+        $statutParam = (string) ($query['statut'] ?? '');
+        $statut = in_array($statutParam, ['actif', 'inactif'], true) ? $statutParam : null;
+
+        $categorieId = filter_var(
+            $query['categorie'] ?? null,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        );
+        $categorieId = is_int($categorieId) ? $categorieId : null;
+
+        $filters = [
+            'search' => $search,
+            'statut' => $statut,
+            'categorie_id' => $categorieId,
+            'sort' => $sort,
+            'dir' => $dir,
+        ];
+
+        $totalProduits = $produitModel->countProduitsFiltres($filters);
         $totalPages = max(1, (int) ceil($totalProduits / self::PRODUITS_PAR_PAGE));
 
-        $requestedPage = $this->app->request()->query->page ?? 1;
+        $requestedPage = $query['page'] ?? 1;
         $page = filter_var(
             $requestedPage,
             FILTER_VALIDATE_INT,
@@ -36,7 +61,17 @@ class ProduitController
         );
         $currentPage = max(1, min(is_int($page) ? $page : 1, $totalPages));
         $offset = ($currentPage - 1) * self::PRODUITS_PAR_PAGE;
-        $produits = $produitModel->getProduitsAvecCategorie(self::PRODUITS_PAR_PAGE, $offset);
+        $produits = $produitModel->searchProduits($filters, self::PRODUITS_PAR_PAGE, $offset);
+
+        $queryParams = [
+            'search' => $search,
+            'statut' => $statut,
+            'categorie' => $categorieId,
+        ];
+        $queryString = http_build_query(array_filter(
+            $queryParams,
+            static fn ($value) => $value !== null && $value !== ''
+        ));
 
         $this->app->render('produits/liste', [
             'produits' => $produits,
@@ -45,6 +80,13 @@ class ProduitController
             'totalPages' => $totalPages,
             'previousPage' => $currentPage - 1,
             'nextPage' => $currentPage + 1,
+            'search' => $search,
+            'statut' => $statut,
+            'categorieId' => $categorieId,
+            'categories' => (new Categorie($this->db))->getAllCategories(),
+            'sort' => $sort,
+            'dir' => $dir,
+            'queryString' => $queryString,
         ]);
     }
 

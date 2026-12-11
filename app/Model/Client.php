@@ -118,6 +118,79 @@ class Client extends ActiveRecord
     }
 
     /**
+     * @param array<string, mixed> $filters
+     * @return array<int, Client>
+     */
+    public function searchClientsFiltres(array $filters, int $limit, int $offset): array
+    {
+        $allowedSort = [
+            'nom' => 'nom',
+            'prenom' => 'prenom',
+            'telephone' => 'telephone',
+            'courriel' => 'courriel',
+            'adresse' => 'adresse',
+        ];
+        $sort = isset($filters['sort']) && is_string($filters['sort']) && isset($allowedSort[$filters['sort']])
+            ? $filters['sort']
+            : 'nom';
+        $dir = isset($filters['dir']) && strtoupper((string) $filters['dir']) === 'DESC' ? 'DESC' : 'ASC';
+
+        [$where, $params] = $this->buildClientFilters($filters);
+        $sql = 'SELECT * FROM client';
+
+        if ($where !== []) {
+            $sql .= ' WHERE ' . implode(' AND ', $where);
+        }
+
+        $sql .= ' ORDER BY ' . $allowedSort[$sort] . ' ' . $dir
+            . ', id ' . $dir . ' LIMIT :limit OFFSET :offset';
+        $params['limit'] = max(1, $limit);
+        $params['offset'] = max(0, $offset);
+
+        $rows = $this->query($sql, $params);
+
+        return is_array($rows) ? self::onlyClients($rows) : [];
+    }
+
+    /**
+     * @param array<string, mixed> $filters
+     */
+    public function countClientsFiltres(array $filters): int
+    {
+        [$where, $params] = $this->buildClientFilters($filters);
+        $sql = 'SELECT COUNT(*) AS total FROM client';
+
+        if ($where !== []) {
+            $sql .= ' WHERE ' . implode(' AND ', $where);
+        }
+
+        $rows = $this->query($sql, $params);
+        if (!is_array($rows) || $rows === []) {
+            return 0;
+        }
+
+        return (int) ($rows[0]->total ?? 0);
+    }
+
+    /**
+     * @param array<string, mixed> $filters
+     * @return array{0: array<int, string>, 1: array<string, mixed>}
+     */
+    private function buildClientFilters(array $filters): array
+    {
+        $where = [];
+        $params = [];
+        $search = isset($filters['search']) ? trim((string) $filters['search']) : '';
+
+        if ($search !== '') {
+            $where[] = '(nom LIKE :search OR prenom LIKE :search OR telephone LIKE :search OR courriel LIKE :search OR adresse LIKE :search)';
+            $params['search'] = '%' . $search . '%';
+        }
+
+        return [$where, $params];
+    }
+
+    /**
      * @param array<string, mixed> $data
      */
     private function copyClientFields(array $data): void

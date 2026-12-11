@@ -105,6 +105,104 @@ class Facture extends ActiveRecord
         return $facture->count();
     }
 
+    /**
+     * @param array<string, mixed> $filters
+     * @return array<int, self>
+     */
+    public function searchFactures(array $filters, int $limit, int $offset, ?int $creePar = null): array
+    {
+        $allowedSort = [
+            'id' => 'f.id',
+            'date_creation' => 'f.date_creation',
+            'client' => 'c.nom',
+            'total' => 'total',
+            'statut' => 'f.statut',
+        ];
+        $sort = isset($filters['sort']) && is_string($filters['sort']) && isset($allowedSort[$filters['sort']])
+            ? $filters['sort']
+            : 'date_creation';
+        $dir = isset($filters['dir']) && strtoupper((string) $filters['dir']) === 'DESC' ? 'DESC' : 'ASC';
+
+        [$where, $params] = $this->buildFactureFilters($filters, $creePar);
+        $sql = self::SELECT_DETAIL;
+        if ($where !== []) {
+            $sql .= ' WHERE ' . implode(' AND ', $where);
+        }
+
+        $sql .= ' GROUP BY f.id ORDER BY ' . $allowedSort[$sort] . ' ' . $dir
+            . ', f.id ' . $dir . ' LIMIT :limit OFFSET :offset';
+        $params['limit'] = max(1, $limit);
+        $params['offset'] = max(0, $offset);
+
+        $rows = $this->query($sql, $params);
+
+        return is_array($rows) ? self::onlyFactures($rows) : [];
+    }
+
+    /**
+     * @param array<string, mixed> $filters
+     */
+    public function countFacturesFiltres(array $filters, ?int $creePar = null): int
+    {
+        [$where, $params] = $this->buildFactureFilters($filters, $creePar);
+        $sql = 'SELECT COUNT(*) AS total
+                FROM facture f
+                JOIN client c ON c.id = f.client_id
+                JOIN utilisateur u ON u.id = f.cree_par';
+
+        if ($where !== []) {
+            $sql .= ' WHERE ' . implode(' AND ', $where);
+        }
+
+        $rows = $this->query($sql, $params);
+        if (!is_array($rows) || $rows === []) {
+            return 0;
+        }
+
+        return (int) ($rows[0]->total ?? 0);
+    }
+
+    /**
+     * @param array<string, mixed> $filters
+     * @return array{0: array<int, string>, 1: array<string, mixed>}
+     */
+    private function buildFactureFilters(array $filters, ?int $creePar): array
+    {
+        $where = [];
+        $params = [];
+
+        if ($creePar !== null) {
+            $where[] = 'f.cree_par = :cree_par';
+            $params['cree_par'] = $creePar;
+        }
+
+        $search = isset($filters['search']) ? trim((string) $filters['search']) : '';
+        if ($search !== '') {
+            $where[] = '(CAST(f.id AS TEXT) LIKE :search OR c.nom LIKE :search OR c.prenom LIKE :search OR u.nom_utilisateur LIKE :search)';
+            $params['search'] = '%' . $search . '%';
+        }
+
+        $statut = $filters['statut'] ?? null;
+        if (is_string($statut) && in_array($statut, [self::BROUILLON, self::CONFIRMEE, self::PAYEE, self::ANNULEE], true)) {
+            $where[] = 'f.statut = :statut';
+            $params['statut'] = $statut;
+        }
+
+        $dateFrom = $filters['date_from'] ?? null;
+        if (is_string($dateFrom) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateFrom) === 1) {
+            $where[] = 'date(f.date_creation) >= date(:date_from)';
+            $params['date_from'] = $dateFrom;
+        }
+
+        $dateTo = $filters['date_to'] ?? null;
+        if (is_string($dateTo) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateTo) === 1) {
+            $where[] = 'date(f.date_creation) <= date(:date_to)';
+            $params['date_to'] = $dateTo;
+        }
+
+        return [$where, $params];
+    }
+
     public function getFactureAvecTotalById(int $id): ?self
     {
         $rows = $this->query(self::SELECT_DETAIL . ' WHERE f.id = :id GROUP BY f.id', ['id' => $id]);
