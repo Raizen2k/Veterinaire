@@ -4,6 +4,8 @@
 
 **Serein** est l'identité visuelle de l'espace de gestion de la clinique : un environnement calme et humain, avec une base végétale et des accents chauds. Les illustrations restent discrètes afin que les dossiers et les formulaires demeurent prioritaires. La typographie et les composants utilisent le système de polices et les styles partagés de `public/css/app.css`.
 
+Le logo est une empreinte de patte stylisée, dessinée en SVG dans l'en-tête (`app/views/layout.twig`). Elle est accompagnée du nom « Clinique vétérinaire » et du sous-titre « Soins & gestion ». Le symbole reste monochrome (couleur du texte de marque) et ne dépend d'aucune image distante.
+
 ## Couleurs
 
 | Rôle | Variable CSS | HEX | Utilisation |
@@ -13,7 +15,7 @@
 | Surface douce | `--color-surface-soft` | `#EDF4F0` | En-têtes de tableaux, surfaces secondaires |
 | Menthe claire | `--color-surface-mint` | `#E2F1EB` | Panneaux et illustrations |
 | Texte principal | `--color-text` | `#183330` | Titres et contenu |
-| Texte secondaire | `--color-text-muted` | `#617772` | Aides, dates et métadonnées |
+| Texte secondaire | `--color-text-muted` | `#5D736E` | Aides, dates et métadonnées |
 | Pétrole principal | `--color-primary` | `#21786D` | Actions principales et liens |
 | Pétrole profond | `--color-primary-strong` | `#175C54` | Survol et emphase |
 | Pétrole clair | `--color-primary-soft` | `#DCEFE9` | Icônes, repères et surfaces d'accent |
@@ -31,6 +33,26 @@
 | Information | `--color-info: #326D88` | `--color-info-soft: #E8F2F7` |
 
 Les couleurs d'état sont appliquées aux composants `.alert--success`, `.alert--error`, `.alert--warning`, `.alert--info` et aux variantes de `.badge`. Elles ne signifient pas qu'un résultat métier a eu lieu : le template ne les affiche que lorsqu'une donnée réelle lui est fournie.
+
+### Contraste vérifié
+
+Les rapports sont calculés avec la formule de luminance relative des WCAG 2.1
+(critère 1.4.3, niveau AA : **4,5:1** pour le texte normal) et vérifiés le
+11-12-2026 sur les couleurs finales du fichier `public/css/app.css`.
+
+| Combinaison | Rapport mesuré | Conclusion |
+|---|---:|---|
+| Texte principal `#183330` sur surface `#FFFFFF` | **13,50:1** | Conforme AA |
+| Texte principal `#183330` sur fond `#F5F8F5` | **12,62:1** | Conforme AA |
+| Texte secondaire `#5D736E` sur surface `#FFFFFF` | **5,07:1** | Conforme AA |
+| Texte secondaire `#5D736E` sur fond `#F5F8F5` | **4,74:1** | Conforme AA |
+| Texte secondaire `#5D736E` sur surface douce `#EDF4F0` | **4,54:1** | Conforme AA |
+| Action `#21786D` sur surface `#FFFFFF` | **5,29:1** | Conforme AA |
+| Texte blanc sur action `#21786D` | **5,29:1** | Conforme AA |
+| Succès `#24744D` sur `#E6F4EB` | **5,03:1** | Conforme AA |
+| Erreur `#AD4147` sur `#FBEEEC` | **5,12:1** | Conforme AA |
+| Avertissement `#946114` sur `#FBF2DF` | **4,74:1** | Conforme AA |
+| Information `#326D88` sur `#E8F2F7` | **5,02:1** | Conforme AA |
 
 ## Typographie
 

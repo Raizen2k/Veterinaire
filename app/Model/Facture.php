@@ -244,10 +244,6 @@ class Facture extends ActiveRecord
     }
 
     /**
-     * @param array<int, mixed> $rows
-     * @return array<int, self>
-     */
-    /**
      * Statistiques du tableau de bord sur une période donnée.
      *
      * @return array{
@@ -319,6 +315,10 @@ class Facture extends ActiveRecord
         ];
     }
 
+    /**
+     * @param array<int, mixed> $rows
+     * @return array<int, self>
+     */
     private static function onlyFactures(array $rows): array
     {
         $factures = [];

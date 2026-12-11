@@ -293,7 +293,7 @@ class ProduitController
 
         if (!$deleted) {
             $this->erreur('Suppression définitive impossible : ce produit est utilisé dans une ou plusieurs factures. Archivez-le plutôt pour conserver l’historique.');
-            $this->app->redirect($this->urlWithCurrentQuery('/produits/' . (int) $id));
+            $this->app->redirect($this->urlWithCurrentQuery('/produits'));
             return;
         }
         $this->flash('success', 'Le produit a été supprimé définitivement.');
@@ -342,8 +342,9 @@ class ProduitController
         $search = mb_substr(trim((string) ($query['search'] ?? '')), 0, 100);
         $statut = in_array(($query['statut'] ?? null), ['actif', 'inactif'], true) ? $query['statut'] : null;
         $categorie = filter_var($query['categorie'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-        $sort = in_array((string) ($query['sort'] ?? 'nom'), ['nom', 'categorie_nom', 'type', 'prix_unitaire', 'quantite_stock', 'actif'], true)
-            ? (string) $query['sort']
+        $sortParam = (string) ($query['sort'] ?? 'nom');
+        $sort = in_array($sortParam, ['nom', 'categorie_nom', 'type', 'prix_unitaire', 'quantite_stock', 'actif'], true)
+            ? $sortParam
             : 'nom';
         $dir = strtolower((string) ($query['dir'] ?? 'asc')) === 'desc' ? 'desc' : 'asc';
         $page = filter_var($query['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
@@ -363,8 +364,9 @@ class ProduitController
         $query = $this->app->request()->query->getData();
         $status = in_array(($query['statut'] ?? null), ['actif', 'inactif'], true) ? (string) $query['statut'] : '';
         $category = filter_var($query['categorie'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-        $sort = in_array((string) ($query['sort'] ?? 'nom'), ['nom', 'categorie_nom', 'type', 'prix_unitaire', 'quantite_stock', 'actif'], true)
-            ? (string) $query['sort']
+        $sortParam = (string) ($query['sort'] ?? 'nom');
+        $sort = in_array($sortParam, ['nom', 'categorie_nom', 'type', 'prix_unitaire', 'quantite_stock', 'actif'], true)
+            ? $sortParam
             : 'nom';
         $page = filter_var($query['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         return http_build_query(array_filter([

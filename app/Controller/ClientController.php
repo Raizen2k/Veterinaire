@@ -314,7 +314,7 @@ class ClientController
 
         if (!$deleted) {
             $this->erreur('Suppression définitive impossible : ce client possède des animaux ou des factures. Archivez-le plutôt pour conserver l’historique.');
-            $this->app->redirect($this->urlWithCurrentQuery('/clients/' . (int) $id));
+            $this->app->redirect($this->urlWithCurrentQuery('/clients'));
             return;
         }
         $this->flash('success', 'Le client a été supprimé définitivement.');
@@ -358,8 +358,9 @@ class ClientController
     {
         $query = $this->app->request()->query->getData();
         $search = mb_substr(trim((string) ($query['search'] ?? '')), 0, 100);
-        $sort = in_array((string) ($query['sort'] ?? 'nom'), ['nom', 'prenom', 'telephone', 'courriel', 'adresse'], true)
-            ? (string) $query['sort']
+        $sortParam = (string) ($query['sort'] ?? 'nom');
+        $sort = in_array($sortParam, ['nom', 'prenom', 'telephone', 'courriel', 'adresse'], true)
+            ? $sortParam
             : 'nom';
         $dir = strtolower((string) ($query['dir'] ?? 'asc')) === 'desc' ? 'desc' : 'asc';
         $page = filter_var($query['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);

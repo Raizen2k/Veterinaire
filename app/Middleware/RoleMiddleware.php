@@ -51,6 +51,9 @@ class RoleMiddleware
 
             $this->app->response()->status(403);
             $this->app->render('errors/403', ['return_url' => $returnUrl]);
+            // Envoyer la réponse avant de couper la chaîne : sans cela, le corps
+            // rendu resterait dans l'objet Response et PHP renverrait un 200 vide.
+            $this->app->response()->send();
             exit;
         }
     }

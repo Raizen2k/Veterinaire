@@ -1,6 +1,9 @@
 -- Données de démonstration. À importer une seule fois après database/migrations/schema.sql sur une base neuve.
--- Le mot de passe du compte de démonstration est : ChangeMoi123!
--- Il est stocké sous forme de hachage PHP, jamais en clair.
+-- Comptes de démonstration (mot de passe commun : ChangeMoi123!) :
+--   admin    → administrateur (gestionnaire)
+--   paul     → vétérinaire
+--   marie    → accueil
+-- Les mots de passe sont stockés sous forme de hachage PHP, jamais en clair.
 
 PRAGMA foreign_keys = ON;
 
@@ -10,7 +13,9 @@ INSERT INTO role (id, nom) VALUES
     (3, 'accueil');
 
 INSERT INTO utilisateur (id, nom_utilisateur, courriel, mot_de_passe, role_id) VALUES
-    (1, 'admin', 'admin@clinique.test', '$2y$12$hIWFnOahwa6/67rXsjMiCO2Gvz8q4TqO9b9GMEfbIJvXAAjAoq9PK', 1);
+    (1, 'admin', 'admin@clinique.test', '$2y$12$hIWFnOahwa6/67rXsjMiCO2Gvz8q4TqO9b9GMEfbIJvXAAjAoq9PK', 1),
+    (2, 'paul', 'paul@clinique.test', '$2y$12$hIWFnOahwa6/67rXsjMiCO2Gvz8q4TqO9b9GMEfbIJvXAAjAoq9PK', 2),
+    (3, 'marie', 'marie@clinique.test', '$2y$12$hIWFnOahwa6/67rXsjMiCO2Gvz8q4TqO9b9GMEfbIJvXAAjAoq9PK', 3);
 
 INSERT INTO client (id, nom, prenom, telephone, courriel, adresse) VALUES
     (1, 'Rakoto', 'Miora', '0340000001', 'miora@example.test', 'Antananarivo'),
