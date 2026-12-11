@@ -176,12 +176,13 @@ Les paramètres :date_debut et :date_fin sont liés à la période sélectionné
 
 ## Étape 7 : Profil et paramètres
 
-- [ ] Modification du nom et de l'e-mail
-- [ ] Changement de mot de passe avec saisie de l'ancien
-- [ ] Aucun champ « rôle » accepté dans une requête de profil
-- [ ] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
+- [x] Modification du nom et de l'e-mail
+- [x] Changement de mot de passe avec saisie de l'ancien
+- [x] Aucun champ « rôle » accepté dans une requête de profil
+- [x] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
-**Résultat du test :** …
+**Résultat du test :** 
+Les contrôles PHP passent. Le profil n’accepte que le nom d’utilisateur et l’adresse e-mail ; les champs role et role_id sont ignorés. Le changement de mot de passe exige la vérification de l’ancien mot de passe. PHPStan n’a pas pu terminer car il a échoué à ouvrir son serveur local.
 
 ---
 
