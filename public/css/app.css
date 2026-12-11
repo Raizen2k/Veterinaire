@@ -1494,3 +1494,51 @@ table td {
         transition-duration: 0.01ms !important;
     }
 }
+
+/* Factures */
+.facture-lignes {
+    border: 1px solid var(--border, #e2e2dc);
+    border-radius: 8px;
+    padding: 1rem;
+    display: grid;
+    gap: 1rem;
+}
+
+.facture-lignes legend {
+    font-weight: 600;
+    padding: 0 0.5rem;
+}
+
+.facture-ligne {
+    padding-bottom: 1rem;
+    border-bottom: 1px dashed var(--border, #e2e2dc);
+}
+
+.inline-form {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.input-qty {
+    width: 5rem;
+}
+
+.facture-total th,
+.facture-total td {
+    font-size: 1.05rem;
+    border-top: 2px solid currentColor;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}

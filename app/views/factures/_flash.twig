@@ -1,0 +1,6 @@
+{% if flash is defined and flash %}
+    <div class="alert {{ flash.type == 'success' ? 'alert--success' : 'alert--error' }}" role="{{ flash.type == 'success' ? 'status' : 'alert' }}">
+        <span class="alert__icon" aria-hidden="true">{{ flash.type == 'success' ? '✓' : '!' }}</span>
+        <div class="alert__content"><p>{{ flash.message }}</p></div>
+    </div>
+{% endif %}

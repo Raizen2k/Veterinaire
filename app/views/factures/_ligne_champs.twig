@@ -1,0 +1,27 @@
+{# Champs d'une ligne : produit, animal (facultatif), quantité. Variables : prefix, produits, animaux, valeurs #}
+<div class="form-group">
+    <label for="{{ prefix }}-produit">Produit ou prestation</label>
+    <select id="{{ prefix }}-produit" name="{{ name_prefix ? name_prefix ~ '[produit_id]' : 'produit_id' }}" data-produit-select>
+        <option value="">— Choisir —</option>
+        {% for produit in produits %}
+            <option value="{{ produit.id }}" data-prix="{{ produit.prix_unitaire }}" {% if (valeurs.produit_id|default('')) == (produit.id ~ '') %}selected{% endif %}>
+                {{ produit.nom }} — {{ produit.prix_unitaire|number_format(0, ',', ' ') }}
+            </option>
+        {% endfor %}
+    </select>
+</div>
+<div class="form-group">
+    <label for="{{ prefix }}-animal">Animal (facultatif)</label>
+    <select id="{{ prefix }}-animal" name="{{ name_prefix ? name_prefix ~ '[animal_id]' : 'animal_id' }}" data-animal-select>
+        <option value="">— Aucun —</option>
+        {% for animal in animaux %}
+            <option value="{{ animal.id }}" data-client-id="{{ animal.client_id }}" {% if (valeurs.animal_id|default('')) == (animal.id ~ '') %}selected{% endif %}>
+                {{ animal.nom }} ({{ animal.espece }}){% if avec_proprietaire|default(false) %} — {{ animal.proprietaire_prenom }} {{ animal.proprietaire_nom }}{% endif %}
+            </option>
+        {% endfor %}
+    </select>
+</div>
+<div class="form-group">
+    <label for="{{ prefix }}-quantite">Quantité</label>
+    <input type="number" id="{{ prefix }}-quantite" name="{{ name_prefix ? name_prefix ~ '[quantite]' : 'quantite' }}" min="1" max="9999" step="1" value="{{ valeurs.quantite|default(1) }}" data-quantite-input>
+</div>

@@ -180,3 +180,21 @@ Le jeu de données est destiné au développement et à la démonstration. Il ne
 ## 8. Évolution du modèle
 
 Toute évolution doit mettre à jour le schéma SQL et cette documentation ensemble. Les changements apportés à une base déjà utilisée doivent être livrés comme une nouvelle migration, plutôt que de modifier une migration déjà appliquée. Avant d’ajouter une relation, préciser sa cardinalité, les champs obligatoires et le comportement attendu lors d’une suppression.
+
+## 9. Règles métier des factures
+
+Dans le cahier des charges, la « commande » (`Order`) et la « ligne de commande » (`OrderLine`) correspondent aux tables `facture` et `ligne_facture`.
+
+| Cahier des charges | Ce projet |
+|---|---|
+| `draft` | `brouillon` |
+| `validated` | `confirmee` |
+| `delivered` | `payee` (la facture est réglée, dernier état normal) |
+| `cancelled` | `annulee` |
+
+- **Changements de statut autorisés :** `brouillon` → `confirmee` → `payee`, et `annulee` depuis `brouillon` ou `confirmee`. `payee` et `annulee` sont définitifs.
+- **Lignes :** ajout, changement de quantité et suppression uniquement tant que la facture est en `brouillon`. Une facture garde au moins une ligne.
+- **Total :** jamais stocké, recalculé en SQL (`SUM(quantite * prix_unitaire)`) à chaque affichage de la liste ou du détail.
+- **Prix :** `ligne_facture.prix_unitaire` est copié depuis `produit.prix_unitaire` côté serveur au moment de l'ajout de la ligne. Seuls les produits `actif = 1` peuvent être ajoutés, et un animal choisi doit appartenir au client de la facture.
+- **Droits :** un employé (`veterinaire`, `accueil`) ne voit et ne modifie que les factures dont il est `cree_par`. L'administrateur (gestionnaire) voit toutes les factures et est le seul à pouvoir les annuler. Ces contrôles sont faits dans `FactureController`, côté serveur.
+- **Stock :** non géré à ce stade (confirmer ou payer une facture ne modifie pas `produit.quantite_stock`).

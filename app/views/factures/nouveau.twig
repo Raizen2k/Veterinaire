@@ -1,0 +1,89 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Nouvelle facture — Clinique vétérinaire{% endblock %}
+
+{% block body %}
+{% set lignesAffichees = old.lignes is defined and old.lignes|length > 0 ? old.lignes : [{}, {}, {}] %}
+<div class="page-stack">
+    <header class="page-heading">
+        <div>
+            <a class="text-muted" href="{{ base_url }}factures">← Retour aux factures</a>
+            <span class="eyebrow">Facturation</span>
+            <h1>Nouvelle facture</h1>
+            <p>Choisissez le client puis ajoutez une ou plusieurs lignes. Le prix de chaque ligne est celui du catalogue au moment de l'enregistrement.</p>
+        </div>
+    </header>
+
+    <section class="card" aria-label="Formulaire de création d'une facture">
+        {% if errors is defined and errors is not empty %}
+            <div class="error-messages" role="alert">
+                <span class="alert__icon" aria-hidden="true">!</span>
+                <div class="alert__content">
+                    <ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
+                </div>
+            </div>
+        {% endif %}
+
+        <form class="form-stack" data-submit-feedback data-facture-form method="post" action="{{ base_url }}factures/nouveau">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="client_id">Client</label>
+                    <select id="client_id" name="client_id" data-client-select required>
+                        <option value="">— Choisir un client —</option>
+                        {% for client in clients %}
+                            <option value="{{ client.id }}" {% if (old.client_id|default('')) == (client.id ~ '') %}selected{% endif %}>
+                                {{ client.nom }} {{ client.prenom }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="notes">Notes (facultatif)</label>
+                    <input type="text" id="notes" name="notes" maxlength="500" value="{{ old.notes|default('') }}">
+                </div>
+            </div>
+
+            <fieldset class="facture-lignes">
+                <legend>Lignes de la facture</legend>
+                <div data-lignes>
+                    {% for valeurs in lignesAffichees %}
+                        <div class="facture-ligne form-grid" data-ligne>
+                            {% include 'factures/_ligne_champs.twig' with {
+                                prefix: 'ligne-' ~ loop.index0,
+                                name_prefix: 'lignes[' ~ loop.index0 ~ ']',
+                                produits: produits,
+                                animaux: animaux,
+                                avec_proprietaire: true,
+                                valeurs: valeurs
+                            } %}
+                        </div>
+                    {% endfor %}
+                </div>
+                <button class="btn btn--secondary btn--sm" type="button" data-ajouter-ligne hidden>+ Ajouter une ligne</button>
+                <p class="form-help">Les lignes dont aucun produit n'est choisi sont ignorées.</p>
+                <p class="facture-total" data-facture-total hidden>Total estimé : <strong data-facture-total-valeur>0</strong></p>
+            </fieldset>
+
+            <template data-ligne-modele>
+                <div class="facture-ligne form-grid" data-ligne>
+                    {% include 'factures/_ligne_champs.twig' with {
+                        prefix: 'ligne-__INDEX__',
+                        name_prefix: 'lignes[__INDEX__]',
+                        produits: produits,
+                        animaux: animaux,
+                                avec_proprietaire: true,
+                        valeurs: {}
+                    } %}
+                </div>
+            </template>
+
+            <div class="form-actions">
+                <button class="btn btn--primary" type="submit">Créer la facture</button>
+                <a class="btn btn--secondary" href="{{ base_url }}factures">Annuler</a>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}

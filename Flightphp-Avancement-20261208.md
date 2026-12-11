@@ -44,8 +44,8 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Produits et catégories | À faire | … |
-| 2 | Commandes et lignes de commande | À faire | … |
+| 1 | Produits et catégories | Terminé | 10-12-2026 |
+| 2 | Commandes et lignes de commande | Terminé | 11-12-2026 |
 | 3 | Tri, recherche et filtres | À faire | … |
 | 4 | Formulaires complets | À faire | … |
 | 5 | Suppression logique et suppression définitive | À faire | … |
@@ -76,22 +76,22 @@ La table produit garantit l'intégrité des données dès la base avec une clé 
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Order` et `OrderLine` ajoutées au schéma | [ ] | … | … |
-| Création d'une commande avec plusieurs lignes | [ ] | … | … |
-| Prix unitaire copié dans la ligne (`unit_price`) | [ ] | … | … |
-| Total de la commande recalculé à chaque modification des lignes | [ ] | … | … |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | … | … |
-| Liste et détail d'une commande avec le client et les lignes | [ ] | … | … |
-| Un utilisateur ne modifie que ses propres commandes | [ ] | … | … |
-| Annulation d'une commande par le gestionnaire | [ ] | … | … |
+| Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 07-12-2026 | ETU 2 |
+| Création d'une commande avec plusieurs lignes | [x] | 07-12-2026 | ETU 2 |
+| Prix unitaire copié dans la ligne (`unit_price`) | [x] | 07-12-2026 | ETU 2 |
+| Total de la commande recalculé à chaque modification des lignes | [x] | 10-12-2026 | ETU 2 |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x] | 10-12-2026 | ETU 2 |
+| Liste et détail d'une commande avec le client et les lignes | [x] | 10-12-2026 | ETU 2 |
+| Un utilisateur ne modifie que ses propres commandes | [x] | 10-12-2026 | ETU 2 |
+| Annulation d'une commande par le gestionnaire | [x] | 10-12-2026 | 2026 |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
-…
+Le total n'est pas stocké : à chaque affichage, une requête SQL calcule SUM(quantite × prix_unitaire) sur les lignes de la facture, donc un ajout, un changement de quantité ou une suppression de ligne est pris en compte tout de suite, et la liste et le détail montrent toujours le même chiffre. Le prix_unitaire est copié du catalogue dans la ligne au moment de l'ajout, lu en base côté serveur et jamais envoyé par le formulaire, pour que la facture garde le tarif appliqué ce jour-là même si le prix du produit change ensuite. Vérifié : un produit passé de 30 000 à 99 999 ne change pas le total d'une facture déjà créée (174 000 avant et après).
 
 **Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
 
-…
+Base de test avec deux employés (marie, accueil, et paul, vétérinaire) et l'administrateur. Marie crée la facture n° 2. Paul ouvre /factures/2 : page « Accès refusé » (403), et la facture n'apparaît pas dans sa liste (0 facture). Paul envoie en POST une modification de quantité, un ajout de ligne, une suppression de ligne, une confirmation et une annulation sur cette facture : 403 à chaque fois, et la base reste inchangée (quantité, nombre de lignes et statut brouillon). Marie, propriétaire, ne peut pas annuler sa propre facture (403) ; l'administrateur peut l'annuler (statut annulee) et voit toutes les factures. Un visiteur non connecté est redirigé vers /login. Résultat : conforme à la règle.
 
 ---
 
@@ -248,7 +248,8 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 10-12-2026 | 2h | Implémentation pour les produits | Etape 2 a 10 | aucune |
+| 10-12-2026 | 2h | ... | ... | ... |
 
 ---
 

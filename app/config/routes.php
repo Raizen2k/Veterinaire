@@ -11,6 +11,7 @@
 use App\Controller\HomeController;
 use App\Controller\ClientController;
 use App\Controller\ProduitController;
+use App\Controller\FactureController;
 use App\Controller\AuthController;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Middleware\AuthMiddleware;
@@ -57,6 +58,24 @@ $router->group('', function (Router $router) use ($config, $app, $session) {
             $router->post('/nouveau', [ProduitController::class, 'createProduit'])->addMiddleware($adminOnly);
             $router->get('/@id:[0-9]+/modifier', [ProduitController::class, 'editForm'])->addMiddleware($adminOnly);
             $router->post('/@id:[0-9]+/modifier', [ProduitController::class, 'updateProduit'])->addMiddleware($adminOnly);
+        }, [AuthMiddleware::class]);
+
+        // Factures (commandes) : tout utilisateur connecté ; chacun ne voit et ne modifie que les siennes,
+        // les contrôles de propriété et de rôle sont faits dans FactureController.
+        $router->group('/factures', function (Router $router) {
+            $router->get('', [FactureController::class, 'liste']);
+            $router->get('/nouveau', [FactureController::class, 'nouveauForm']);
+            $router->post('/nouveau', [FactureController::class, 'creer']);
+            $router->get('/@id:[0-9]+', [FactureController::class, 'detail']);
+
+            $router->post('/@id:[0-9]+/lignes', [FactureController::class, 'ajouterLigne']);
+            $router->post('/@id:[0-9]+/lignes/@ligneId:[0-9]+/modifier', [FactureController::class, 'modifierLigne']);
+            $router->post('/@id:[0-9]+/lignes/@ligneId:[0-9]+/supprimer', [FactureController::class, 'supprimerLigne']);
+
+            $router->post('/@id:[0-9]+/confirmer', [FactureController::class, 'confirmer']);
+            $router->post('/@id:[0-9]+/payer', [FactureController::class, 'payer']);
+            // Réservé à l'administrateur : le contrôle est dans FactureController::annuler (page 403 complète)
+            $router->post('/@id:[0-9]+/annuler', [FactureController::class, 'annuler']);
         }, [AuthMiddleware::class]);
 
         // Gestion des utilisateurs : administrateur uniquement

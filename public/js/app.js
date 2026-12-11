@@ -137,6 +137,83 @@
         });
     });
 
+    // Formulaire de facture : lignes dynamiques et animaux filtrés par client
+    document.querySelectorAll('form[data-facture-form]').forEach(function (form) {
+        var conteneur = form.querySelector('[data-lignes]');
+        var modele = form.querySelector('template[data-ligne-modele]');
+        var bouton = form.querySelector('[data-ajouter-ligne]');
+        var clientSelect = form.querySelector('[data-client-select]');
+
+        function filtrerAnimaux() {
+            var clientId = clientSelect ? clientSelect.value : '';
+            form.querySelectorAll('[data-animal-select]').forEach(function (select) {
+                Array.prototype.forEach.call(select.options, function (option) {
+                    var id = option.getAttribute('data-client-id');
+                    var visible = !id || !clientId || id === clientId;
+                    option.hidden = !visible;
+                    option.disabled = !visible;
+                    if (!visible && option.selected) {
+                        select.value = '';
+                    }
+                });
+            });
+        }
+
+        if (bouton && modele && conteneur) {
+            bouton.hidden = false;
+            bouton.addEventListener('click', function () {
+                var index = conteneur.querySelectorAll('[data-ligne]').length;
+                if (index >= 50) {
+                    return;
+                }
+                var html = modele.innerHTML.replace(/__INDEX__/g, String(index));
+                var wrapper = document.createElement('div');
+                wrapper.innerHTML = html.trim();
+                var ligne = wrapper.firstElementChild;
+                if (ligne) {
+                    conteneur.appendChild(ligne);
+                    filtrerAnimaux();
+                }
+            });
+        }
+
+        if (clientSelect) {
+            clientSelect.addEventListener('change', filtrerAnimaux);
+            filtrerAnimaux();
+        }
+
+        var totalBloc = form.querySelector('[data-facture-total]');
+        var totalValeur = form.querySelector('[data-facture-total-valeur]');
+
+        function calculerTotal() {
+            if (!conteneur || !totalBloc || !totalValeur) {
+                return;
+            }
+            var total = 0;
+            conteneur.querySelectorAll('[data-ligne]').forEach(function (ligne) {
+                var produitSelect = ligne.querySelector('[data-produit-select]');
+                var quantiteInput = ligne.querySelector('[data-quantite-input]');
+                if (!produitSelect || !quantiteInput || !produitSelect.value) {
+                    return;
+                }
+                var option = produitSelect.options[produitSelect.selectedIndex];
+                var prix = parseFloat(option ? option.getAttribute('data-prix') || '0' : '0');
+                var quantite = parseInt(quantiteInput.value || '0', 10);
+                if (!isNaN(prix) && !isNaN(quantite) && quantite > 0) {
+                    total += prix * quantite;
+                }
+            });
+            totalValeur.textContent = new Intl.NumberFormat('fr-FR').format(total);
+            totalBloc.hidden = false;
+        }
+
+        if (conteneur && totalBloc && totalValeur) {
+            conteneur.addEventListener('change', calculerTotal);
+            conteneur.addEventListener('input', calculerTotal);
+            calculerTotal();
+        }
+    });
+
     window.addEventListener('pageshow', function () {
         document.querySelectorAll('form[data-submit-feedback][data-submitting="true"]').forEach(function (form) {
             delete form.dataset.submitting;

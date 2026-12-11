@@ -128,6 +128,14 @@
                     >
                         <span>Produits</span>
                     </a>
+                    {% set facturesActive = activePath == '/factures' or activePath starts with '/factures/' %}
+                    <a
+                        class="app-sidebar__link{% if facturesActive %} is-active{% endif %}"
+                        href="{{ base_url }}factures"
+                        {% if facturesActive %}aria-current="page"{% endif %}
+                    >
+                        <span>Factures</span>
+                    </a>
                 {% endif %}
                
 {% if user_id is defined and user_id is not null and user_role == 'administrateur' %}
@@ -175,6 +183,6 @@
             {% block body %}{% endblock %}
         </main>
     </div>
-    <script src="{{ base_url }}js/app.js" defer></script>
+    <script src="{{ base_url }}js/app.js" nonce="{{ csp_nonce }}" defer></script>
 </body>
 </html>

@@ -1,0 +1,11 @@
+{% if statut == 'brouillon' %}
+    <span class="badge badge--info">Brouillon</span>
+{% elseif statut == 'confirmee' %}
+    <span class="badge badge--warning">Confirmée</span>
+{% elseif statut == 'payee' %}
+    <span class="badge badge--success">Payée</span>
+{% elseif statut == 'annulee' %}
+    <span class="badge badge--danger">Annulée</span>
+{% else %}
+    <span class="badge">{{ statut }}</span>
+{% endif %}

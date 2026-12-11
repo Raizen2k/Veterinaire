@@ -1,0 +1,75 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Factures — Clinique vétérinaire{% endblock %}
+
+{% block body %}
+<div class="page-stack">
+    <header class="page-heading">
+        <div>
+            <span class="eyebrow">Facturation</span>
+            <h1>Factures</h1>
+            <p>{{ voitTout ? 'Toutes les factures de la clinique.' : 'Les factures que vous avez créées.' }}</p>
+        </div>
+        <a class="btn btn--primary" href="{{ base_url }}factures/nouveau">Nouvelle facture</a>
+    </header>
+
+    {% include 'factures/_flash.twig' %}
+
+    <section class="card" aria-labelledby="factures-title">
+        <div class="card__header">
+            <div>
+                <h2 id="factures-title">Liste des factures</h2>
+                <p class="muted">Les plus récentes en premier.</p>
+            </div>
+            <span class="count-badge">{{ totalFactures }} facture{% if totalFactures > 1 %}s{% endif %}</span>
+        </div>
+
+        {% if factures is empty %}
+            <div class="empty-state" role="status">
+                <h3>Aucune facture pour le moment</h3>
+                <p>Créez une première facture pour un client : choisissez le client, puis ajoutez ses produits ou prestations.</p>
+                <a class="btn btn--primary" href="{{ base_url }}factures/nouveau">Créer une facture</a>
+            </div>
+        {% else %}
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">N°</th>
+                            <th scope="col">Date</th>
+                            <th scope="col">Client</th>
+                            {% if voitTout %}<th scope="col">Créée par</th>{% endif %}
+                            <th scope="col">Lignes</th>
+                            <th scope="col">Total</th>
+                            <th scope="col">Statut</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for facture in factures %}
+                            <tr>
+                                <td>{{ facture.id }}</td>
+                                <td>{{ facture.date_creation|date('d/m/Y H:i') }}</td>
+                                <td>{{ facture.client_prenom }} {{ facture.client_nom }}</td>
+                                {% if voitTout %}<td>{{ facture.createur_nom }}</td>{% endif %}
+                                <td>{{ facture.nb_lignes }}</td>
+                                <td>{{ facture.total|number_format(0, ',', ' ') }}</td>
+                                <td>{% include 'factures/_statut.twig' with {statut: facture.statut} %}</td>
+                                <td><a class="btn btn--secondary btn--sm" href="{{ base_url }}factures/{{ facture.id }}">Voir détail</a></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+
+        {% if totalPages > 1 %}
+            <nav class="pagination" aria-label="Pagination des factures">
+                {% if currentPage > 1 %}<a href="{{ base_url }}factures?page={{ previousPage }}">← Précédent</a>{% endif %}
+                <span aria-current="page">Page {{ currentPage }} sur {{ totalPages }}</span>
+                {% if currentPage < totalPages %}<a href="{{ base_url }}factures?page={{ nextPage }}">Suivant →</a>{% endif %}
+            </nav>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

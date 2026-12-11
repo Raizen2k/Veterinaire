@@ -36,6 +36,19 @@ class Produit extends ActiveRecord
         return self::onlyProduits($rows);
     }
 
+    /**
+     * Produits et prestations proposables sur une facture (actif = 1).
+     *
+     * @return array<int, Produit>
+     */
+    public function getProduitsActifs(): array
+    {
+        $produit = new self($this->getDatabaseConnection());
+        $rows = $produit->eq('actif', 1)->order('nom ASC')->findAll();
+
+        return self::onlyProduits($rows);
+    }
+
     public function getProduitById(int $id): ?self
     {
         $produit = $this->find($id);

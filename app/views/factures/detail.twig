@@ -1,0 +1,144 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Facture n° {{ facture.id }} — Clinique vétérinaire{% endblock %}
+
+{% block body %}
+<div class="page-stack">
+    <header class="page-heading">
+        <div>
+            <a class="text-muted" href="{{ base_url }}factures">← Retour aux factures</a>
+            <span class="eyebrow">Facture</span>
+            <h1>Facture n° {{ facture.id }} {% include 'factures/_statut.twig' with {statut: facture.statut} %}</h1>
+        </div>
+        <div class="action-row">
+            {% if peutConfirmer %}
+                <form data-submit-feedback data-confirm="Confirmer cette facture ? Ses lignes ne seront plus modifiables." method="post" action="{{ base_url }}factures/{{ facture.id }}/confirmer">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button class="btn btn--primary" type="submit">Confirmer</button>
+                </form>
+            {% endif %}
+            {% if peutPayer %}
+                <form data-submit-feedback data-confirm="Marquer cette facture comme payée ?" method="post" action="{{ base_url }}factures/{{ facture.id }}/payer">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button class="btn btn--primary" type="submit">Marquer comme payée</button>
+                </form>
+            {% endif %}
+            {% if peutAnnuler %}
+                <form data-submit-feedback data-confirm="Annuler cette facture ? Cette action est définitive." method="post" action="{{ base_url }}factures/{{ facture.id }}/annuler">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button class="btn btn--danger" type="submit">Annuler la facture</button>
+                </form>
+            {% endif %}
+        </div>
+    </header>
+
+    {% include 'factures/_flash.twig' %}
+
+    <section class="card" aria-labelledby="facture-infos-title">
+        <div class="card__header">
+            <div>
+                <span class="eyebrow">Informations</span>
+                <h2 id="facture-infos-title">Client et suivi</h2>
+            </div>
+        </div>
+        <dl class="data-list">
+            <div><dt>Client</dt><dd><a href="{{ base_url }}clients/{{ facture.client_id }}">{{ facture.client_prenom }} {{ facture.client_nom }}</a></dd></div>
+            <div><dt>Date de création</dt><dd>{{ facture.date_creation|date('d/m/Y H:i') }}</dd></div>
+            <div><dt>Créée par</dt><dd>{{ facture.createur_nom }}</dd></div>
+            <div><dt>Notes</dt><dd>{{ facture.notes ? facture.notes : '—' }}</dd></div>
+        </dl>
+    </section>
+
+    <section class="card" aria-labelledby="facture-lignes-title">
+        <div class="card__header">
+            <div>
+                <span class="eyebrow">Détail</span>
+                <h2 id="facture-lignes-title">Lignes de la facture</h2>
+                {% if not peutModifierLignes %}<p class="muted">Les lignes ne sont modifiables que pour une facture en brouillon.</p>{% endif %}
+            </div>
+            <span class="count-badge">{{ lignes|length }} ligne{% if lignes|length > 1 %}s{% endif %}</span>
+        </div>
+
+        {% if lignes is empty %}
+            <div class="empty-state" role="status"><h3>Aucune ligne</h3><p>Cette facture ne contient pas encore de ligne.</p></div>
+        {% else %}
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Produit ou prestation</th>
+                            <th scope="col">Animal</th>
+                            <th scope="col">Quantité</th>
+                            <th scope="col">Prix unitaire</th>
+                            <th scope="col">Sous-total</th>
+                            {% if peutModifierLignes %}<th scope="col">Actions</th>{% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ligne in lignes %}
+                            <tr>
+                                <td>{{ ligne.produit_nom }}</td>
+                                <td>{{ ligne.animal_nom ? ligne.animal_nom : '—' }}</td>
+                                <td>
+                                    {% if peutModifierLignes %}
+                                        <form class="inline-form" data-submit-feedback method="post" action="{{ base_url }}factures/{{ facture.id }}/lignes/{{ ligne.id }}/modifier">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                            <label class="sr-only" for="qte-{{ ligne.id }}">Quantité</label>
+                                            <input class="input-qty" type="number" id="qte-{{ ligne.id }}" name="quantite" min="1" max="9999" step="1" value="{{ ligne.quantite }}">
+                                            <button class="btn btn--secondary btn--sm" type="submit">Mettre à jour</button>
+                                        </form>
+                                    {% else %}
+                                        {{ ligne.quantite }}
+                                    {% endif %}
+                                </td>
+                                <td>{{ ligne.prix_unitaire|number_format(0, ',', ' ') }}</td>
+                                <td>{{ ligne.sous_total|number_format(0, ',', ' ') }}</td>
+                                {% if peutModifierLignes %}
+                                    <td>
+                                        <form data-submit-feedback data-confirm="Supprimer cette ligne ?" method="post" action="{{ base_url }}factures/{{ facture.id }}/lignes/{{ ligne.id }}/supprimer">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                            <button class="btn btn--danger btn--sm" type="submit">Supprimer</button>
+                                        </form>
+                                    </td>
+                                {% endif %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr class="facture-total">
+                            <th scope="row" colspan="4">Total</th>
+                            <td colspan="{{ peutModifierLignes ? 2 : 1 }}"><strong>{{ facture.total|number_format(0, ',', ' ') }}</strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        {% endif %}
+    </section>
+
+    {% if peutModifierLignes %}
+        <section class="card" aria-labelledby="facture-ajout-title">
+            <div class="card__header">
+                <div>
+                    <span class="eyebrow">Brouillon</span>
+                    <h2 id="facture-ajout-title">Ajouter une ligne</h2>
+                </div>
+            </div>
+            <form class="form-stack" data-submit-feedback method="post" action="{{ base_url }}factures/{{ facture.id }}/lignes">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <div class="form-grid">
+                    {% include 'factures/_ligne_champs.twig' with {
+                        prefix: 'ajout',
+                        name_prefix: '',
+                        produits: produits,
+                        animaux: animauxClient,
+                        valeurs: {}
+                    } %}
+                </div>
+                <div class="form-actions">
+                    <button class="btn btn--primary" type="submit">Ajouter la ligne</button>
+                </div>
+            </form>
+        </section>
+    {% endif %}
+</div>
+{% endblock %}
