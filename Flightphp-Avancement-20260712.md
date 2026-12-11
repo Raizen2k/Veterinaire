@@ -210,7 +210,7 @@ Le contenu s’adapte à trois paliers (900 px et 680 px) : grilles et formulair
 - [x] Liste des clients affichée depuis la base
 
 **Adresse du dernier commit : …**
-
+2a8b335fec1ee0ffa82fc42c81400cc8f588ecae
 ---
 
 ## Journal de séance
