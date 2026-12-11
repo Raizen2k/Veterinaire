@@ -28,6 +28,64 @@
         </div>
     </section>
 
+    {% if stats is not null %}
+        <section class="card" aria-labelledby="dashboard-title">
+            <div class="card__header">
+                <div>
+                    <span class="eyebrow">Tableau de bord</span>
+                    <h2 id="dashboard-title">Activité du {{ dateDebut }} au {{ dateFin }}</h2>
+                </div>
+                <form method="get" action="{{ base_url }}" class="action-row">
+                    <select name="periode" aria-label="Période">
+                        <option value="7j" {% if periode == '7j' %}selected{% endif %}>7 derniers jours</option>
+                        <option value="30j" {% if periode == '30j' %}selected{% endif %}>30 derniers jours</option>
+                        <option value="mois" {% if periode == 'mois' %}selected{% endif %}>Mois en cours</option>
+                        <option value="personnalise" {% if periode == 'personnalise' %}selected{% endif %}>Personnalisée</option>
+                    </select>
+                    <input type="date" name="date_debut" value="{{ dateDebut }}" aria-label="Date de début">
+                    <input type="date" name="date_fin" value="{{ dateFin }}" aria-label="Date de fin">
+                    <button class="btn btn--secondary btn--sm" type="submit">Appliquer</button>
+                </form>
+            </div>
+
+            <div class="stats-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:1.5rem;">
+                <div class="card card--soft">
+                    <span class="eyebrow">Aujourd'hui</span>
+                    <h3>{{ stats.commandes_jour }}</h3>
+                    <p class="muted">Commandes du jour</p>
+                </div>
+                <div class="card card--soft">
+                    <span class="eyebrow">Période sélectionnée</span>
+                    <h3>{{ stats.chiffre_affaires|number_format(0, ',', ' ') }}</h3>
+                    <p class="muted">Chiffre d'affaires (confirmées &amp; payées)</p>
+                </div>
+                <div class="card card--soft">
+                    <span class="eyebrow">À traiter</span>
+                    <h3>{{ stats.commandes_attente }}</h3>
+                    <p class="muted">Commandes en attente</p>
+                </div>
+            </div>
+
+            <div>
+                <h3>Évolution du chiffre d'affaires</h3>
+                {% if stats.evolution is empty %}
+                    <p class="muted">Aucune commande confirmée ou payée sur cette période.</p>
+                {% else %}
+                    <div class="table-wrap" style="display:flex;align-items:flex-end;gap:0.5rem;min-height:160px;padding:1rem 0;overflow-x:auto;">
+                        {% for point in stats.evolution %}
+                            {% set hauteur = maxEvolution > 0 ? ((point.total / maxEvolution) * 100)|round : 0 %}
+                            <div style="flex:1;min-width:44px;display:flex;flex-direction:column;align-items:center;gap:0.25rem;" title="{{ point.jour }} : {{ point.total|number_format(0, ',', ' ') }}">
+                                <small class="muted">{{ point.total|number_format(0, ',', ' ') }}</small>
+                                <div style="width:100%;max-width:36px;height:{{ hauteur < 4 and point.total > 0 ? 4 : hauteur }}px;background:var(--color-primary, #2563eb);border-radius:4px 4px 0 0;"></div>
+                                <small class="muted">{{ point.jour|slice(5, 5) }}</small>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+        </section>
+    {% endif %}
+
     <section class="card card--soft" aria-label="Informations de l'application">
         <div class="card__header">
             <div>

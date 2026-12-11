@@ -150,20 +150,27 @@ Le champ `deleted_at` est ajouté à `client` et `produit`. Les listes, recherch
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Commandes du jour | [ ] | … | … |
-| Chiffre d'affaires | [ ] | … | … |
-| Commandes en attente | [ ] | … | … |
-| Choix de la période | [ ] | … | … |
-| Graphique d'évolution adapté à la donnée | [ ] | … | … |
-| Totaux identiques à ceux des listes | [ ] | … | … |
+| Commandes du jour | [x] | 11-12-2026 | ETU 2 |
+| Chiffre d'affaires | [x] | 11-12-2026 | ETU 2 |
+| Commandes en attente | [x] | 11-12-2026 | ETU 2 |
+| Choix de la période | [x] | 11-12-2026 | ETU 2 |
+| Graphique d'évolution adapté à la donnée | [x] | 11-12-2026 | ETU 2 |
+| Totaux identiques à ceux des listes | [x] | 11-12-2026 | ETU 2 |
 
-**Type de graphique choisi et justification :** …
+**Type de graphique choisi et justification :** histogramme vertical du chiffre d'affaires journalier. Les jours sont des catégories distinctes et la hauteur des barres permet de comparer rapidement les montants et de repérer les pics d'activité. Les montants utilisent le prix enregistré sur chaque ligne de facture afin de conserver le tarif historique.
 
 **Requête SQL principale du tableau de bord (à coller) :**
 
 ```sql
-…
+SELECT COALESCE(SUM(l.quantite * l.prix_unitaire), 0) AS total
+FROM facture f
+LEFT JOIN ligne_facture l ON l.facture_id = f.id
+WHERE f.statut IN ('confirmee', 'payee')
+  AND date(f.date_creation) BETWEEN :date_debut AND :date_fin
+-- Cette condition est ajoutée pour les utilisateurs non administrateurs :
+-- AND f.cree_par = :cree_par
 ```
+Les paramètres :date_debut et :date_fin sont liés à la période sélectionnée. L'administrateur voit toutes les factures; les autres utilisateurs ne voient que celles qu'ils ont créées.
 
 ---
 

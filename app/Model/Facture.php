@@ -247,6 +247,78 @@ class Facture extends ActiveRecord
      * @param array<int, mixed> $rows
      * @return array<int, self>
      */
+    /**
+     * Statistiques du tableau de bord sur une période donnée.
+     *
+     * @return array{
+     *     commandes_jour: int,
+     *     chiffre_affaires: float,
+     *     commandes_attente: int,
+     *     evolution: array<int, array{jour: string, total: float}>
+     * }
+     */
+    public function getDashboardStats(string $dateDebut, string $dateFin, ?int $creePar = null): array
+    {
+        $filtreUser = $creePar !== null ? ' AND f.cree_par = :cree_par' : '';
+        $baseParams = $creePar !== null ? ['cree_par' => $creePar] : [];
+
+        $jourRows = $this->query(
+            "SELECT COUNT(*) AS nb FROM facture f WHERE date(f.date_creation) = date('now', 'localtime')" . $filtreUser,
+            $baseParams
+        );
+        $commandesJour = is_array($jourRows) && isset($jourRows[0]) ? (int) $jourRows[0]->nb : 0;
+
+        $attenteRows = $this->query(
+            "SELECT COUNT(*) AS nb FROM facture f WHERE f.statut IN ('brouillon', 'confirmee')" . $filtreUser,
+            $baseParams
+        );
+        $commandesAttente = is_array($attenteRows) && isset($attenteRows[0]) ? (int) $attenteRows[0]->nb : 0;
+
+        $periodeParams = array_merge($baseParams, [
+            'date_debut' => $dateDebut,
+            'date_fin' => $dateFin,
+        ]);
+
+        $caRows = $this->query(
+            "SELECT COALESCE(SUM(l.quantite * l.prix_unitaire), 0) AS total
+             FROM facture f
+             LEFT JOIN ligne_facture l ON l.facture_id = f.id
+             WHERE f.statut IN ('confirmee', 'payee')
+               AND date(f.date_creation) BETWEEN :date_debut AND :date_fin" . $filtreUser,
+            $periodeParams
+        );
+        $chiffreAffaires = is_array($caRows) && isset($caRows[0]) ? (float) $caRows[0]->total : 0.0;
+
+        $evoRows = $this->query(
+            "SELECT date(f.date_creation) AS jour,
+                    COALESCE(SUM(l.quantite * l.prix_unitaire), 0) AS total
+             FROM facture f
+             LEFT JOIN ligne_facture l ON l.facture_id = f.id
+             WHERE f.statut IN ('confirmee', 'payee')
+               AND date(f.date_creation) BETWEEN :date_debut AND :date_fin" . $filtreUser . "
+             GROUP BY date(f.date_creation)
+             ORDER BY jour ASC",
+            $periodeParams
+        );
+
+        $evolution = [];
+        if (is_array($evoRows)) {
+            foreach ($evoRows as $row) {
+                $evolution[] = [
+                    'jour' => (string) $row->jour,
+                    'total' => (float) $row->total,
+                ];
+            }
+        }
+
+        return [
+            'commandes_jour' => $commandesJour,
+            'chiffre_affaires' => $chiffreAffaires,
+            'commandes_attente' => $commandesAttente,
+            'evolution' => $evolution,
+        ];
+    }
+
     private static function onlyFactures(array $rows): array
     {
         $factures = [];
