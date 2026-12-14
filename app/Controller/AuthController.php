@@ -8,19 +8,30 @@ use App\Model\Utilisateur;
 use App\Security\InternalRedirect;
 use flight\Engine;
 use flight\Session;
+use App\Model\PasswordResetToken;
+use App\Utils\Config;
 
 class AuthController
 {
     private Engine $app;
     private Session $session;
     private Utilisateur $utilisateurModel;
+    private PasswordResetToken $passwordResetTokenModel;
+    private Config $config;
 
-    public function __construct(Engine $app, Session $session, Utilisateur $utilisateurModel)
-    {
-        $this->app = $app;
-        $this->session = $session;
-        $this->utilisateurModel = $utilisateurModel;
-    }
+public function __construct(
+    Engine $app,
+    Session $session,
+    Utilisateur $utilisateurModel,
+    PasswordResetToken $passwordResetTokenModel,
+    Config $config
+) {
+    $this->app = $app;
+    $this->session = $session;
+    $this->utilisateurModel = $utilisateurModel;
+    $this->passwordResetTokenModel = $passwordResetTokenModel;
+    $this->config = $config;
+}
 
     public function afficherFormulaire(): void
     {
@@ -149,22 +160,22 @@ class AuthController
         }
 
         $this->session->set('compte_en_attente', [
-        'nom_utilisateur' => $nomUtilisateur,
-        'courriel' => $courriel,
-        'mot_de_passe' => password_hash($motDePasse, PASSWORD_DEFAULT),
-        'role_id' => $roleId
+            'nom_utilisateur' => $nomUtilisateur,
+            'courriel' => $courriel,
+            'mot_de_passe' => password_hash($motDePasse, PASSWORD_DEFAULT),
+            'role_id' => $roleId
         ]);
 
         $this->app->render('auth/validation-compte', [
-        'nom_utilisateur' => $nomUtilisateur,
-        'courriel' => $courriel,
-        'role' => [
-            1 => 'Administrateur',
-            2 => 'Vétérinaire',
-            3 => 'Accueil'
-        ][$roleId],
-        'csrf_token' => $this->csrfToken(),
-        'returnQuery' => $this->returnQuery(),
+            'nom_utilisateur' => $nomUtilisateur,
+            'courriel' => $courriel,
+            'role' => [
+                1 => 'Administrateur',
+                2 => 'Vétérinaire',
+                3 => 'Accueil'
+            ][$roleId],
+            'csrf_token' => $this->csrfToken(),
+            'returnQuery' => $this->returnQuery(),
         ]);
     }
 
@@ -176,36 +187,36 @@ class AuthController
         }
         $compte = $this->session->get('compte_en_attente');
 
-    if ($compte === null) {
-        $this->app->redirect($this->urlWithCurrentQuery('/utilisateurs/nouveau'));
-        return;
-    }
+        if ($compte === null) {
+            $this->app->redirect($this->urlWithCurrentQuery('/utilisateurs/nouveau'));
+            return;
+        }
 
-    $succes = $this->utilisateurModel->creer(
-        $compte['nom_utilisateur'],
-        $compte['courriel'],
-        $compte['mot_de_passe'],
-        $compte['role_id']
-    );
+        $succes = $this->utilisateurModel->creer(
+            $compte['nom_utilisateur'],
+            $compte['courriel'],
+            $compte['mot_de_passe'],
+            $compte['role_id']
+        );
 
-    if (!$succes) {
-        $this->app->response()->status(409);
-        $this->app->render('auth/creer-compte', [
-            'csrf_token' => $this->csrfToken(),
-            'old' => [
-                'nom_utilisateur' => (string) ($compte['nom_utilisateur'] ?? ''),
-                'courriel' => (string) ($compte['courriel'] ?? ''),
-                'role_id' => (string) ($compte['role_id'] ?? ''),
-            ],
-            'errors' => [
-                'nom_utilisateur' => 'Ce nom d’utilisateur ou cette adresse e-mail existe déjà.',
-            ],
-            'returnQuery' => $this->returnQuery(),
-        ]);
-        return;
-    }
+        if (!$succes) {
+            $this->app->response()->status(409);
+            $this->app->render('auth/creer-compte', [
+                'csrf_token' => $this->csrfToken(),
+                'old' => [
+                    'nom_utilisateur' => (string) ($compte['nom_utilisateur'] ?? ''),
+                    'courriel' => (string) ($compte['courriel'] ?? ''),
+                    'role_id' => (string) ($compte['role_id'] ?? ''),
+                ],
+                'errors' => [
+                    'nom_utilisateur' => 'Ce nom d’utilisateur ou cette adresse e-mail existe déjà.',
+                ],
+                'returnQuery' => $this->returnQuery(),
+            ]);
+            return;
+        }
 
-    $this->session->delete('compte_en_attente');
+        $this->session->delete('compte_en_attente');
         $this->flash('success', 'Le compte utilisateur a été créé.');
         $this->app->redirect($this->urlWithCurrentQuery('/utilisateurs'));
     }
@@ -255,4 +266,160 @@ class AuthController
         return is_string($submitted) && is_string($token) && hash_equals($token, $submitted);
     }
 
+    public function afficherFormulaireReinitialisation(): void
+    {
+        $this->app->render('auth/demander-reinitialisation', [
+            'csrf_token' => $this->csrfToken()
+        ]);
+    }
+
+    public function demanderReinitialisation(): void
+{
+    $request = $this->app->request();
+
+    error_log('POST complet : ' . print_r($request->data->getData(), true));
+
+    $tokenRecu = $request->data['csrf_token'] ?? null;
+
+    error_log('CSRF reçu : ' . (is_string($tokenRecu) ? strlen($tokenRecu) . ' caractères' : 'absent'));
+
+    if (!$this->validCsrfToken($tokenRecu)) {
+        $this->app->halt(403, 'Jeton CSRF invalide.');
+        return;
+    }
+
+    // Garde le reste de ta méthode inchangé.
+        $courriel = trim((string) ($request->data['courriel'] ?? ''));
+
+        $message = 'Si un compte correspond à cette adresse, vous recevrez un lien de réinitialisation.';
+
+        if (filter_var($courriel, FILTER_VALIDATE_EMAIL) && strlen($courriel) <= 180) {
+            $utilisateur = $this->utilisateurModel->findByCourriel($courriel);
+
+            if ($utilisateur !== null) {
+                $token = bin2hex(random_bytes(32));
+                $tokenHash = hash('sha256', $token);
+                $expiration = date('Y-m-d H:i:s', time() + 1800);
+
+                $this->passwordResetTokenModel->creer(
+                    (int) $utilisateur['id'],
+                    $tokenHash,
+                    $expiration
+                );
+
+                $lien = $this->config->baseUrl()
+    . 'reinitialiser-mot-de-passe?token=' . urlencode($token);
+
+                // Mode développement : lien temporairement visible dans les logs.
+                error_log('Lien de réinitialisation : ' . $lien);
+            }
+        }
+
+        $this->app->render('auth/demander-reinitialisation', [
+            'message' => $message,
+            'csrf_token' => $this->csrfToken()
+        ]);
+    }
+    public function afficherFormulaireNouveauMotDePasse(): void
+    {
+        $query = $this->app->request()->query->getData();
+        $token = (string) ($query['token'] ?? '');
+
+        if (!preg_match('/\A[a-f0-9]{64}\z/', $token)) {
+            $this->app->render('auth/reinitialiser-mot-de-passe', [
+                'message' => 'Ce lien est invalide ou a expiré.',
+                'token' => null,
+                'csrf_token' => $this->csrfToken()
+            ]);
+            return;
+        }
+
+        $tokenEnregistre = $this->passwordResetTokenModel->trouverValide(
+            hash('sha256', $token)
+        );
+
+        if ($tokenEnregistre === null) {
+            $this->app->render('auth/reinitialiser-mot-de-passe', [
+                'message' => 'Ce lien est invalide ou a expiré.',
+                'token' => null,
+                'csrf_token' => $this->csrfToken()
+            ]);
+            return;
+        }
+
+        $this->app->render('auth/reinitialiser-mot-de-passe', [
+            'token' => $token,
+            'csrf_token' => $this->csrfToken()
+        ]);
+    }
+
+    public function reinitialiserMotDePasse(): void
+    {
+        $request = $this->app->request();
+
+        if (!$this->validCsrfToken($request->data['csrf_token'] ?? null)) {
+            $this->app->halt(403, 'Jeton CSRF invalide.');
+            return;
+        }
+
+        $token = (string) ($request->data['token'] ?? '');
+        $motDePasse = (string) ($request->data['mot_de_passe'] ?? '');
+        $confirmation = (string) ($request->data['confirmation'] ?? '');
+
+        if (!preg_match('/\A[a-f0-9]{64}\z/', $token)) {
+            $this->app->halt(400, 'Lien de réinitialisation invalide.');
+            return;
+        }
+
+        if (strlen($motDePasse) < 8 || strlen($motDePasse) > 128) {
+            $this->afficherErreurReinitialisation(
+                $token,
+                'Le mot de passe doit contenir entre 8 et 128 caractères.'
+            );
+            return;
+        }
+
+        if ($motDePasse !== $confirmation) {
+            $this->afficherErreurReinitialisation(
+                $token,
+                'Les deux mots de passe ne correspondent pas.'
+            );
+            return;
+        }
+
+        $tokenEnregistre = $this->passwordResetTokenModel->trouverValide(
+            hash('sha256', $token)
+        );
+
+        if ($tokenEnregistre === null) {
+            $this->app->render('auth/reinitialiser-mot-de-passe', [
+                'message' => 'Ce lien est invalide ou a expiré.',
+                'token' => null,
+                'csrf_token' => $this->csrfToken()
+            ]);
+            return;
+        }
+
+        $motDePasseHash = password_hash($motDePasse, PASSWORD_DEFAULT);
+
+        $this->utilisateurModel->modifierMotDePasse(
+            (int) $tokenEnregistre['utilisateur_id'],
+            $motDePasseHash
+        );
+
+        $this->passwordResetTokenModel->marquerCommeUtilise(
+            (int) $tokenEnregistre['id']
+        );
+
+        $this->flash('success', 'Votre mot de passe a été modifié. Vous pouvez vous connecter.');
+        $this->app->redirect('/login');
+    }
+    private function afficherErreurReinitialisation(string $token, string $message): void
+    {
+        $this->app->render('auth/reinitialiser-mot-de-passe', [
+            'message' => $message,
+            'token' => $token,
+            'csrf_token' => $this->csrfToken()
+        ]);
+    }
 }

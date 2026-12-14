@@ -1,0 +1,60 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Nouveau mot de passe — Clinique vétérinaire{% endblock %}
+
+{% block body %}
+<div class="auth-container">
+    <section class="card auth-card">
+        <div class="card__header">
+            <div>
+                <span class="eyebrow">Sécurité du compte</span>
+                <h1>Nouveau mot de passe</h1>
+                <p class="muted">
+                    Choisissez un nouveau mot de passe pour votre compte.
+                </p>
+            </div>
+        </div>
+
+        {% if message is defined %}
+            <div class="alert alert--error" role="alert">
+                {{ message }}
+            </div>
+        {% endif %}
+
+        {% if token %}
+            <form method="POST" action="{{ base_url }}reinitialiser-mot-de-passe">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="token" value="{{ token }}">
+
+                <div class="form-group">
+                    <label for="mot_de_passe">Nouveau mot de passe</label>
+                    <input
+                        type="password"
+                        id="mot_de_passe"
+                        name="mot_de_passe"
+                        required
+                        minlength="8"
+                        autocomplete="new-password"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmation">Confirmer le mot de passe</label>
+                    <input
+                        type="password"
+                        id="confirmation"
+                        name="confirmation"
+                        required
+                        minlength="8"
+                        autocomplete="new-password"
+                    >
+                </div>
+
+                <button type="submit" class="btn btn--primary">
+                    Modifier mon mot de passe
+                </button>
+            </form>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

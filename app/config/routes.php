@@ -26,6 +26,10 @@ $router->group('', function (Router $router) use ($config, $app, $session) {
 
     // Pages publiques
     $router->get('/', [HomeController::class, 'index']);
+    $router->get('/mot-de-passe-oublie', [AuthController::class, 'afficherFormulaireReinitialisation']);
+    $router->post('/mot-de-passe-oublie', [AuthController::class, 'demanderReinitialisation']);
+    $router->get('/reinitialiser-mot-de-passe', [AuthController::class, 'afficherFormulaireNouveauMotDePasse']);
+    $router->post('/reinitialiser-mot-de-passe', [AuthController::class, 'reinitialiserMotDePasse']);
 
     // Authentification
     $router->get('/login', [AuthController::class, 'afficherFormulaire']);

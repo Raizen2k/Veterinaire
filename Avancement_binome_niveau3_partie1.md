@@ -49,10 +49,10 @@ La suppression
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Page de demande de réinitialisation | [ ] | … | … |
-| Jeton aléatoire stocké avec une date d'expiration | [ ] | … | … |
-| Lien de réinitialisation envoyé (envoi réel ou simulé) | [ ] | … | … |
-| Page de saisie du nouveau mot de passe | [ ] | … | … |
+| Page de demande de réinitialisation | [x] | 14/12/2026 | ETU 1 |
+| Jeton aléatoire stocké avec une date d'expiration | [x] | 14/12/2026 | ETU 1 |
+| Lien de réinitialisation envoyé (envoi réel ou simulé) | [x] | 14/12/2026 | ETU 1 |
+| Page de saisie du nouveau mot de passe | [x] | 14/12/2026 | ETU 1 |
 | Jeton à usage unique, invalidé après emploi | [ ] | … | … |
 | Message identique que le compte existe ou non | [ ] | … | … |
 | Limite du nombre de demandes par adresse ou par période | [ ] | … | … |
@@ -66,7 +66,9 @@ La suppression
 **Explication en 3 lignes : pourquoi le jeton doit expirer et ne servir qu'une fois :**
 
 …
-
+Le jeton doit expirer afin d'empêcher son utilisation après une durée déterminée et de réduire les risques liés à un lien compromis.
+Il doit être à usage unique pour éviter qu'une personne puisse réutiliser le même lien après avoir changé le mot de passe.
+Ces deux mécanismes renforcent la sécurité de la procédure de récupération du compte.
 ---
 
 ## Étape 2 : Vérification de l'adresse e-mail

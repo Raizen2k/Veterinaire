@@ -273,7 +273,36 @@ public function updatePasswordHash(int $id, string $passwordHash): bool
         'id' => $id,
     ]);
 }
+public function findByCourriel(string $courriel): ?array
+{
+    $sql = "
+        SELECT id, courriel
+        FROM utilisateur
+        WHERE courriel = :courriel
+        LIMIT 1
+    ";
 
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute(['courriel' => $courriel]);
 
+    $utilisateur = $stmt->fetch(\PDO::FETCH_ASSOC);
+
+    return $utilisateur ?: null;
+}
+
+public function modifierMotDePasse(int $id, string $motDePasseHash): void
+{
+    $sql = "
+        UPDATE utilisateur
+        SET mot_de_passe = :mot_de_passe
+        WHERE id = :id
+    ";
+
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([
+        'mot_de_passe' => $motDePasseHash,
+        'id' => $id
+    ]);
+}
 
 }
