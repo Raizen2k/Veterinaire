@@ -19,19 +19,19 @@ class AuthController
     private PasswordResetToken $passwordResetTokenModel;
     private Config $config;
 
-public function __construct(
-    Engine $app,
-    Session $session,
-    Utilisateur $utilisateurModel,
-    PasswordResetToken $passwordResetTokenModel,
-    Config $config
-) {
-    $this->app = $app;
-    $this->session = $session;
-    $this->utilisateurModel = $utilisateurModel;
-    $this->passwordResetTokenModel = $passwordResetTokenModel;
-    $this->config = $config;
-}
+    public function __construct(
+        Engine $app,
+        Session $session,
+        Utilisateur $utilisateurModel,
+        PasswordResetToken $passwordResetTokenModel,
+        Config $config
+    ) {
+        $this->app = $app;
+        $this->session = $session;
+        $this->utilisateurModel = $utilisateurModel;
+        $this->passwordResetTokenModel = $passwordResetTokenModel;
+        $this->config = $config;
+    }
 
     public function afficherFormulaire(): void
     {
@@ -273,45 +273,52 @@ public function __construct(
         ]);
     }
 
+
     public function demanderReinitialisation(): void
-{
-    $request = $this->app->request();
+    {
+        $request = $this->app->request();
 
-    error_log('POST complet : ' . print_r($request->data->getData(), true));
+        $tokenRecu = $request->data['csrf_token'] ?? null;
 
-    $tokenRecu = $request->data['csrf_token'] ?? null;
+        if (!$this->validCsrfToken($tokenRecu)) {
+            $this->app->halt(403, 'Jeton CSRF invalide.');
+            return;
+        }
 
-    error_log('CSRF reçu : ' . (is_string($tokenRecu) ? strlen($tokenRecu) . ' caractères' : 'absent'));
-
-    if (!$this->validCsrfToken($tokenRecu)) {
-        $this->app->halt(403, 'Jeton CSRF invalide.');
-        return;
-    }
-
-    // Garde le reste de ta méthode inchangé.
-        $courriel = trim((string) ($request->data['courriel'] ?? ''));
+        $courriel = strtolower(trim((string) ($request->data['courriel'] ?? '')));
 
         $message = 'Si un compte correspond à cette adresse, vous recevrez un lien de réinitialisation.';
 
         if (filter_var($courriel, FILTER_VALIDATE_EMAIL) && strlen($courriel) <= 180) {
-            $utilisateur = $this->utilisateurModel->findByCourriel($courriel);
 
-            if ($utilisateur !== null) {
-                $token = bin2hex(random_bytes(32));
-                $tokenHash = hash('sha256', $token);
-                $expiration = date('Y-m-d H:i:s', time() + 1800);
+            $emailHash = hash('sha256', $courriel);
 
-                $this->passwordResetTokenModel->creer(
-                    (int) $utilisateur['id'],
-                    $tokenHash,
-                    $expiration
-                );
+            $this->passwordResetTokenModel->nettoyerAnciennesDemandes();
 
-                $lien = $this->config->baseUrl()
-    . 'reinitialiser-mot-de-passe?token=' . urlencode($token);
+            $nombreDemandes = $this->passwordResetTokenModel->compterDemandes($emailHash);
 
-                // Mode développement : lien temporairement visible dans les logs.
-                error_log('Lien de réinitialisation : ' . $lien);
+            if ($nombreDemandes < 3) {
+
+                $this->passwordResetTokenModel->enregistrerDemande($emailHash);
+
+                $utilisateur = $this->utilisateurModel->findByCourriel($courriel);
+
+                if ($utilisateur !== null) {
+                    $token = bin2hex(random_bytes(32));
+                    $tokenHash = hash('sha256', $token);
+                    $expiration = date('Y-m-d H:i:s', time() + 1800);
+
+                    $this->passwordResetTokenModel->creer(
+                        (int) $utilisateur['id'],
+                        $tokenHash,
+                        $expiration
+                    );
+
+                    $lien = $this->config->baseUrl()
+                        . 'reinitialiser-mot-de-passe?token=' . urlencode($token);
+
+                    error_log('Lien de réinitialisation : ' . $lien);
+                }
             }
         }
 
@@ -320,6 +327,7 @@ public function __construct(
             'csrf_token' => $this->csrfToken()
         ]);
     }
+
     public function afficherFormulaireNouveauMotDePasse(): void
     {
         $query = $this->app->request()->query->getData();

@@ -53,9 +53,9 @@ La suppression
 | Jeton aléatoire stocké avec une date d'expiration | [x] | 14/12/2026 | ETU 1 |
 | Lien de réinitialisation envoyé (envoi réel ou simulé) | [x] | 14/12/2026 | ETU 1 |
 | Page de saisie du nouveau mot de passe | [x] | 14/12/2026 | ETU 1 |
-| Jeton à usage unique, invalidé après emploi | [ ] | … | … |
-| Message identique que le compte existe ou non | [ ] | … | … |
-| Limite du nombre de demandes par adresse ou par période | [ ] | … | … |
+| Jeton à usage unique, invalidé après emploi | [x] | 14/12/2026 | ETU 1 |
+| Message identique que le compte existe ou non | [x] | 14/12/2026 | ETU 1 |
+| Limite du nombre de demandes par adresse ou par période | [x] | 14/12/2026 | ETU 1 |
 
 **Choix à justifier :**
 
