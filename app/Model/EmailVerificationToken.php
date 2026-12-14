@@ -69,4 +69,40 @@ class EmailVerificationToken
         $stmt = $this->db->prepare($sql);
         $stmt->execute(['id' => $id]);
     }
+
+    public function nettoyerAnciennesDemandes(): void
+    {
+        $sql = "
+        DELETE FROM email_verification_requests
+        WHERE requested_at < datetime('now', '-1 hour')
+    ";
+
+        $this->db->exec($sql);
+    }
+
+    public function compterDemandes(string $emailHash): int
+    {
+        $sql = "
+        SELECT COUNT(*)
+        FROM email_verification_requests
+        WHERE email_hash = :email_hash
+          AND requested_at > datetime('now', '-15 minutes')
+    ";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute(['email_hash' => $emailHash]);
+
+        return (int) $stmt->fetchColumn();
+    }
+
+    public function enregistrerDemande(string $emailHash): void
+    {
+        $sql = "
+        INSERT INTO email_verification_requests (email_hash)
+        VALUES (:email_hash)
+    ";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute(['email_hash' => $emailHash]);
+    }
 }

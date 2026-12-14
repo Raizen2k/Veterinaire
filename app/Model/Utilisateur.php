@@ -312,4 +312,17 @@ class Utilisateur
         ]);
     }
 
+    public function marquerEmailCommeVerifie(int $id): void
+{
+    $sql = "
+        UPDATE utilisateur
+        SET email_verified_at = CURRENT_TIMESTAMP
+        WHERE id = :id
+          AND email_verified_at IS NULL
+    ";
+
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute(['id' => $id]);
+}
+
 }

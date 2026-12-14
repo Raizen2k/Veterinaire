@@ -75,7 +75,7 @@ Ces deux mécanismes renforcent la sécurité de la procédure de récupération
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Champ de suivi de la vérification (par exemple `email_verified_at`) | [ ] | … | … |
+| Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | 14/12/2026 | ETU 1 |
 | Lien de vérification envoyé à l'inscription | [ ] | … | … |
 | Renvoi possible du lien | [ ] | … | … |
 | Accès limité tant que l'adresse n'est pas vérifiée | [ ] | … | … |

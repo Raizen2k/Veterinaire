@@ -220,6 +220,20 @@ class AuthController
             return;
         }
 
+        $token = bin2hex(random_bytes(32));
+        $tokenHash = hash('sha256', $token);
+        $expiration = date('Y-m-d H:i:s', time() + 1800);
+
+        $this->emailVerificationTokenModel->creer(
+            $utilisateurId,
+            $tokenHash,
+            $expiration
+        );
+
+        $lien = $this->config->baseUrl()
+            . 'verifier-email?token=' . urlencode($token);
+
+        error_log('Lien de vérification e-mail : ' . $lien);
         $this->session->delete('compte_en_attente');
         $this->flash('success', 'Le compte utilisateur a été créé.');
         $this->app->redirect($this->urlWithCurrentQuery('/utilisateurs'));
@@ -270,6 +284,39 @@ class AuthController
         return is_string($submitted) && is_string($token) && hash_equals($token, $submitted);
     }
 
+    public function verifierEmail(): void
+    {
+        $query = $this->app->request()->query->getData();
+        $token = (string) ($query['token'] ?? '');
+
+        if (!preg_match('/\A[a-f0-9]{64}\z/', $token)) {
+            $this->app->halt(400, 'Lien de vérification invalide.');
+            return;
+        }
+
+        $tokenEnregistre = $this->emailVerificationTokenModel->trouverValide(
+            hash('sha256', $token)
+        );
+
+        if ($tokenEnregistre === null) {
+            $this->app->halt(400, 'Ce lien est invalide ou a expiré.');
+            return;
+        }
+
+        $this->utilisateurModel->marquerEmailCommeVerifie(
+            (int) $tokenEnregistre['utilisateur_id']
+        );
+
+        $this->emailVerificationTokenModel->marquerCommeUtilise(
+            (int) $tokenEnregistre['id']
+        );
+
+        $this->flash('success', 'Votre adresse e-mail a été vérifiée avec succès.');
+
+        $this->app->redirect('/login');
+
+        // La confirmation de l'adresse sera ajoutée à l'étape suivante.
+    }
     public function afficherFormulaireReinitialisation(): void
     {
         $this->app->render('auth/demander-reinitialisation', [
