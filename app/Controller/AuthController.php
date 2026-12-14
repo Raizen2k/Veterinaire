@@ -10,6 +10,7 @@ use flight\Engine;
 use flight\Session;
 use App\Model\PasswordResetToken;
 use App\Utils\Config;
+use App\Model\EmailVerificationToken;
 
 class AuthController
 {
@@ -18,19 +19,22 @@ class AuthController
     private Utilisateur $utilisateurModel;
     private PasswordResetToken $passwordResetTokenModel;
     private Config $config;
+    private EmailVerificationToken $emailVerificationTokenModel;
 
     public function __construct(
         Engine $app,
         Session $session,
         Utilisateur $utilisateurModel,
         PasswordResetToken $passwordResetTokenModel,
-        Config $config
+        Config $config,
+        EmailVerificationToken $emailVerificationTokenModel
     ) {
         $this->app = $app;
         $this->session = $session;
         $this->utilisateurModel = $utilisateurModel;
         $this->passwordResetTokenModel = $passwordResetTokenModel;
         $this->config = $config;
+        $this->emailVerificationTokenModel = $emailVerificationTokenModel;
     }
 
     public function afficherFormulaire(): void
@@ -192,14 +196,14 @@ class AuthController
             return;
         }
 
-        $succes = $this->utilisateurModel->creer(
+        $utilisateurId = $this->utilisateurModel->creer(
             $compte['nom_utilisateur'],
             $compte['courriel'],
             $compte['mot_de_passe'],
             $compte['role_id']
         );
 
-        if (!$succes) {
+        if ($utilisateurId === false) {
             $this->app->response()->status(409);
             $this->app->render('auth/creer-compte', [
                 'csrf_token' => $this->csrfToken(),
