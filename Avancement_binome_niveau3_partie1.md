@@ -194,10 +194,9 @@ Une ligne par séance de travail.
 
 ## Bilan de la partie 1
 
-**Points réussis :** …
+**Points réussis :** 4
+**Difficultés principales :** gestion  des token 
 
-**Difficultés principales :** …
+**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** AuthMiddleWare qui verifie chjaque paage de routes
 
-**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** …
-
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** les fichier.twig
