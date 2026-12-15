@@ -37,11 +37,11 @@ La suppression
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Mot de passe oublié | Termine | 14/12/2026 |
-| 2 | Vérification de l'adresse e-mail | À faire | … |
-| 3 | Journal des actions sensibles | À faire | … |
-| 4 | Historique des changements de statut des commandes | À faire | … |
-| 5 | Tests de sécurité de la partie 1 | À faire | … |
-| 6 | Jalon de la partie 1 | À faire | … |
+| 2 | Vérification de l'adresse e-mail | Terminé | 15-12-2026 |
+| 3 | Journal des actions sensibles | Terminé | 15-12-2026 |
+| 4 | Historique des changements de statut des commandes | Terminé | 15-12-2026 |
+| 5 | Tests de sécurité de la partie 1 | Terminé | 15-12-2026 |
+| 6 | Jalon de la partie 1 | Terminé | 15-12-2026 |
 
 ---
 
@@ -197,6 +197,6 @@ Une ligne par séance de travail.
 **Points réussis :** 4
 **Difficultés principales :** gestion  des token 
 
-**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** AuthMiddleWare qui verifie chjaque paage de routes
+**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** AuthMiddleWare qui verifie chaque paage de routes
 
 **Points à reprendre avec l'enseignant :** les fichier.twig
