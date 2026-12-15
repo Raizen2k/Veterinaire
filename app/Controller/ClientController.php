@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Model\AuditLog;
 use App\Model\Client;
 use flight\database\SimplePdo;
 use flight\Engine;
@@ -284,6 +285,14 @@ class ClientController
             $this->app->redirect($this->urlWithCurrentQuery('/clients/' . (int) $id));
             return;
         }
+        $userId = $this->session->get('user_id');
+        (new AuditLog($this->db))->enregistrerAction(
+            'suppression_logique',
+            $userId !== null ? (int) $userId : null,
+            'client',
+            (int) $id,
+            trim((string) $client->prenom . ' ' . (string) $client->nom)
+        );
         $this->flash('success', 'Le client a été archivé.');
         $this->app->redirect($this->urlWithCurrentQuery('/clients'));
     }
@@ -317,6 +326,14 @@ class ClientController
             $this->app->redirect($this->urlWithCurrentQuery('/clients'));
             return;
         }
+        $userId = $this->session->get('user_id');
+        (new AuditLog($this->db))->enregistrerAction(
+            'suppression_definitive',
+            $userId !== null ? (int) $userId : null,
+            'client',
+            (int) $id,
+            trim((string) $client->prenom . ' ' . (string) $client->nom)
+        );
         $this->flash('success', 'Le client a été supprimé définitivement.');
         $this->app->redirect($this->urlWithCurrentQuery('/clients'));
     }

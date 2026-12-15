@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Model\AuditLog;
 use App\Model\Categorie;
 use App\Model\Produit;
 use flight\database\SimplePdo;
@@ -266,6 +267,14 @@ class ProduitController
             $this->app->redirect($this->urlWithCurrentQuery('/produits/' . (int) $id));
             return;
         }
+        $userId = $this->session->get('user_id');
+        (new AuditLog($this->db))->enregistrerAction(
+            'suppression_logique',
+            $userId !== null ? (int) $userId : null,
+            'produit',
+            (int) $id,
+            (string) $produit->nom
+        );
         $this->flash('success', 'Le produit a été archivé.');
         $this->app->redirect($this->urlWithCurrentQuery('/produits'));
     }
@@ -296,6 +305,14 @@ class ProduitController
             $this->app->redirect($this->urlWithCurrentQuery('/produits'));
             return;
         }
+        $userId = $this->session->get('user_id');
+        (new AuditLog($this->db))->enregistrerAction(
+            'suppression_definitive',
+            $userId !== null ? (int) $userId : null,
+            'produit',
+            (int) $id,
+            (string) $produit->nom
+        );
         $this->flash('success', 'Le produit a été supprimé définitivement.');
         $this->app->redirect($this->urlWithCurrentQuery('/produits'));
     }

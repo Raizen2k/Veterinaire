@@ -274,6 +274,16 @@ public function updatePasswordHash(int $id, string $passwordHash): bool
     ]);
 }
 
+public function updateRole(int $id, string $roleNom): bool
+{
+    $stmt = $this->db->prepare(
+        'UPDATE utilisateur SET role_id = (SELECT id FROM role WHERE nom = :nom) WHERE id = :id'
+    );
 
+    return $stmt->execute([
+        'nom' => $roleNom,
+        'id' => $id,
+    ]);
+}
 
 }

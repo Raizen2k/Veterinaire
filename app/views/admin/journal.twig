@@ -1,0 +1,117 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Journal d'audit — Clinique vétérinaire{% endblock %}
+
+{% block body %}
+<div class="page-stack">
+    <header class="page-heading">
+        <div>
+            <span class="eyebrow">Administration</span>
+            <h1>Journal d'audit</h1>
+            <p>Historique des événements sensibles et actions d'administration.</p>
+        </div>
+    </header>
+
+    <section class="card" aria-labelledby="journal-title">
+        <div class="card__header">
+            <div>
+                <h2 id="journal-title">Événements enregistrés</h2>
+                <p class="muted">Filtrage par action, utilisateur et période.</p>
+            </div>
+            <span class="count-badge">
+                {{ totalLogs }} entrée{% if totalLogs != 1 %}s{% endif %}
+            </span>
+        </div>
+
+        <form method="get" action="{{ base_url }}admin/journal" class="list-filters">
+            <div class="form-group">
+                <label for="action">Action</label>
+                <select id="action" name="action">
+                    <option value="">Toutes les actions</option>
+                    {% for code, libelle in actions %}
+                        <option value="{{ code }}" {% if selectedAction == code %}selected{% endif %}>{{ libelle }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="user_id">Utilisateur</label>
+                <select id="user_id" name="user_id">
+                    <option value="">Tous les utilisateurs</option>
+                    {% for utilisateur in utilisateurs %}
+                        <option value="{{ utilisateur.id }}" {% if selectedUserId == utilisateur.id %}selected{% endif %}>
+                            {{ utilisateur.nom_utilisateur }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="date_debut">Du</label>
+                <input type="date" id="date_debut" name="date_debut" value="{{ dateDebut }}">
+            </div>
+
+            <div class="form-group">
+                <label for="date_fin">Au</label>
+                <input type="date" id="date_fin" name="date_fin" value="{{ dateFin }}">
+            </div>
+
+            <div class="action-row">
+                <button class="btn btn--secondary btn--sm" type="submit">Filtrer</button>
+                <a class="btn btn--ghost btn--sm" href="{{ base_url }}admin/journal">Réinitialiser</a>
+            </div>
+        </form>
+
+        {% if logs is empty %}
+            <div class="empty-state">
+                <h3>Aucune entrée trouvée</h3>
+                <p>Aucun événement ne correspond aux critères sélectionnés.</p>
+            </div>
+        {% else %}
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Date</th>
+                            <th scope="col">Action</th>
+                            <th scope="col">Utilisateur</th>
+                            <th scope="col">Cible</th>
+                            <th scope="col">Détails</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in logs %}
+                            <tr>
+                                <td>{{ log.cree_le }}</td>
+                                <td>{{ actions[log.action]|default(log.action) }}</td>
+                                <td>{{ log.nom_utilisateur|default('Anonyme') }}</td>
+                                <td>
+                                    {% if log.cible_type %}
+                                        {{ log.cible_type }}{% if log.cible_id %} #{{ log.cible_id }}{% endif %}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                                <td>{{ log.details|default('—') }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+
+        {% if totalPages > 1 %}
+            {% set prefix = queryString ? '?' ~ queryString ~ '&' : '?' %}
+            <nav class="pagination" aria-label="Pagination du journal">
+                {% if currentPage > 1 %}
+                    <a href="{{ base_url }}admin/journal{{ prefix }}page={{ previousPage }}">← Précédent</a>
+                {% endif %}
+                <span aria-current="page">Page {{ currentPage }} sur {{ totalPages }}</span>
+                {% if currentPage < totalPages %}
+                    <a href="{{ base_url }}admin/journal{{ prefix }}page={{ nextPage }}">Suivant →</a>
+                {% endif %}
+            </nav>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

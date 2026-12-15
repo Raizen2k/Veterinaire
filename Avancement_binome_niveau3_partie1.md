@@ -90,19 +90,22 @@ La suppression
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table `AuditLog` ajoutée au schéma | [ ] | … | … |
-| Connexions échouées enregistrées | [ ] | … | … |
-| Suppressions (logiques et définitives) enregistrées | [ ] | … | … |
-| Changements de rôle enregistrés | [ ] | … | … |
-| Écran `/admin/journal` réservé à l'administrateur | [ ] | … | … |
-| Liste paginée avec filtre par action, utilisateur et date | [ ] | … | … |
-| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [ ] | … | … |
+| Table `AuditLog` ajoutée au schéma | [x] | 15-12-2026 | ETU 2 |
+| Connexions échouées enregistrées | [X] | 15-12-2026 | ETU 2 |
+| Suppressions (logiques et définitives) enregistrées | [x] | 15-12-2026 | ETU 2 |
+| Changements de rôle enregistrés | [x] | 15-12-2026 | ETU 2 |
+| Écran `/admin/journal` réservé à l'administrateur | [x] | 15-12-2026 | ETU 2 |
+| Liste paginée avec filtre par action, utilisateur et date | [x] | 15-12-2026 | ETU 2 |
+| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [x] | 15-12-2026 | ETU 2 |
 
 **Liste des actions journalisées et justification de chacune :**
 
 | Action | Raison de la journaliser |
 |---|---|
-| … | … |
+| Connexion échouée | Détecter les tentatives d’accès suspectes. |
+| Suppression logique (client/produit) | Tracer l’archivage d’une donnée métier. |
+| Suppression définitive (client/produit) | Tracer une suppression irréversible. |
+| Changement de rôle utilisateur | Tracer une modification sensible des droits. |
 
 ---
 
@@ -169,7 +172,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 15-12-2026 | … | … | … | … |
 
 ---
 

@@ -24,6 +24,13 @@
             <span class="count-badge">{{ utilisateur.role|default('Non défini') }}</span>
         </div>
 
+        {% if flash is defined and flash %}
+            <div class="alert alert--{{ flash.type == 'error' ? 'error' : 'success' }}" role="alert">
+                <span class="alert__icon" aria-hidden="true">{{ flash.type == 'error' ? '!' : '✓' }}</span>
+                <div class="alert__content"><p>{{ flash.message }}</p></div>
+            </div>
+        {% endif %}
+
         <div class="detail-grid">
             <div>
                 <span class="muted">Identifiant</span>
@@ -45,6 +52,17 @@
                 <p>{{ utilisateur.role_id }}</p>
             </div>
         </div>
+
+        <form method="post" action="{{ base_url }}utilisateurs/{{ utilisateur.id }}/role" class="action-row" style="margin-top: 1.25rem;" data-submit-feedback>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <label for="role" class="muted">Changer le rôle :</label>
+            <select id="role" name="role">
+                <option value="administrateur" {% if utilisateur.role == 'administrateur' %}selected{% endif %}>administrateur</option>
+                <option value="veterinaire" {% if utilisateur.role == 'veterinaire' %}selected{% endif %}>veterinaire</option>
+                <option value="accueil" {% if utilisateur.role == 'accueil' %}selected{% endif %}>accueil</option>
+            </select>
+            <button class="btn btn--secondary btn--sm" type="submit">Mettre à jour le rôle</button>
+        </form>
     </section>
 </div>
 {% endblock %}
