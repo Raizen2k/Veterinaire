@@ -12,6 +12,7 @@ use App\Controller\HomeController;
 use App\Controller\ClientController;
 use App\Controller\ProduitController;
 use App\Controller\FactureController;
+use App\Controller\AuditLogController;
 use App\Controller\AuthController;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Middleware\AuthMiddleware;
@@ -98,12 +99,29 @@ $router->group('', function (Router $router) use ($config, $app, $session) {
             $router->post('/@id:[0-9]+/annuler', [FactureController::class, 'annuler']);
         }, [AuthMiddleware::class]);
 
+        // Journal d'audit : administrateur uniquement
+        $router->group('/admin', function (Router $router) {
+            $router->get('/journal', [AuditLogController::class, 'index']);
+        }, [
+            AuthMiddleware::class,
+            new RoleMiddleware($app, $session, 'administrateur'),
+        ]);
+
         // Gestion des utilisateurs : administrateur uniquement
+        // Journal d'audit : administrateur uniquement
+        $router->group('/admin', function (Router $router) {
+            $router->get('/journal', [AuditLogController::class, 'index']);
+        }, [
+            AuthMiddleware::class,
+            new RoleMiddleware($app, $session, 'administrateur'),
+        ]);
+
         // Gestion des utilisateurs : administrateur uniquement
         $router->group('/utilisateurs', function (Router $router) {
 
             $router->get('', [UtilisateurController::class, 'listeUtilisateur']);
             $router->get('/@id:[0-9]+', [UtilisateurController::class, 'detailUtilisateur']);
+            $router->post('/@id:[0-9]+/role', [UtilisateurController::class, 'changerRole']);
 
             $router->get('/nouveau', [AuthController::class, 'afficherFormulaireCreation']);
             $router->post('/nouveau', [AuthController::class, 'creerCompte']);

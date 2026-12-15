@@ -7,6 +7,7 @@ namespace App\Controller;
 use App\Model\Animal;
 use App\Model\Client;
 use App\Model\Facture;
+use App\Model\HistoriqueStatutFacture;
 use App\Model\LigneFacture;
 use App\Model\Produit;
 use flight\database\SimplePdo;
@@ -360,8 +361,25 @@ class FactureController
         } elseif ($cible === Facture::CONFIRMEE && (int) $facture->nb_lignes < 1) {
             $this->flash('error', 'Impossible de confirmer une facture sans ligne.');
         } else {
-            (new Facture($this->db))->changerStatut($id, $cible);
-            $this->flash('success', $messageSucces);
+            $ancienStatut = (string) $facture->statut;
+            try {
+                $this->db->transaction(function () use ($id, $cible, $ancienStatut): void {
+                    $modifiee = (new Facture($this->db))->changerStatut($id, $cible);
+                    if (!$modifiee) {
+                        throw new \RuntimeException('La facture à modifier est introuvable.');
+                    }
+
+                    (new HistoriqueStatutFacture($this->db))->enregistrer(
+                        $id,
+                        $ancienStatut,
+                        $cible,
+                        $this->utilisateurId()
+                    );
+                });
+                $this->flash('success', $messageSucces);
+            } catch (\Throwable $exception) {
+                $this->flash('error', 'Le changement de statut n’a pas pu être enregistré.');
+            }
         }
 
         $this->app->redirect($this->detailUrl($id));
@@ -492,6 +510,7 @@ class FactureController
         $this->app->render('factures/detail', [
             'facture' => $facture,
             'lignes' => (new LigneFacture($this->db))->getLignesDeFacture((int) $facture->id),
+            'historique_statuts' => (new HistoriqueStatutFacture($this->db))->getParFacture((int) $facture->id),
             'peutModifierLignes' => $modifiable,
             'produits' => $modifiable ? (new Produit($this->db))->getProduitsActifs() : [],
             'animauxClient' => $modifiable ? (new Animal($this->db))->getAnimauxDuClient((int) $facture->client_id) : [],

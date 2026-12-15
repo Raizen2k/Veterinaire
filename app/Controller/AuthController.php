@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Model\AuditLog;
 use App\Model\Utilisateur;
 use App\Security\InternalRedirect;
+use flight\database\SimplePdo;
 use flight\Engine;
 use flight\Session;
 use App\Model\PasswordResetToken;
@@ -65,6 +67,16 @@ class AuthController
         $utilisateur = $this->utilisateurModel->findByIdentifiant($identifiant);
 
         if ($utilisateur === null || !password_verify($motDePasse, $utilisateur['mot_de_passe'])) {
+            $userId = $utilisateur !== null ? (int) $utilisateur['id'] : null;
+            $details = sprintf('identifiant=%s', mb_substr($identifiant, 0, 100));
+            (new AuditLog($this->db))->enregistrerAction(
+                'connexion_echouee',
+                $userId,
+                'utilisateur',
+                $userId ?? 0,
+                $details
+            );
+
             $this->app->response()->status(401);
             $this->app->render('auth/login', [
                 'identifiant' => $identifiant,

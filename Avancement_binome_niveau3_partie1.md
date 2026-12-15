@@ -93,19 +93,22 @@ Cette règle permet de s'assurer que chaque utilisateur possède une adresse e-m
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table `AuditLog` ajoutée au schéma | [ ] | … | … |
-| Connexions échouées enregistrées | [ ] | … | … |
-| Suppressions (logiques et définitives) enregistrées | [ ] | … | … |
-| Changements de rôle enregistrés | [ ] | … | … |
-| Écran `/admin/journal` réservé à l'administrateur | [ ] | … | … |
-| Liste paginée avec filtre par action, utilisateur et date | [ ] | … | … |
-| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [ ] | … | … |
+| Table `AuditLog` ajoutée au schéma | [x] | 15-12-2026 | ETU 2 |
+| Connexions échouées enregistrées | [X] | 15-12-2026 | ETU 2 |
+| Suppressions (logiques et définitives) enregistrées | [x] | 15-12-2026 | ETU 2 |
+| Changements de rôle enregistrés | [x] | 15-12-2026 | ETU 2 |
+| Écran `/admin/journal` réservé à l'administrateur | [x] | 15-12-2026 | ETU 2 |
+| Liste paginée avec filtre par action, utilisateur et date | [x] | 15-12-2026 | ETU 2 |
+| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [x] | 15-12-2026 | ETU 2 |
 
 **Liste des actions journalisées et justification de chacune :**
 
 | Action | Raison de la journaliser |
 |---|---|
-| … | … |
+| Connexion échouée | Détecter les tentatives d’accès suspectes. |
+| Suppression logique (client/produit) | Tracer l’archivage d’une donnée métier. |
+| Suppression définitive (client/produit) | Tracer une suppression irréversible. |
+| Changement de rôle utilisateur | Tracer une modification sensible des droits. |
 
 ---
 
@@ -113,16 +116,19 @@ Cette règle permet de s'assurer que chaque utilisateur possède une adresse e-m
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [ ] | … | … |
-| Enregistrement automatique à chaque changement de statut | [ ] | … | … |
-| Affichage chronologique dans le détail d'une commande | [ ] | … | … |
-| Transitions de statut autorisées définies et contrôlées côté serveur | [ ] | … | … |
+| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [x] | 15-12-2026 | ETU 2 |
+| Enregistrement automatique à chaque changement de statut | [x] | 15-12-2026 | ETU 2 |
+| Affichage chronologique dans le détail d'une commande | [x] | 15-12-2026 | ETU 2 |
+| Transitions de statut autorisées définies et contrôlées côté serveur | [x] | 15-12-2026 | ETU 2 |
 
 **Transitions autorisées (à compléter) :**
 
 | Statut de départ | Statuts possibles ensuite | Rôle autorisé |
 |---|---|---|
-| … | … | … |
+| `brouillon` | `confirmee` (si ≥1 ligne), `annulee` | Confirmer : propriétaire/admin ; Annuler : admin |
+| `confirmee` | `payee`, `annulee` | Payer : propriétaire/admin ; Annuler : admin |
+| `payee` | Aucun (final) | — |
+| `annulee` | Aucun (final) | — |
 
 ---
 
@@ -158,11 +164,12 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Factures | ChatGPT | Historique des statuts | Code et PHPStan | Transaction, modèle, affichage |
+| Factures | ChatGPT | Corriger les lignes facultatives | Formulaire vérifié | Retrait de `required` |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+Le diagnostic initial du bouton produit était incomplet ; vérification des vues et routes nécessaire.
 
 ---
 
@@ -172,7 +179,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 15-12-2026 | 1h15 | Etape 3 et 4  | attente de binome 1 | sur la facture (remplca commande dans le projet) |
 
 ---
 
