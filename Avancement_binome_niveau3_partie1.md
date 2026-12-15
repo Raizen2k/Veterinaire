@@ -136,12 +136,12 @@ Cette règle permet de s'assurer que chaque utilisateur possède une adresse e-m
 
 | Test | Résultat attendu | Résultat constaté |
 |---|---|---|
-| Jeton de réinitialisation expiré | Refusé avec un message clair | … |
-| Jeton de réinitialisation déjà utilisé | Refusé | … |
-| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | … |
-| Plusieurs demandes rapprochées | Limite appliquée | … |
-| Accès au journal avec un compte non administrateur | Refus (403) | … |
-| Changement de statut non autorisé par un utilisateur | Refus | … |
+| Jeton de réinitialisation expiré | Refusé avec un message clair | Réussi : le lien expiré est refusé |
+| Jeton de réinitialisation déjà utilisé | Refusé | Refuse |
+| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | Même message que pour une adresse connue |
+| Plusieurs demandes rapprochées | Limite appliquée | Limite applique |
+| Accès au journal avec un compte non administrateur | Refus (403) | Refus(403) avec page |
+| Changement de statut non autorisé par un utilisateur | Refus | Refus |
 
 **Autres tests réalisés :** …
 
@@ -149,10 +149,10 @@ Cette règle permet de s'assurer que chaque utilisateur possède une adresse e-m
 
 ## Étape 6 : Jalon de la partie 1
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
+- [x] `schema.sql` et `seed.sql` à jour
+- [x] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
 
 **Adresse du dernier commit : …**
 
