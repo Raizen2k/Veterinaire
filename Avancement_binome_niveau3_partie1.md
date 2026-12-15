@@ -161,11 +161,12 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Factures | ChatGPT | Historique des statuts | Code et PHPStan | Transaction, modèle, affichage |
+| Factures | ChatGPT | Corriger les lignes facultatives | Formulaire vérifié | Retrait de `required` |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+Le diagnostic initial du bouton produit était incomplet ; vérification des vues et routes nécessaire.
 
 ---
 
