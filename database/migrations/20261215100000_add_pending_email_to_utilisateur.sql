@@ -1,0 +1,2 @@
+ALTER TABLE utilisateur
+ADD COLUMN pending_email TEXT DEFAULT NULL;

@@ -15,39 +15,46 @@ class EmailVerificationToken
         $this->db = $db;
     }
 
-    public function creer(int $utilisateurId, string $tokenHash, string $expiration): void
-    {
+    public function creer(
+        int $utilisateurId,
+        string $tokenHash,
+        string $expiration,
+        string $purpose = 'registration'
+    ): void {
         $sql = "
-            INSERT INTO email_verification_tokens (
-                utilisateur_id,
-                token_hash,
-                expires_at
-            )
-            VALUES (
-                :utilisateur_id,
-                :token_hash,
-                :expires_at
-            )
-        ";
+        INSERT INTO email_verification_tokens (
+            utilisateur_id,
+            token_hash,
+            expires_at,
+            purpose
+        )
+        VALUES (
+            :utilisateur_id,
+            :token_hash,
+            :expires_at,
+            :purpose
+        )
+    ";
 
         $stmt = $this->db->prepare($sql);
         $stmt->execute([
             'utilisateur_id' => $utilisateurId,
             'token_hash' => $tokenHash,
-            'expires_at' => $expiration
+            'expires_at' => $expiration,
+            'purpose' => $purpose
         ]);
     }
 
     public function trouverValide(string $tokenHash): ?array
     {
         $sql = "
-            SELECT id, utilisateur_id
-            FROM email_verification_tokens
-            WHERE token_hash = :token_hash
-              AND used_at IS NULL
-              AND expires_at > CURRENT_TIMESTAMP
-            LIMIT 1
-        ";
+        SELECT id, utilisateur_id, purpose
+        FROM email_verification_tokens
+        WHERE token_hash = :token_hash
+          AND used_at IS NULL
+          AND expires_at > CURRENT_TIMESTAMP
+        LIMIT 1
+    ";
 
         $stmt = $this->db->prepare($sql);
         $stmt->execute(['token_hash' => $tokenHash]);
@@ -69,6 +76,23 @@ class EmailVerificationToken
         $stmt = $this->db->prepare($sql);
         $stmt->execute(['id' => $id]);
     }
+
+    public function invaliderAnciensTokens(int $utilisateurId, string $purpose): void
+{
+    $sql = "
+        UPDATE email_verification_tokens
+        SET used_at = CURRENT_TIMESTAMP
+        WHERE utilisateur_id = :utilisateur_id
+          AND purpose = :purpose
+          AND used_at IS NULL
+    ";
+
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([
+        'utilisateur_id' => $utilisateurId,
+        'purpose' => $purpose
+    ]);
+}
 
     public function nettoyerAnciennesDemandes(): void
     {

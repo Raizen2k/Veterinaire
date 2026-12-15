@@ -8,24 +8,36 @@ use App\Model\Utilisateur;
 use flight\database\SimplePdo;
 use flight\Engine;
 use flight\Session;
+use App\Model\EmailVerificationToken;
+use App\Utils\Config;
 
 class ProfilController
 {
     private Engine $app;
     private SimplePdo $db;
     private Session $session;
+    private EmailVerificationToken $emailVerificationTokenModel;
+    private Config $config;
 
-    public function __construct(Engine $app, SimplePdo $db, Session $session)
-    {
+    public function __construct(
+        Engine $app,
+        SimplePdo $db,
+        Session $session,
+        EmailVerificationToken $emailVerificationTokenModel,
+        Config $config
+    ) {
         $this->app = $app;
         $this->db = $db;
         $this->session = $session;
+        $this->emailVerificationTokenModel = $emailVerificationTokenModel;
+        $this->config = $config;
     }
 
     public function index(): void
     {
         $this->afficherProfil([], []);
     }
+
 
     public function modifier(): void
     {
@@ -35,10 +47,11 @@ class ProfilController
         }
 
         $data = $this->app->request()->data->getData();
+
         $old = [
             'nom_utilisateur' => trim((string) ($data['nom_utilisateur'] ?? '')),
-            'courriel' => trim((string) ($data['courriel'] ?? '')),
         ];
+
         $errors = [];
 
         if ($old['nom_utilisateur'] === '') {
@@ -49,14 +62,6 @@ class ProfilController
             $errors['nom_utilisateur'] = 'Utilisez uniquement des lettres, chiffres, points, tirets et underscores.';
         }
 
-        if ($old['courriel'] === '') {
-            $errors['courriel'] = 'L’adresse e-mail est obligatoire.';
-        } elseif (mb_strlen($old['courriel']) > 180) {
-            $errors['courriel'] = 'L’adresse e-mail ne doit pas dépasser 180 caractères.';
-        } elseif (!filter_var($old['courriel'], FILTER_VALIDATE_EMAIL)) {
-            $errors['courriel'] = 'L’adresse e-mail n’est pas valide.';
-        }
-
         if ($errors !== []) {
             $this->app->response()->status(422);
             $this->afficherProfil($errors, [], $old);
@@ -64,14 +69,12 @@ class ProfilController
         }
 
         $userId = $this->utilisateurId();
-        if (!(new Utilisateur($this->db))->updateProfile(
-            $userId,
-            $old['nom_utilisateur'],
-            $old['courriel']
-        )) {
+        $model = new Utilisateur($this->db);
+
+        if (!$model->updateUsername($userId, $old['nom_utilisateur'])) {
             $this->app->response()->status(409);
             $this->afficherProfil(
-                ['courriel' => 'Ce nom d’utilisateur ou cette adresse e-mail est déjà utilisé.'],
+                ['nom_utilisateur' => 'Ce nom d’utilisateur est déjà utilisé.'],
                 [],
                 $old
             );
@@ -79,9 +82,11 @@ class ProfilController
         }
 
         $this->session->set('user_nom_utilisateur', $old['nom_utilisateur']);
-        $this->flash('success', 'Vos informations de profil ont été mises à jour.');
+
+        $this->flash('success', 'Votre nom d’utilisateur a été mis à jour.');
         $this->app->redirect('/profil');
     }
+
 
     public function changerMotDePasse(): void
     {
@@ -134,6 +139,92 @@ class ProfilController
         $this->flash('success', 'Votre mot de passe a été modifié.');
         $this->app->redirect('/profil');
     }
+
+
+    public function changerEmail(): void
+    {
+        if (!$this->csrfValide()) {
+            $this->app->halt(403, 'Jeton CSRF invalide.');
+            return;
+        }
+
+        $data = $this->app->request()->data->getData();
+        $nouvelEmail = mb_strtolower(trim((string) ($data['nouvel_email'] ?? '')));
+
+        if (
+            $nouvelEmail === ''
+            || mb_strlen($nouvelEmail) > 180
+            || !filter_var($nouvelEmail, FILTER_VALIDATE_EMAIL)
+        ) {
+            $this->flash('error', 'Veuillez saisir une adresse e-mail valide.');
+            $this->app->redirect('/profil');
+            return;
+        }
+
+        $userId = $this->utilisateurId();
+        $utilisateurModel = new Utilisateur($this->db);
+        $utilisateur = $utilisateurModel->findById($userId);
+
+        if ($utilisateur === null) {
+            $this->app->halt(404, 'Utilisateur introuvable.');
+            return;
+        }
+
+        if ($nouvelEmail === mb_strtolower($utilisateur['courriel'])) {
+            $this->flash('error', 'Cette adresse est déjà votre adresse actuelle.');
+            $this->app->redirect('/profil');
+            return;
+        }
+
+        if ($utilisateurModel->courrielExistePourAutreUtilisateur($nouvelEmail, $userId)) {
+            $this->flash('error', 'Cette adresse e-mail est déjà utilisée.');
+            $this->app->redirect('/profil');
+            return;
+        }
+
+        $emailHash = hash('sha256', $nouvelEmail);
+
+        $this->emailVerificationTokenModel->nettoyerAnciennesDemandes();
+
+        if ($this->emailVerificationTokenModel->compterDemandes($emailHash) >= 3) {
+            $this->flash('error', 'Trop de demandes. Réessayez dans 15 minutes.');
+            $this->app->redirect('/profil');
+            return;
+        }
+
+        $token = bin2hex(random_bytes(32));
+        $tokenHash = hash('sha256', $token);
+        $expiration = date('Y-m-d H:i:s', time() + 1800);
+
+        $this->emailVerificationTokenModel->invaliderAnciensTokens($userId, 'change');
+
+        if (!$utilisateurModel->definirEmailEnAttente($userId, $nouvelEmail)) {
+            $this->flash('error', 'Impossible d’enregistrer cette demande.');
+            $this->app->redirect('/profil');
+            return;
+        }
+
+        $this->emailVerificationTokenModel->creer(
+            $userId,
+            $tokenHash,
+            $expiration,
+            'change'
+        );
+
+        $this->emailVerificationTokenModel->enregistrerDemande($emailHash);
+
+        $lien = $this->config->baseUrl() . 'verifier-email?token=' . urlencode($token);
+
+        error_log('Lien de changement d’adresse e-mail : ' . $lien);
+
+        $this->flash(
+            'success',
+            'Un lien de confirmation a été généré. Consultez la console du serveur pour le récupérer.'
+        );
+
+        $this->app->redirect('/profil');
+    }
+
 
     /**
      * @param array<string, string> $profileErrors

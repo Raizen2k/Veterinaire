@@ -78,14 +78,15 @@ Ces deux mécanismes renforcent la sécurité de la procédure de récupération
 | Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | 14/12/2026 | ETU 1 |
 | Lien de vérification envoyé à l'inscription | [x] | 15/12/2026 | ETU 1 |
 | Renvoi possible du lien | [x] | 15/12/2026 | ETU 1 |
-| Accès limité tant que l'adresse n'est pas vérifiée | [ ] | … | … |
-| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [ ] | … | … |
-| Ancienne adresse conservée jusqu'à la confirmation | [ ] | … | … |
+| Accès limité tant que l'adresse n'est pas vérifiée | [x] | 15/12/2026 | ETU 1 |
+| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [x] | 15/12/2026 | ETU 1 |
+| Ancienne adresse conservée jusqu'à la confirmation | [x] | 15/12/2026 | ETU 1 |
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
 
-…
+L'accès aux fonctionnalités principales de la clinique est bloqué tant que l'adresse e-mail de l'utilisateur n'est pas vérifiée, quel que soit son rôle (administrateur, vétérinaire ou accueil). L'utilisateur peut toutefois se connecter, consulter la page de vérification, demander le renvoi du lien de confirmation et se déconnecter.
 
+Cette règle permet de s'assurer que chaque utilisateur possède une adresse e-mail valide et qu'il y a effectivement accès, afin de renforcer la sécurité du système et de limiter les comptes non vérifiés.
 ---
 
 ## Étape 3 : Journal des actions sensibles

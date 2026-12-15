@@ -120,6 +120,7 @@ $router->group('', function (Router $router) use ($config, $app, $session) {
             $router->get('', [ProfilController::class, 'index']);
             $router->post('/modifier', [ProfilController::class, 'modifier']);
             $router->post('/mot-de-passe', [ProfilController::class, 'changerMotDePasse']);
+            $router->post('/changer-email', [ProfilController::class, 'changerEmail']);
         }, [AuthMiddleware::class]);
     }
 

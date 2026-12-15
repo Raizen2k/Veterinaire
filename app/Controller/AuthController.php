@@ -284,6 +284,7 @@ class AuthController
         return is_string($submitted) && is_string($token) && hash_equals($token, $submitted);
     }
 
+
     public function verifierEmail(): void
     {
         $query = $this->app->request()->query->getData();
@@ -303,20 +304,35 @@ class AuthController
             return;
         }
 
-        $this->utilisateurModel->marquerEmailCommeVerifie(
-            (int) $tokenEnregistre['utilisateur_id']
-        );
+        $utilisateurId = (int) $tokenEnregistre['utilisateur_id'];
+        $purpose = $tokenEnregistre['purpose'];
+
+        if ($purpose === 'change') {
+
+            if (!$this->utilisateurModel->confirmerNouvelEmail($utilisateurId)) {
+                $this->app->halt(400, 'Impossible de confirmer cette nouvelle adresse e-mail.');
+                return;
+            }
+
+            $message = 'Votre nouvelle adresse e-mail a été confirmée avec succès.';
+        } elseif ($purpose === 'registration') {
+            $this->utilisateurModel->marquerEmailCommeVerifie($utilisateurId);
+
+            $message = 'Votre adresse e-mail a été vérifiée avec succès.';
+        } else {
+            $this->app->halt(400, 'Type de vérification invalide.');
+            return;
+        }
 
         $this->emailVerificationTokenModel->marquerCommeUtilise(
             (int) $tokenEnregistre['id']
         );
 
-        $this->flash('success', 'Votre adresse e-mail a été vérifiée avec succès.');
+        $this->flash('success', $message);
 
-        $this->app->redirect('/login');
-
-        // La confirmation de l'adresse sera ajoutée à l'étape suivante.
+        $this->app->redirect($purpose === 'change' ? '/profil' : '/login');
     }
+
     public function afficherFormulaireReinitialisation(): void
     {
         $this->app->render('auth/demander-reinitialisation', [

@@ -210,10 +210,11 @@ class Utilisateur
     public function findById(int $id): ?array
     {
         $sql = "
-        SELECT
+       SELECT
     u.id,
     u.nom_utilisateur,
     u.courriel,
+    u.pending_email,
     u.email_verified_at,
     u.role_id,
     r.nom AS role
@@ -260,6 +261,86 @@ class Utilisateur
             'id' => $id,
         ]);
     }
+    public function updateUsername(int $id, string $nomUtilisateur): bool
+    {
+        $sql = "
+        UPDATE utilisateur
+        SET nom_utilisateur = :nom_utilisateur
+        WHERE id = :id
+          AND NOT EXISTS (
+              SELECT 1
+              FROM utilisateur
+              WHERE nom_utilisateur = :nom_utilisateur
+                AND id != :id
+          )
+    ";
+
+        $stmt = $this->db->prepare($sql);
+
+        return $stmt->execute([
+            'nom_utilisateur' => $nomUtilisateur,
+            'id' => $id
+        ]);
+    }
+
+    public function courrielExistePourAutreUtilisateur(
+        string $courriel,
+        int $utilisateurId
+    ): bool {
+        $sql = "
+        SELECT 1
+        FROM utilisateur
+        WHERE courriel = :courriel
+          AND id != :id
+        LIMIT 1
+    ";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([
+            'courriel' => $courriel,
+            'id' => $utilisateurId
+        ]);
+
+        return $stmt->fetchColumn() !== false;
+    }
+    public function definirEmailEnAttente(int $id, string $nouvelEmail): bool
+    {
+        $stmt = $this->db->prepare(
+            'UPDATE utilisateur
+         SET pending_email = :email
+         WHERE id = :id'
+        );
+
+        return $stmt->execute([
+            'email' => $nouvelEmail,
+            'id' => $id,
+        ]);
+    }
+
+
+    public function confirmerNouvelEmail(int $id): bool
+    {
+        $sql = "
+        UPDATE utilisateur
+        SET courriel = pending_email,
+            pending_email = NULL,
+            email_verified_at = CURRENT_TIMESTAMP
+        WHERE id = :id
+          AND pending_email IS NOT NULL
+          AND NOT EXISTS (
+              SELECT 1
+              FROM utilisateur AS autre
+              WHERE autre.courriel = utilisateur.pending_email
+                AND autre.id != utilisateur.id
+          )
+    ";
+
+        $stmt = $this->db->prepare($sql);
+
+        return $stmt->execute(['id' => $id])
+            && $stmt->rowCount() === 1;
+    }
+
 
     public function findPasswordHashById(int $id): ?string
     {
