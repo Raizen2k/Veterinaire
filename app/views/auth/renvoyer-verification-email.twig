@@ -1,0 +1,52 @@
+
+{% extends 'layout.twig' %}
+
+{% block title %}Renvoyer le lien de vérification{% endblock %}
+
+{% block body %}
+<div class="auth-page">
+    <div class="auth-card">
+        <h1>Vérification de l'adresse e-mail</h1>
+
+        <p>
+            Saisissez votre adresse e-mail pour recevoir un nouveau
+            lien de vérification.
+        </p>
+
+        {% if message is defined %}
+            <div class="alert alert-info">
+                {{ message }}
+            </div>
+        {% endif %}
+
+        <form method="POST" action="{{ base_url }}renvoyer-verification-email">
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token }}"
+            >
+
+            <div class="form-group">
+                <label for="courriel">Adresse e-mail</label>
+                <input
+                    type="email"
+                    id="courriel"
+                    name="courriel"
+                    required
+                    maxlength="180"
+                    autocomplete="email"
+                    placeholder="exemple@email.com"
+                >
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Renvoyer le lien
+            </button>
+        </form>
+
+        <a href="{{ base_url }}login" class="auth-forgot-link">
+            Retour à la connexion
+        </a>
+    </div>
+</div>
+{% endblock %}

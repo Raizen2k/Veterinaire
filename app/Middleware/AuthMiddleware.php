@@ -7,6 +7,7 @@ namespace App\Middleware;
 use App\Security\InternalRedirect;
 use flight\Engine;
 use flight\Session;
+use App\Model\Utilisateur;
 
 class AuthMiddleware
 {

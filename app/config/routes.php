@@ -32,6 +32,7 @@ $router->group('', function (Router $router) use ($config, $app, $session) {
     $router->post('/reinitialiser-mot-de-passe', [AuthController::class, 'reinitialiserMotDePasse']);
     $router->get('/verifier-email', [AuthController::class, 'verifierEmail']);
     $router->post('/renvoyer-verification-email', [AuthController::class, 'renvoyerVerificationEmail']);
+    $router->get('/renvoyer-verification-email', [AuthController::class, 'afficherFormulaireRenvoiVerification']);
 
     // Authentification
     $router->get('/login', [AuthController::class, 'afficherFormulaire']);

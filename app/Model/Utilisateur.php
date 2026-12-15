@@ -211,11 +211,12 @@ class Utilisateur
     {
         $sql = "
         SELECT
-            u.id,
-            u.nom_utilisateur,
-            u.courriel,
-            u.role_id,
-            r.nom AS role
+    u.id,
+    u.nom_utilisateur,
+    u.courriel,
+    u.email_verified_at,
+    u.role_id,
+    r.nom AS role
         FROM utilisateur u
         LEFT JOIN role r ON r.id = u.role_id
         WHERE u.id = :id
@@ -283,7 +284,7 @@ class Utilisateur
     public function findByCourriel(string $courriel): ?array
     {
         $sql = "
-        SELECT id, courriel
+        SELECT id, courriel, email_verified_at
         FROM utilisateur
         WHERE courriel = :courriel
         LIMIT 1
@@ -313,16 +314,16 @@ class Utilisateur
     }
 
     public function marquerEmailCommeVerifie(int $id): void
-{
-    $sql = "
+    {
+        $sql = "
         UPDATE utilisateur
         SET email_verified_at = CURRENT_TIMESTAMP
         WHERE id = :id
           AND email_verified_at IS NULL
     ";
 
-    $stmt = $this->db->prepare($sql);
-    $stmt->execute(['id' => $id]);
-}
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute(['id' => $id]);
+    }
 
 }

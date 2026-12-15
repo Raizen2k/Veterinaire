@@ -481,4 +481,58 @@ class AuthController
             'csrf_token' => $this->csrfToken()
         ]);
     }
+
+    public function renvoyerVerificationEmail(): void
+    {
+        $request = $this->app->request();
+
+        if (!$this->validCsrfToken($request->data['csrf_token'] ?? null)) {
+            $this->app->halt(403, 'Jeton CSRF invalide.');
+            return;
+        }
+
+        $courriel = strtolower(trim((string) ($request->data['courriel'] ?? '')));
+
+        $message = 'Si cette adresse correspond à un compte non vérifié, un nouveau lien sera généré.';
+
+        if (filter_var($courriel, FILTER_VALIDATE_EMAIL) && strlen($courriel) <= 180) {
+            $emailHash = hash('sha256', $courriel);
+
+            $this->emailVerificationTokenModel->nettoyerAnciennesDemandes();
+
+            if ($this->emailVerificationTokenModel->compterDemandes($emailHash) < 3) {
+                $this->emailVerificationTokenModel->enregistrerDemande($emailHash);
+
+                $utilisateur = $this->utilisateurModel->findByCourriel($courriel);
+
+                if ($utilisateur !== null && $utilisateur['email_verified_at'] === null) {
+                    $token = bin2hex(random_bytes(32));
+                    $tokenHash = hash('sha256', $token);
+                    $expiration = date('Y-m-d H:i:s', time() + 1800);
+
+                    $this->emailVerificationTokenModel->creer(
+                        (int) $utilisateur['id'],
+                        $tokenHash,
+                        $expiration
+                    );
+
+                    $lien = $this->config->baseUrl()
+                        . 'verifier-email?token=' . urlencode($token);
+
+                    error_log('Lien de vérification e-mail : ' . $lien);
+                }
+            }
+        }
+
+        $this->app->render('auth/renvoyer-verification-email', [
+            'message' => $message,
+            'csrf_token' => $this->csrfToken()
+        ]);
+    }
+    public function afficherFormulaireRenvoiVerification(): void
+    {
+        $this->app->render('auth/renvoyer-verification-email', [
+            'csrf_token' => $this->csrfToken()
+        ]);
+    }
 }
