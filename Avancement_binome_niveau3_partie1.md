@@ -176,7 +176,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| 15-12-2026 | … | … | … | … |
+| 15-12-2026 | 1h15 | Etape 3 et 4  | attente de binome 1 | sur la facture (remplca commande dans le projet) |
 
 ---
 
