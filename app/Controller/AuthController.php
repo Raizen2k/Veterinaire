@@ -535,4 +535,10 @@ class AuthController
             'csrf_token' => $this->csrfToken()
         ]);
     }
+    public function afficherVerificationRequise(): void
+    {
+        $this->app->render('auth/verification-email-requise', [
+            'csrf_token' => $this->csrfToken()
+        ]);
+    }
 }

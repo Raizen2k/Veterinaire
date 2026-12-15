@@ -88,15 +88,15 @@ $twig = new Environment($loader, [
 ]);
 
 // Diagnostic : chemins des templates.
-error_log(
-    'LOGIN TEMPLATE : '
-    . $twig->getLoader()->getSourceContext('auth/login.twig')->getPath()
-);
+// error_log(
+//     'LOGIN TEMPLATE : '
+//     . $twig->getLoader()->getSourceContext('auth/login.twig')->getPath()
+// );
 
-error_log(
-    'VERIFICATION TEMPLATE : '
-    . $twig->getLoader()->getSourceContext('auth/renvoyer-verification-email.twig')->getPath()
-);
+// error_log(
+//     'VERIFICATION TEMPLATE : '
+//     . $twig->getLoader()->getSourceContext('auth/renvoyer-verification-email.twig')->getPath()
+// );
 
 $twig->addGlobal('csp_nonce', $nonce);
 $twig->addGlobal('app_env', $config->env());
@@ -169,24 +169,24 @@ $app->map('render', function (string $template, array $data = []) use ($app, $tw
         $session->delete('global_flash');
     }
 
-    // LOG 1 : template demandé.
-    error_log('TEMPLATE TWIG : ' . $template);
+    // // LOG 1 : template demandé.
+    // error_log('TEMPLATE TWIG : ' . $template);
 
     // LOG 2 : vérifier le contenu source du template.
     $sourceContext = $twig->getLoader()->getSourceContext($template);
     $sourceCode = $sourceContext->getCode();
 
-    error_log('FICHIER SOURCE : ' . $sourceContext->getPath());
+    // error_log('FICHIER SOURCE : ' . $sourceContext->getPath());
 
-    error_log(
-        'BLOC BODY PRESENT : '
-        . (preg_match('/\{%\s*block\s+body\s*%\}/', $sourceCode) ? 'OUI' : 'NON')
-    );
+    // error_log(
+    //     'BLOC BODY PRESENT : '
+    //     . (preg_match('/\{%\s*block\s+body\s*%\}/', $sourceCode) ? 'OUI' : 'NON')
+    // );
 
     // LOG 3 : vérifier le rendu Twig.
     $contenu = $twig->render($template, $data);
 
-    error_log('CONTENU TWIG : ' . $contenu);
+    // error_log('CONTENU TWIG : ' . $contenu);
 
     // Envoyer le HTML à Flight.
     $app->response()->write($contenu);

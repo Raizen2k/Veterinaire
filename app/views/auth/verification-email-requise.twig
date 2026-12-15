@@ -1,0 +1,33 @@
+ 
+{% extends 'layout.twig' %}
+
+{% block title %}Vérification de votre adresse e-mail{% endblock %}
+
+{% block body %}
+<div class="auth-page">
+    <div class="auth-card">
+        <h1>Vérification de votre adresse e-mail</h1>
+
+        <p>
+            Votre adresse e-mail n'est pas encore vérifiée.
+            Vous devez la confirmer avant de pouvoir accéder aux fonctionnalités
+            de la clinique vétérinaire.
+        </p>
+
+        <p>
+            Consultez votre boîte mail ou demandez un nouveau lien de vérification.
+        </p>
+
+        <a href="{{ base_url }}renvoyer-verification-email" class="btn btn-primary">
+            Renvoyer le lien de vérification
+        </a>
+
+        <form method="POST" action="{{ base_url }}logout">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="auth-forgot-link">
+                Se déconnecter
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
