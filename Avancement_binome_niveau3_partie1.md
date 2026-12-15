@@ -155,7 +155,7 @@ Cette règle permet de s'assurer que chaque utilisateur possède une adresse e-m
 - [x] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
 
 **Adresse du dernier commit : …**
-
+a81b0388f78953c511a8eeace945a8b768dfc598
 ---
 
 ## Usage de l'IA
