@@ -87,7 +87,7 @@ CREATE INDEX IF NOT EXISTS idx_produit_deleted_at ON produit(deleted_at);
 
 CREATE TABLE audit_log (
     id SERIAL PRIMARY KEY AUTOINCREMENT,
-    user_id INT NULL,
+    utilisateur_id INT NULL,
     action VARCHAR(255) NOT NULL,
     cible_type VARCHAR(255) NULL,
     cible_id INT NOT NULL,
@@ -99,3 +99,17 @@ CREATE TABLE audit_log (
 CREATE INDEX IF NOT EXISTS idx_audit_log_cree_le ON audit_log(cree_le);
 CREATE INDEX IF NOT EXISTS idx_audit_log_action ON audit_log(action);
 CREATE INDEX IF NOT EXISTS idx_audit_log_utilisateur ON audit_log(user_id);
+
+CREATE TABLE IF NOT EXISTS historique_statut_facture (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    facture_id INTEGER NOT NULL,
+    ancien_statut TEXT NOT NULL,
+    nouveau_statut TEXT NOT NULL,
+    utilisateur_id INTEGER NULL,
+    cree_le TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (facture_id) REFERENCES facture(id) ON DELETE CASCADE,
+    FOREIGN KEY (utilisateur_id) REFERENCES utilisateur(id) ON DELETE SET NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_hist_statut_facture
+    ON historique_statut_facture(facture_id, cree_le);

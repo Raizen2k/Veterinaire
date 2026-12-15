@@ -50,6 +50,41 @@
         </dl>
     </section>
 
+    <section class="card" aria-labelledby="facture-historique-title">
+        <div class="card__header">
+            <div>
+                <span class="eyebrow">Suivi</span>
+                <h2 id="facture-historique-title">Historique des statuts</h2>
+            </div>
+        </div>
+        {% if historique_statuts is empty %}
+            <div class="empty-state" role="status"><h3>Aucun changement enregistré</h3><p>L’historique apparaîtra ici lors des prochains changements de statut.</p></div>
+        {% else %}
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Date</th>
+                            <th scope="col">Ancien statut</th>
+                            <th scope="col">Nouveau statut</th>
+                            <th scope="col">Par</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for entree in historique_statuts %}
+                            <tr>
+                                <td>{{ entree.cree_le|date('d/m/Y H:i') }}</td>
+                                <td>{% include 'factures/_statut.twig' with {statut: entree.ancien_statut} %}</td>
+                                <td>{% include 'factures/_statut.twig' with {statut: entree.nouveau_statut} %}</td>
+                                <td>{{ entree.nom_utilisateur|default('Utilisateur supprimé') }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </section>
+
     <section class="card" aria-labelledby="facture-lignes-title">
         <div class="card__header">
             <div>
