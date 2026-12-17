@@ -176,7 +176,7 @@ Dans notre application, le bouton « Réessayer » n'est activé qu'après le r�
 - [x] Consulter le journal en tant qu'administrateur et y retrouver les actions précédentes
 - [x] Simuler une perte de connexion pendant un envoi de formulaire
 
-**Adresse du dernier commit : `6e9d186e1d6a176a5c076de6a6d47c57023b8550`**
+**Adresse du dernier commit : `dcace5bc6bd2ca61d3c18e62aa8235c10e184d30`**
 
 ---
 
