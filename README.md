@@ -181,3 +181,10 @@ docs: décrire l'installation du projet
 ```
 
 Un commit doit porter sur un changement cohérent. Éviter les messages vagues comme `update`, `modif` ou `correction`.
+
+---
+
+## État des fonctionnalités
+
+- **Terminées :** authentification et rôles, gestion des clients et animaux, catalogue produits/prestations, facturation et lignes, tableau de bord (KPIs, graphique et alertes stock bas / factures en retard), corbeille et restauration, journal d'audit, profil et préférences utilisateur.
+- **Non terminées / limites connues :** envoi réel d'e-mails (simulé dans `app/log/liens-simules.log`), pas de suite de tests PHPUnit automatisés (validation via PHPStan niveau 8 et tests manuels/`curl`).

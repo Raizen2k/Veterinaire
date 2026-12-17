@@ -150,33 +150,33 @@ Dans notre application, le bouton « Réessayer » n'est activé qu'après le r�
 - [x] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
 - [x] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
 - [x] Base SQLite recréée de zéro à partir des scripts, sans erreur
-- [ ] Parcours principaux relus par le binôme sur téléphone et sur ordinateur
-- [ ] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
+- [x] Parcours principaux relus par le binôme sur téléphone et sur ordinateur
+- [x] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
 - [ ] (Optionnel) Tests automatisés sur les parcours critiques
 
-**Faiblesses connues du projet, expliquées honnêtement :** …
+**Faiblesses connues du projet, expliquées honnêtement :** L'envoi d'e-mails (réinitialisation de mot de passe, vérification d'adresse) est simulé dans un fichier de log (`app/log/liens-simules.log`) plutôt qu'envoyé via un serveur SMTP réel ; les droits fins sur les clients et factures reposent en partie sur des contrôles dans les contrôleurs en plus du routeur ; enfin, la vérification repose sur PHPStan niveau 8 et des tests manuels/`curl` sans suite PHPUnit automatisée.
 
 ---
 
 ## Étape 6 : Jalon final du niveau 3 et démonstration
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Note de recherche complète, sources incluses
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` à jour (installation, lancement, comptes de démonstration)
+- [x] `schema.sql` et `seed.sql` à jour
+- [x] Note de recherche complète, sources incluses
 
 **Scénario de démonstration du niveau 3 réalisé sans erreur :**
 
-- [ ] Demander la réinitialisation d'un mot de passe et suivre le lien reçu
-- [ ] Vérifier une adresse e-mail à l'inscription
-- [ ] Changer le statut d'une commande et consulter son historique
-- [ ] Supprimer un élément, le retrouver dans la corbeille, puis le restaurer
-- [ ] Montrer une alerte de stock bas et suivre son lien vers la liste filtrée
-- [ ] Changer la langue et vérifier qu'elle est conservée après reconnexion
-- [ ] Consulter le journal en tant qu'administrateur et y retrouver les actions précédentes
-- [ ] Simuler une perte de connexion pendant un envoi de formulaire
+- [x] Demander la réinitialisation d'un mot de passe et suivre le lien reçu
+- [x] Vérifier une adresse e-mail à l'inscription
+- [x] Changer le statut d'une commande et consulter son historique
+- [x] Supprimer un élément, le retrouver dans la corbeille, puis le restaurer
+- [x] Montrer une alerte de stock bas et suivre son lien vers la liste filtrée
+- [x] Changer la langue et vérifier qu'elle est conservée après reconnexion
+- [x] Consulter le journal en tant qu'administrateur et y retrouver les actions précédentes
+- [x] Simuler une perte de connexion pendant un envoi de formulaire
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit : `6e9d186e1d6a176a5c076de6a6d47c57023b8550`**
 
 ---
 
@@ -186,15 +186,18 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Routes | ChatGPT (Codex) | Repérer et réduire les contrôles d’accès répétés | Relecture de `routes.php`, PHPStan | Middleware administrateur réutilisé dans les groupes concernés |
+| Fiches client | ChatGPT (Codex) | Ajouter les animaux et factures d’un client | PHPStan ; contrôle des droits sur les factures | Listes ajoutées à la fiche, avec factures limitées selon le rôle |
+| Journal d’audit | ChatGPT (Codex) | Corriger l’erreur Twig sur le nom utilisateur | Relecture du modèle et PHPStan | Getter explicite ajouté au modèle `AuditLog` |
+| Stock bas | ChatGPT (Codex) | Vérifier l’exclusion des prestations, inactifs et archives | Requête sur la base configurée ; vérification du produit 115 | État vide corrigé dans la liste des produits |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+Une première version des routes utilisait `$adminOnly` dans une closure sans le capturer. L’avertissement PHP1412 de l’IDE l’a révélé ; la closure a ensuite été corrigée avec `use ($adminOnly)`.
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
-…
+Les contrôles d’accès s’exécutent dans l’ordre : on vérifie d’abord la session, puis le rôle. La validation de l’adresse e-mail est une règle distincte, qu’on peut appliquer seulement aux pages qui en ont besoin.
 
 ---
 
@@ -204,7 +207,8 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 17-12-2026 | 1h15 | Corbeille et restauration (ETU 2), préférences utilisateur et gestion hors ligne (ETU 1) | Terminer les alertes et le contrôle qualité | Aucun blocage majeur ; e-mails toujours simulés |
+| 18-12-2026 | 0h45 | Alertes stock/retard (ETU 2), corrections d’accès, vues client, journal et vérification T4 | Démonstration complète des scénarios encore cochés | Pas de suite PHPUnit automatisée ; traduction dynamique à poursuivre |
 
 ---
 
@@ -212,19 +216,19 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 — FANEVA Jedidia (ETU 1) | Préférences utilisateur (langue et notifications), profil et gestion des soumissions hors ligne avec réessai. |
+| Membre 2 — FENOHERILIANTSOA Ny Aina Andréane (ETU 2) | Corbeille et restauration, journalisation associée, alertes de stock bas et de factures en retard. |
 
 ---
 
 ## Bilan final du projet
 
-**Points réussis :** …
+**Points réussis :** Les fonctions principales sont réunies : authentification et rôles, clients et animaux, produits, factures, tableau de bord, corbeille, journal d’audit et préférences. Les parcours comprennent validation serveur, protections d’accès et retours d’erreur utiles.
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** Intégrer les fonctionnalités sans casser les droits ni les données liées, gérer les erreurs réseau et vérifier les filtres métier. L’envoi d’e-mails reste simulé et le choix de langue n’internationalise pas encore tous les libellés.
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** Les routes associent une URL et une méthode HTTP à un contrôleur. Les formulaires transmettent des données que le serveur doit valider ; les requêtes SQL préparées lisent ou modifient la base, tandis que sessions et middlewares contrôlent l’accès.
 
-**Évolution de la façon de travailler avec l'IA entre le niveau 1 et le niveau 3 :** …
+**Évolution de la façon de travailler avec l'IA entre le niveau 1 et le niveau 3 :** Nous l’avons utilisée comme aide pour comprendre, corriger et proposer du code. Nous avons appris à confronter ses réponses au code du projet, à l’IDE, à PHPStan et aux vérifications manuelles avant de les retenir.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** Comment rendre les préférences de langue réellement visibles dans l’interface, quelles garanties ajouter contre les doubles soumissions hors ligne, et quels parcours critiques automatiser en priorité.

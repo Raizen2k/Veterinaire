@@ -243,7 +243,7 @@ class ProfilController
         return;
     }
 
-    $langue = (string) $this->app->request()->data->langue;
+    $langue = (string) ($this->app->request()->data['langue'] ?? '');
     $notificationsActivees = isset(
         $this->app->request()->data->notifications_activees
     );
