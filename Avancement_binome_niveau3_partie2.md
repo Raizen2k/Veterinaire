@@ -67,21 +67,26 @@ Non, pas dans cette version. Les données vétérinaires sont sensibles et une s
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Alerte de stock bas, avec un seuil défini | [ ] | … | … |
-| Alerte de commandes en retard | [ ] | … | … |
-| Alertes affichées avec un texte et une icône, pas la couleur seule | [ ] | … | … |
-| Lien de chaque alerte vers la liste filtrée correspondante | [ ] | … | … |
-| Calcul des alertes réalisé côté base de données | [ ] | … | … |
+| Alerte de stock bas, avec un seuil défini | [x] | 18-12-2026 | ETU 2 |
+| Alerte de commandes en retard | [x] | 18-12-2026 | ETU 2 |
+| Alertes affichées avec un texte et une icône, pas la couleur seule | [x] | 18-12-2026 | ETU 2 |
+| Lien de chaque alerte vers la liste filtrée correspondante | [x] | 18-12-2026 | ETU 2 |
+| Calcul des alertes réalisé côté base de données | [x] | 18-12-2026 | ETU 2 |
 
 **Définitions retenues :**
 
-- Seuil de stock bas (valeur fixe ou propre à chaque produit) : …
-- Critère d'une commande en retard : …
+- Seuil de stock bas (valeur fixe ou propre � chaque produit) : seuil fixe de 5 unit�s (quantite_stock <= 5) pour les produits physiques actifs non supprim�s (type = 'produit', actif = 1, deleted_at IS NULL) ; les prestations sont exclues.
+- Crit�re d'une commande en retard : facture non finalis�e (statut brouillon ou confirmee) dont la date de cr�ation d�passe 7 jours (date(date_creation) <= date('now', 'localtime', '-7 days')).
 
 **Requête SQL de l'alerte de stock bas (à coller) :**
 
 ```sql
-…
+SELECT COUNT(*) AS nb
+FROM produit
+WHERE deleted_at IS NULL
+  AND actif = 1
+  AND type = 'produit'
+  AND quantite_stock <= 5;
 ```
 
 ---

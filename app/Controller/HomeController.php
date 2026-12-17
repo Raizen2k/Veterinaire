@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Model\Facture;
+use App\Model\Produit;
 use App\Utils\Config;
 use flight\database\SimplePdo;
 use flight\Engine;
@@ -38,6 +39,8 @@ class HomeController
         $dateFin = date('Y-m-d');
         $dateDebut = date('Y-m-d', strtotime('-29 days'));
         $maxEvolution = 0.0;
+        $stockBas = 0;
+        $facturesEnRetard = 0;
 
         if ($userId !== null) {
             $query = $this->app->request()->query;
@@ -65,6 +68,8 @@ class HomeController
             $role = (string) ($this->session->get('user_role') ?? '');
             $creePar = $role === 'administrateur' ? null : (int) $userId;
             $stats = (new Facture($this->db))->getDashboardStats($dateDebut, $dateFin, $creePar);
+            $stockBas = (new Produit($this->db))->countProduitsStockBas();
+            $facturesEnRetard = (new Facture($this->db))->countFacturesEnRetard($creePar);
 
             foreach ($stats['evolution'] as $point) {
                 if ($point['total'] > $maxEvolution) {
@@ -82,6 +87,9 @@ class HomeController
             'dateDebut' => $dateDebut,
             'dateFin' => $dateFin,
             'maxEvolution' => $maxEvolution,
+            'stockBas' => $stockBas,
+            'facturesEnRetard' => $facturesEnRetard,
+            'seuilStockBas' => Produit::SEUIL_STOCK_BAS,
         ]);
     }
 }

@@ -21,6 +21,8 @@ use flight\ActiveRecord;
  */
 class Produit extends ActiveRecord
 {
+    public const SEUIL_STOCK_BAS = 5;
+
     /**
      * @param mixed $databaseConnection PDO or SimplePdo-compatible connection
      */
@@ -285,6 +287,9 @@ class Produit extends ActiveRecord
         $where = [];
         $params = [];
         $where[] = 'p.deleted_at IS NULL';
+        if (($filters['stock'] ?? null) === 'bas') {
+            $where[] = "p.actif = 1 AND p.type = 'produit' AND p.quantite_stock <= " . self::SEUIL_STOCK_BAS;
+        }
         $search = isset($filters['search']) ? trim((string) $filters['search']) : '';
 
         if ($search !== '') {
@@ -346,5 +351,19 @@ class Produit extends ActiveRecord
         $produit->deleted_at = null;
         $produit->save();
         return true;
+    }
+
+    public function countProduitsStockBas(): int
+    {
+        $sql = "SELECT COUNT(*) AS nb
+                FROM produit
+                WHERE deleted_at IS NULL
+                  AND actif = 1
+                  AND type = 'produit'
+                  AND quantite_stock <= :seuil";
+
+        $rows = $this->query($sql, ['seuil' => self::SEUIL_STOCK_BAS]);
+
+        return is_array($rows) && isset($rows[0]) ? (int) $rows[0]->nb : 0;
     }
 }

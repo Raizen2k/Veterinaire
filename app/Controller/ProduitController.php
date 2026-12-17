@@ -38,6 +38,7 @@ class ProduitController
         $dir = strtolower((string) ($query['dir'] ?? 'asc')) === 'desc' ? 'DESC' : 'ASC';
         $statutParam = (string) ($query['statut'] ?? '');
         $statut = in_array($statutParam, ['actif', 'inactif'], true) ? $statutParam : null;
+        $stock = (string) ($query['stock'] ?? '') === 'bas' ? 'bas' : null;
 
         $categorieId = filter_var(
             $query['categorie'] ?? null,
@@ -50,6 +51,7 @@ class ProduitController
             'search' => $search,
             'statut' => $statut,
             'categorie_id' => $categorieId,
+            'stock' => $stock,
             'sort' => $sort,
             'dir' => $dir,
         ];
@@ -71,6 +73,7 @@ class ProduitController
             'search' => $search,
             'statut' => $statut,
             'categorie' => $categorieId,
+            'stock' => $stock,
         ];
         $queryString = http_build_query(array_filter(
             $queryParams,
@@ -87,6 +90,7 @@ class ProduitController
             'search' => $search,
             'statut' => $statut,
             'categorieId' => $categorieId,
+            'stock' => $stock,
             'categories' => (new Categorie($this->db))->getAllCategories(),
             'sort' => $sort,
             'dir' => $dir,
@@ -95,6 +99,7 @@ class ProduitController
                 'search' => $search,
                 'statut' => $statut,
                 'categorie' => $categorieId,
+                'stock' => $stock,
                 'sort' => $sort,
                 'dir' => strtolower($dir),
                 'page' => $currentPage,
