@@ -82,6 +82,52 @@
         </form>
     </section>
 
+        {# Préférences personnelles #}
+    <section class="card" aria-labelledby="preferences-title">
+        <div class="card__header">
+            <div>
+                <h2 id="preferences-title">Préférences personnelles</h2>
+                <p class="muted">
+                    Personnalisez votre langue et vos notifications.
+                </p>
+            </div>
+        </div>
+
+        <form class="form-stack" method="post" action="{{ base_url }}profil/preferences">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token|e }}">
+
+            <div class="form-group">
+                <label for="langue">Langue de l'application</label>
+                <select id="langue" name="langue" required>
+                    <option value="fr" {% if preferences.langue == 'fr' %}selected{% endif %}>
+                        Français
+                    </option>
+                    <option value="en" {% if preferences.langue == 'en' %}selected{% endif %}>
+                        English
+                    </option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>
+                    <input
+                        type="checkbox"
+                        name="notifications_activees"
+                        value="1"
+                        {% if preferences.notifications_activees == 1 %}checked{% endif %}
+                    >
+                    Activer les notifications
+                </label>
+            </div>
+
+            <div class="form-actions">
+                <button class="btn btn--primary" type="submit">
+                    Enregistrer mes préférences
+                </button>
+            </div>
+        </form>
+    </section>
+
     {# Changement d'adresse e-mail #}
     <section class="card" aria-labelledby="email-change-title">
         <div class="card__header">
