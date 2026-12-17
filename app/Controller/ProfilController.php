@@ -11,6 +11,7 @@ use flight\Session;
 use App\Model\EmailVerificationToken;
 use App\Utils\Config;
 use App\Utils\MailSimulator;
+use App\Model\UserPreference;
 
 class ProfilController
 {
@@ -21,13 +22,16 @@ class ProfilController
     private Config $config;
     private MailSimulator $mailSimulator;
 
+    private UserPreference $userPreferenceModel;
+
     public function __construct(
         Engine $app,
         SimplePdo $db,
         Session $session,
         EmailVerificationToken $emailVerificationTokenModel,
         Config $config,
-        MailSimulator $mailSimulator
+        MailSimulator $mailSimulator,
+        UserPreference $userPreferenceModel
     ) {
         $this->app = $app;
         $this->db = $db;
@@ -35,6 +39,7 @@ class ProfilController
         $this->emailVerificationTokenModel = $emailVerificationTokenModel;
         $this->config = $config;
         $this->mailSimulator = $mailSimulator;
+        $this->userPreferenceModel = $userPreferenceModel;
     }
 
     public function index(): void
@@ -230,6 +235,37 @@ class ProfilController
     }
 
 
+
+    public function modifierPreferences(): void
+{
+    if (!$this->csrfValide()) {
+        $this->app->halt(403, 'Jeton CSRF invalide.');
+        return;
+    }
+
+    $langue = (string) $this->app->request()->data->langue;
+    $notificationsActivees = isset(
+        $this->app->request()->data->notifications_activees
+    );
+
+    $this->userPreferenceModel->obtenirOuCreer($this->utilisateurId());
+
+    $succes = $this->userPreferenceModel->mettreAJour(
+        $this->utilisateurId(),
+        $langue,
+        $notificationsActivees
+    );
+
+    if (!$succes) {
+        $this->flash('error', 'Impossible d’enregistrer vos préférences.');
+        $this->app->redirect('/profil');
+        return;
+    }
+
+    $this->flash('success', 'Vos préférences ont été enregistrées.');
+    $this->app->redirect('/profil');
+}
+
     /**
      * @param array<string, string> $profileErrors
      * @param array<string, string> $passwordErrors
@@ -241,14 +277,20 @@ class ProfilController
         ?array $old = null
     ): void {
         $user = (new Utilisateur($this->db))->findById($this->utilisateurId());
+
         if ($user === null) {
             $this->app->response()->status(404);
             $this->app->render('errors/404', ['message' => 'Utilisateur introuvable']);
             return;
         }
 
+        $preferences = $this->userPreferenceModel->obtenirOuCreer(
+            $this->utilisateurId()
+        );
+
         $this->app->render('profil/index', [
             'utilisateur' => $user,
+            'preferences' => $preferences,
             'old' => $old ?? [
                 'nom_utilisateur' => (string) $user['nom_utilisateur'],
                 'courriel' => (string) $user['courriel'],
@@ -257,7 +299,6 @@ class ProfilController
             'passwordErrors' => $passwordErrors,
         ]);
     }
-
     private function utilisateurId(): int
     {
         return (int) $this->session->get('user_id');

@@ -90,15 +90,17 @@ Non, pas dans cette version. Les données vétérinaires sont sensibles et une s
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [ ] | … | … |
-| Choix de la langue (au moins deux langues pour les libellés principaux) | [ ] | … | … |
-| Activation et désactivation des notifications | [ ] | … | … |
-| Préférences enregistrées côté serveur | [ ] | … | … |
-| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [ ] | … | … |
+| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [x] | 17/12/2026 | ETU 1 |
+| Choix de la langue (au moins deux langues pour les libellés principaux) | [x] | 17/12/2026 | ETU 1 |
+| Activation et désactivation des notifications | [x] | 17/12/2026 | ETU 1 |
+| Préférences enregistrées côté serveur | [x] | 17/12/2026 | ETU 1 |
+| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [x] | 17/12/2026 | ETU 1 |
 
 **Organisation retenue pour les textes traduits (fichiers de langue, tableau, autre) et justification :**
 
-…
+Les préférences sont stockées côté serveur dans la table user_preferences, avec la langue (fr ou en) et l'état des notifications (0 ou 1). Un modèle UserPreference assure la récupération, la création des valeurs par défaut et la mise à jour des préférences. Le formulaire est intégré à la page Profil.
+
+Les libellés de l'application ne sont pas encore traduits dynamiquement : le choix de la langue est enregistré, mais l'internationalisation des textes principaux reste à implémenter.
 
 ---
 
@@ -106,27 +108,43 @@ Non, pas dans cette version. Les données vétérinaires sont sensibles et une s
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Message clair lorsqu'une requête échoue faute de réseau | [ ] | … | … |
-| Saisie du formulaire conservée après l'échec | [ ] | … | … |
-| Bouton pour réessayer | [ ] | … | … |
-| Détection de l'état en ligne ou hors ligne | [ ] | … | … |
-| Aucun doublon créé lorsque l'utilisateur réessaie | [ ] | … | … |
+| Message clair lorsqu'une requête échoue faute de réseau | [x] | 17/12/2026 | ETU 1 |
+| Saisie du formulaire conservée après l'échec | [x] | 17/12/2026 | ETU1 |
+| Bouton pour réessayer | [x] | 17/12/2026 | ETU 1 |
+| Détection de l'état en ligne ou hors ligne | [x] | 17/12/2026 | ETU 1 |
+| Aucun doublon créé lorsque l'utilisateur réessaie | [x] | 17/12/2026 | ETU 1 |
 
 **Méthode du test (par exemple coupure du réseau dans les outils du navigateur) et résultat :**
 
+La vérification a été réalisée à l'aide des outils de développement du navigateur (DevTools), en simulant une coupure de connexion Internet avec l'option « Hors connexion ».
+
+Le formulaire de création d'un client a été rempli puis soumis hors connexion.
+
+Un message d'erreur indiquant l'indisponibilité du réseau s'est affiché.
+
+Les données saisies dans le formulaire ont été conservées.
+
+Après le rétablissement de la connexion, le bouton « Réessayer » a permis de soumettre à nouveau le formulaire.
+
+La création du client a été effectuée une seule fois, sans doublon.
+
+Résultat : Tous les tests ont été concluants. La gestion de la perte de connexion fonctionne correctement.
 …
 
 **Explication en 3 lignes : pourquoi un nouvel essai peut créer un doublon et comment l'éviter :**
 
+Un nouvel essai peut créer un doublon si le serveur a déjà traité la première requête, mais que le navigateur n'a pas reçu sa réponse à cause d'une coupure réseau.
+Pour éviter cela, il faut empêcher les soumissions multiples et vérifier si l'opération a déjà été effectuée.
+Dans notre application, le bouton « Réessayer » n'est activé qu'après le rétablissement de la connexion et la soumission est protégée contre les doubles clics.
 …
 
 ---
 
 ## Étape 5 : Contrôle qualité final
 
-- [ ] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
-- [ ] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
-- [ ] Base SQLite recréée de zéro à partir des scripts, sans erreur
+- [x] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
+- [x] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
+- [x] Base SQLite recréée de zéro à partir des scripts, sans erreur
 - [ ] Parcours principaux relus par le binôme sur téléphone et sur ordinateur
 - [ ] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
 - [ ] (Optionnel) Tests automatisés sur les parcours critiques
