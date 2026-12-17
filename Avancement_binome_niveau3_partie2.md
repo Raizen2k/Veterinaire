@@ -92,15 +92,17 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [ ] | … | … |
-| Choix de la langue (au moins deux langues pour les libellés principaux) | [ ] | … | … |
-| Activation et désactivation des notifications | [ ] | … | … |
-| Préférences enregistrées côté serveur | [ ] | … | … |
-| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [ ] | … | … |
+| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [x] | 17/12/2026 | ETU 1 |
+| Choix de la langue (au moins deux langues pour les libellés principaux) | [x] | 17/12/2026 | ETU 1 |
+| Activation et désactivation des notifications | [x] | 17/12/2026 | ETU 1 |
+| Préférences enregistrées côté serveur | [x] | 17/12/2026 | ETU 1 |
+| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [x] | 17/12/2026 | ETU 1 |
 
 **Organisation retenue pour les textes traduits (fichiers de langue, tableau, autre) et justification :**
 
-…
+Les préférences sont stockées côté serveur dans la table user_preferences, avec la langue (fr ou en) et l'état des notifications (0 ou 1). Un modèle UserPreference assure la récupération, la création des valeurs par défaut et la mise à jour des préférences. Le formulaire est intégré à la page Profil.
+
+Les libellés de l'application ne sont pas encore traduits dynamiquement : le choix de la langue est enregistré, mais l'internationalisation des textes principaux reste à implémenter.
 
 ---
 

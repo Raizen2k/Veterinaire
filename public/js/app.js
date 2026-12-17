@@ -1,5 +1,21 @@
 (function () {
     'use strict';
+        // État de la connexion réseau
+    var networkStatus = document.createElement('div');
+    networkStatus.className = 'alert alert--error';
+    networkStatus.setAttribute('role', 'status');
+    networkStatus.setAttribute('aria-live', 'polite');
+    networkStatus.hidden = true;
+    networkStatus.textContent = 'Connexion réseau perdue. Vérifiez votre connexion Internet.';
+    document.body.prepend(networkStatus);
+
+    window.addEventListener('offline', function () {
+        networkStatus.hidden = false;
+    });
+
+    window.addEventListener('online', function () {
+        networkStatus.hidden = true;
+    });
 
     var sidebar = document.querySelector('[data-sidebar]');
     var sidebarToggle = document.querySelector('[data-sidebar-toggle]');
@@ -128,6 +144,24 @@
             if (event.defaultPrevented) {
                 return;
             }
+            if (!navigator.onLine) {
+    event.preventDefault();
+
+    var networkError = form.querySelector('[data-network-error]');
+
+    if (!networkError) {
+        networkError = document.createElement('div');
+        networkError.className = 'alert alert--error';
+        networkError.setAttribute('role', 'alert');
+        networkError.setAttribute('data-network-error', '');
+        form.prepend(networkError);
+    }
+
+    networkError.textContent =
+        'Connexion Internet indisponible. Vos données sont conservées. Reconnectez-vous puis réessayez.';
+
+    return;
+}
 
             if (form.dataset.confirm && !window.confirm(form.dataset.confirm)) {
                 event.preventDefault();
