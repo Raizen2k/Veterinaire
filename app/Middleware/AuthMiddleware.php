@@ -29,6 +29,24 @@ class AuthMiddleware
      */
     public function before(array $params): void
     {
+        $this->verifierAuthentification($params, true);
+    }
+
+    /**
+     * Vérifie la session pour les pages d'administration sans exiger la validation de l'e-mail.
+     *
+     * @param array<string, mixed> $params
+     */
+    public function beforeSansVerificationEmail(array $params): void
+    {
+        $this->verifierAuthentification($params, false);
+    }
+
+    /**
+     * @param array<string, mixed> $params
+     */
+    private function verifierAuthentification(array $params, bool $emailDoitEtreVerifie): void
+    {
         $userId = $this->session->get('user_id');
 
         if ($userId === null) {
@@ -56,7 +74,7 @@ class AuthMiddleware
             exit;
         }
 
-        if ($utilisateur['email_verified_at'] === null) {
+        if ($emailDoitEtreVerifie && $utilisateur['email_verified_at'] === null) {
             $this->app->redirect('/verification-email-requise');
             exit;
         }

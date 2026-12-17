@@ -8,19 +8,21 @@
  * @var \App\Utils\Config $config
  */
 
-use App\Controller\HomeController;
-use App\Controller\ClientController;
-use App\Controller\ProduitController;
-use App\Controller\FactureController;
 use App\Controller\AuditLogController;
 use App\Controller\AuthController;
-use App\Middleware\SecurityHeadersMiddleware;
+use App\Controller\ClientController;
+use App\Controller\CorbeilleController;
+use App\Controller\FactureController;
+use App\Controller\HomeController;
+use App\Controller\ProfilController;
+use App\Controller\ProduitController;
+use App\Controller\UtilisateurController;
+use App\Middleware\AdminAuthMiddleware;
 use App\Middleware\AuthMiddleware;
 use App\Middleware\RoleMiddleware;
-use App\Utils\DatabaseFactory;
+use App\Middleware\SecurityHeadersMiddleware;
 use flight\net\Router;
-use App\Controller\UtilisateurController;
-use App\Controller\ProfilController;
+use App\Utils\DatabaseFactory;
 
 /** @var \flight\Session $session */
 $router->group('', function (Router $router) use ($config, $app, $session) {
@@ -42,13 +44,12 @@ $router->group('', function (Router $router) use ($config, $app, $session) {
     $router->post('/logout', [AuthController::class, 'seDeconnecter']);
 
     if (DatabaseFactory::isEnabled($config)) {
+        $adminOnly = static function () use ($app, $session): void {
+            (new RoleMiddleware($app, $session, 'administrateur'))->before([]);
+        };
 
         // Clients : utilisateurs authentifiés (les trois rôles métier)
-        $router->group('/clients', function (Router $router) use ($app, $session) {
-            $adminOnly = [static function () use ($app, $session): void {
-                (new RoleMiddleware($app, $session, 'administrateur'))->before([]);
-            }];
-
+        $router->group('/clients', function (Router $router) use ($adminOnly) {
             $router->get('', [ClientController::class, 'listeClient']);
             $router->get('/nouveau', [ClientController::class, 'createForm']);
             $router->post('/nouveau', [ClientController::class, 'storeClient']);
@@ -60,25 +61,23 @@ $router->group('', function (Router $router) use ($config, $app, $session) {
 
             $router->post('/@id:[0-9]+/supprimer', [ClientController::class, 'deleteClient']);
             $router->post('/@id:[0-9]+/supprimer-definitivement', [ClientController::class, 'hardDeleteClient'])
-                ->addMiddleware($adminOnly);
+                ->addMiddleware([$adminOnly]);
 
         }, [AuthMiddleware::class]);
 
         // Catalogue des produits et prestations : lecture pour tous, écriture pour le gestionnaire
-        $router->group('/produits', function (Router $router) use ($app, $session) {
+        $router->group('/produits', function (Router $router) use ($adminOnly) {
             $router->get('', [ProduitController::class, 'listeProduits']);
             $router->get('/@id:[0-9]+', [ProduitController::class, 'detailProduit']);
 
-            $adminOnly = [static function () use ($app, $session): void {
-                (new RoleMiddleware($app, $session, 'administrateur'))->before([]);
-            }];
-            $router->get('/nouveau', [ProduitController::class, 'newForm'])->addMiddleware($adminOnly);
-            $router->post('/nouveau', [ProduitController::class, 'createProduit'])->addMiddleware($adminOnly);
-            $router->get('/@id:[0-9]+/modifier', [ProduitController::class, 'editForm'])->addMiddleware($adminOnly);
-            $router->post('/@id:[0-9]+/modifier', [ProduitController::class, 'updateProduit'])->addMiddleware($adminOnly);
-            $router->post('/@id:[0-9]+/supprimer', [ProduitController::class, 'deleteProduit'])->addMiddleware($adminOnly);
-            $router->post('/@id:[0-9]+/supprimer-definitivement', [ProduitController::class, 'hardDeleteProduit'])
-                ->addMiddleware($adminOnly);
+            $router->group('', function (Router $router) {
+                $router->get('/nouveau', [ProduitController::class, 'newForm']);
+                $router->post('/nouveau', [ProduitController::class, 'createProduit']);
+                $router->get('/@id:[0-9]+/modifier', [ProduitController::class, 'editForm']);
+                $router->post('/@id:[0-9]+/modifier', [ProduitController::class, 'updateProduit']);
+                $router->post('/@id:[0-9]+/supprimer', [ProduitController::class, 'deleteProduit']);
+                $router->post('/@id:[0-9]+/supprimer-definitivement', [ProduitController::class, 'hardDeleteProduit']);
+            }, [$adminOnly]);
         }, [AuthMiddleware::class]);
 
         // Factures (commandes) : tout utilisateur connecté ; chacun ne voit et ne modifie que les siennes,
@@ -99,15 +98,15 @@ $router->group('', function (Router $router) use ($config, $app, $session) {
             $router->post('/@id:[0-9]+/annuler', [FactureController::class, 'annuler']);
         }, [AuthMiddleware::class]);
 
-        // Journal d'audit : administrateur uniquement
+        // Journal d'audit & corbeille : administrateur uniquement
         $router->group('/admin', function (Router $router) {
             $router->get('/journal', [AuditLogController::class, 'index']);
-        }, [
-            AuthMiddleware::class,
-            static function () use ($app, $session): void {
-                (new RoleMiddleware($app, $session, 'administrateur'))->before([]);
-            },
-        ]);
+            $router->get('/corbeille', [CorbeilleController::class, 'index']);
+            $router->post('/corbeille/clients/@id:[0-9]+/restaurer', [CorbeilleController::class, 'restaurerClient']);
+            $router->post('/corbeille/clients/@id:[0-9]+/supprimer-definitivement', [CorbeilleController::class, 'supprimerDefinitivementClient']);
+            $router->post('/corbeille/produits/@id:[0-9]+/restaurer', [CorbeilleController::class, 'restaurerProduit']);
+            $router->post('/corbeille/produits/@id:[0-9]+/supprimer-definitivement', [CorbeilleController::class, 'supprimerDefinitivementProduit']);
+        }, [AdminAuthMiddleware::class, $adminOnly]);
 
         // Gestion des utilisateurs : administrateur uniquement
         $router->group('/utilisateurs', function (Router $router) {
@@ -120,12 +119,7 @@ $router->group('', function (Router $router) use ($config, $app, $session) {
             $router->post('/nouveau', [AuthController::class, 'creerCompte']);
             $router->post('/confirmer', [AuthController::class, 'confirmerCreation']);
 
-        }, [
-            AuthMiddleware::class,
-            static function () use ($app, $session): void {
-                (new RoleMiddleware($app, $session, 'administrateur'))->before([]);
-            }
-        ]);
+        }, [AuthMiddleware::class, $adminOnly]);
 
         $router->group('/profil', function (Router $router) {
             $router->get('', [ProfilController::class, 'index']);

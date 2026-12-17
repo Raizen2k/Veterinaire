@@ -84,7 +84,7 @@
                             <tr>
                                 <td>{{ log.cree_le }}</td>
                                 <td>{{ actions[log.action]|default(log.action) }}</td>
-                                <td>{{ log.nom_utilisateur|default('Anonyme') }}</td>
+                                <td>{{ log.nomUtilisateur|default('Anonyme') }}</td>
                                 <td>
                                     {% if log.cible_type %}
                                         {{ log.cible_type }}{% if log.cible_id %} #{{ log.cible_id }}{% endif %}

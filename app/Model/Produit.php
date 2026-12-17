@@ -320,4 +320,31 @@ class Produit extends ActiveRecord
 
         return is_array($rows) && count($rows) > 0 && $rows[0] instanceof self ? $rows[0] : null;
     }
+
+    /**
+     * @return array<int, Produit>
+     */
+    public function getDeletedProduits(): array
+    {
+        $sql = 'SELECT p.*, c.nom AS categorie_nom
+                FROM produit p
+                LEFT JOIN categorie c ON p.categorie_id = c.id
+                WHERE p.deleted_at IS NOT NULL
+                ORDER BY p.deleted_at DESC, p.nom ASC';
+        $rows = $this->query($sql);
+
+        return is_array($rows) ? self::onlyProduits($rows) : [];
+    }
+
+    public function restoreProduit(int $id): bool
+    {
+        $produit = $this->getProduitById($id, true);
+        if ($produit === null || $produit->deleted_at === null) {
+            return false;
+        }
+
+        $produit->deleted_at = null;
+        $produit->save();
+        return true;
+    }
 }

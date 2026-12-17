@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Model\AuditLog;
+use App\Model\Animal;
 use App\Model\Client;
+use App\Model\Facture;
 use flight\database\SimplePdo;
 use flight\Engine;
 use flight\Session;
@@ -99,6 +101,13 @@ class ClientController
 
         $this->app->render('clients/detail', [
             'client' => $client,
+            'animaux' => (new Animal($this->db))->getAnimauxDuClient((int) $client->id),
+            'factures' => (new Facture($this->db))->getFacturesDuClient(
+                (int) $client->id,
+                $this->session->get('user_role') === 'administrateur'
+                    ? null
+                    : (int) $this->session->get('user_id')
+            ),
             'flash' => $this->prendreFlash(),
             'returnUrl' => $this->returnUrl(),
             'returnQuery' => $this->validatedReturnQuery(),

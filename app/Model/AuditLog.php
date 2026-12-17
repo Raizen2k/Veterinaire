@@ -27,6 +27,17 @@ class AuditLog extends ActiveRecord
     }
 
     /**
+     * Retourne le nom utilisateur joint à la requête du journal.
+     */
+    public function getNomUtilisateur(): ?string
+    {
+        $data = $this->getData();
+        $nom = $data['nom_utilisateur'] ?? null;
+
+        return is_string($nom) ? $nom : null;
+    }
+
+    /**
      * Enregistre une action d'audit via ActiveRecord::insert().
      */
     public function enregistrerAction(

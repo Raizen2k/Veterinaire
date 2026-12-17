@@ -64,5 +64,90 @@
             </div>
         </dl>
     </section>
+
+    <section class="card" aria-labelledby="client-animals-title">
+        <div class="card__header">
+            <div>
+                <span class="eyebrow">Animaux</span>
+                <h2 id="client-animals-title">Animaux du client</h2>
+            </div>
+            <span class="count-badge">{{ animaux|length }} {% if animaux|length == 1 %}animal{% else %}animaux{% endif %}</span>
+        </div>
+        {% if animaux is empty %}
+            <div class="empty-state" role="status">
+                <p>Aucun animal n’est enregistré pour ce client.</p>
+            </div>
+        {% else %}
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Nom</th>
+                            <th scope="col">Espèce</th>
+                            <th scope="col">Race</th>
+                            <th scope="col">Sexe</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for animal in animaux %}
+                            <tr>
+                                <td>{{ animal.nom }}</td>
+                                <td>{{ animal.espece }}</td>
+                                <td>{{ animal.race|default('—') }}</td>
+                                <td>
+                                    {% if animal.sexe == 'male' %}Mâle{% elseif animal.sexe == 'femelle' %}Femelle{% else %}—{% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </section>
+
+    <section class="card" aria-labelledby="client-invoices-title">
+        <div class="card__header">
+            <div>
+                <span class="eyebrow">Facturation</span>
+                <h2 id="client-invoices-title">Factures du client</h2>
+            </div>
+            <span class="count-badge">{{ factures|length }} facture{% if factures|length != 1 %}s{% endif %}</span>
+        </div>
+        {% if factures is empty %}
+            <div class="empty-state" role="status">
+                <p>Aucune facture n’est enregistrée pour ce client.</p>
+                <a class="btn btn--primary" href="{{ base_url }}factures/nouveau">Créer une facture</a>
+            </div>
+        {% else %}
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">N°</th>
+                            <th scope="col">Date</th>
+                            {% if user_role == 'administrateur' %}<th scope="col">Créée par</th>{% endif %}
+                            <th scope="col">Lignes</th>
+                            <th scope="col">Total</th>
+                            <th scope="col">Statut</th>
+                            <th scope="col">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for facture in factures %}
+                            <tr>
+                                <td>{{ facture.id }}</td>
+                                <td>{{ facture.date_creation|date('d/m/Y H:i') }}</td>
+                                {% if user_role == 'administrateur' %}<td>{{ facture.createur_nom }}</td>{% endif %}
+                                <td>{{ facture.nb_lignes }}</td>
+                                <td>{{ facture.total|number_format(0, ',', ' ') }}</td>
+                                <td>{% include 'factures/_statut.twig' with {statut: facture.statut} %}</td>
+                                <td><a class="btn btn--secondary btn--sm" href="{{ base_url }}factures/{{ facture.id }}">Voir la facture</a></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </section>
 </div>
 {% endblock %}

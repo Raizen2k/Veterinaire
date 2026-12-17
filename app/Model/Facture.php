@@ -95,6 +95,28 @@ class Facture extends ActiveRecord
         return is_array($rows) ? self::onlyFactures($rows) : [];
     }
 
+    /**
+     * Factures d'un client, avec total, statut et créateur.
+     * Un créateur fourni limite les résultats aux factures de cet utilisateur.
+     *
+     * @return array<int, self>
+     */
+    public function getFacturesDuClient(int $clientId, ?int $creePar = null): array
+    {
+        $sql = self::SELECT_DETAIL . ' WHERE f.client_id = :client_id';
+        $params = ['client_id' => $clientId];
+
+        if ($creePar !== null) {
+            $sql .= ' AND f.cree_par = :cree_par';
+            $params['cree_par'] = $creePar;
+        }
+
+        $sql .= ' GROUP BY f.id ORDER BY f.date_creation DESC, f.id DESC';
+        $rows = $this->query($sql, $params);
+
+        return is_array($rows) ? self::onlyFactures($rows) : [];
+    }
+
     public function countFactures(?int $creePar = null): int
     {
         $facture = new self($this->getDatabaseConnection());

@@ -14,12 +14,12 @@
         </p>
 
         {% if message is defined %}
-            <div class="alert alert-info">
+            <div class="alert alert--info" role="status">
                 {{ message }}
             </div>
         {% endif %}
 
-        <form method="POST" action="{{ base_url }}renvoyer-verification-email">
+        <form method="POST" action="{{ base_url }}renvoyer-verification-email" data-submit-feedback>
             <input
                 type="hidden"
                 name="csrf_token"
@@ -39,7 +39,7 @@
                 >
             </div>
 
-            <button type="submit" class="btn btn-primary">
+            <button type="submit" class="btn btn--primary">
                 Renvoyer le lien
             </button>
         </form>

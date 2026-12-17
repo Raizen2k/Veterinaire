@@ -262,4 +262,28 @@ class Client extends ActiveRecord
 
         return $clients;
     }
+
+    /**
+     * @return array<int, Client>
+     */
+    public function getDeletedClients(): array
+    {
+        $sql = 'SELECT * FROM client WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC, nom ASC, prenom ASC';
+        $rows = $this->query($sql);
+
+        return is_array($rows) ? self::onlyClients($rows) : [];
+    }
+
+    public function restoreClient(int $id): bool
+    {
+        $client = $this->getClientById($id, true);
+        if ($client === null || $client->deleted_at === null) {
+            return false;
+        }
+
+        $client->deleted_at = null;
+        $client->save();
+
+        return true;
+    }
 }

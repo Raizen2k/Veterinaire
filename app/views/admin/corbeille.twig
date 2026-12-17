@@ -1,0 +1,123 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Corbeille — Clinique vétérinaire{% endblock %}
+
+{% block body %}
+<div class="page-stack">
+    <header class="page-heading">
+        <div>
+            <span class="eyebrow">Administration</span>
+            <h1>Corbeille</h1>
+            <p>Les éléments archivés peuvent être restaurés. La restauration d’un client ne restaure pas automatiquement ses animaux ni ses factures. La suppression définitive est réservée à l’administrateur et impossible si des données liées existent.</p>
+        </div>
+    </header>
+
+    {% if flash is defined and flash %}
+        <div class="alert alert--{{ flash.type == 'error' ? 'error' : 'success' }}" role="alert">
+            <span class="alert__icon" aria-hidden="true">{{ flash.type == 'error' ? '!' : '✓' }}</span>
+            <div class="alert__content"><p>{{ flash.message }}</p></div>
+        </div>
+    {% endif %}
+
+    {% if error is defined and error %}
+        <div class="alert alert--error" role="alert">
+            <span class="alert__icon" aria-hidden="true">!</span>
+            <div class="alert__content"><p>{{ error }}</p></div>
+        </div>
+    {% endif %}
+
+    <section class="card" aria-labelledby="corbeille-clients-title">
+        <div class="card__header">
+            <div>
+                <h2 id="corbeille-clients-title">Clients archivés</h2>
+            </div>
+            <span class="count-badge">{{ clientsSupprimes|length }} client{% if clientsSupprimes|length != 1 %}s{% endif %}</span>
+        </div>
+
+        {% if clientsSupprimes is empty %}
+            <div class="empty-state">
+                <p>Aucun client dans la corbeille.</p>
+            </div>
+        {% else %}
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Nom / Prénom</th>
+                            <th scope="col">Contact</th>
+                            <th scope="col">Date de suppression</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for client in clientsSupprimes %}
+                            <tr>
+                                <td>{{ client.nom }} {{ client.prenom }}</td>
+                                <td>{{ client.telephone|default(client.courriel|default('—')) }}</td>
+                                <td>{{ client.deleted_at }}</td>
+                                <td class="action-row">
+                                    <form method="post" action="{{ base_url }}admin/corbeille/clients/{{ client.id }}/restaurer" data-submit-feedback>
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                        <button class="btn btn--secondary btn--sm" type="submit">Restaurer</button>
+                                    </form>
+                                    <form method="post" action="{{ base_url }}admin/corbeille/clients/{{ client.id }}/supprimer-definitivement" data-confirm="Supprimer définitivement ce client ? Cette action est irréversible." data-submit-feedback>
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                        <button class="btn btn--danger btn--sm" type="submit">Supprimer définitivement</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </section>
+
+    <section class="card" aria-labelledby="corbeille-produits-title">
+        <div class="card__header">
+            <div>
+                <h2 id="corbeille-produits-title">Produits archivés</h2>
+            </div>
+            <span class="count-badge">{{ produitsSupprimes|length }} produit{% if produitsSupprimes|length != 1 %}s{% endif %}</span>
+        </div>
+
+        {% if produitsSupprimes is empty %}
+            <div class="empty-state">
+                <p>Aucun produit dans la corbeille.</p>
+            </div>
+        {% else %}
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Nom</th>
+                            <th scope="col">Catégorie</th>
+                            <th scope="col">Date de suppression</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for produit in produitsSupprimes %}
+                            <tr>
+                                <td>{{ produit.nom }}</td>
+                                <td>{{ produit.categorie_nom|default('Sans catégorie') }}</td>
+                                <td>{{ produit.deleted_at }}</td>
+                                <td class="action-row">
+                                    <form method="post" action="{{ base_url }}admin/corbeille/produits/{{ produit.id }}/restaurer" data-submit-feedback>
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                        <button class="btn btn--secondary btn--sm" type="submit">Restaurer</button>
+                                    </form>
+                                    <form method="post" action="{{ base_url }}admin/corbeille/produits/{{ produit.id }}/supprimer-definitivement" data-confirm="Supprimer définitivement ce produit ? Cette action est irréversible." data-submit-feedback>
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                        <button class="btn btn--danger btn--sm" type="submit">Supprimer définitivement</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

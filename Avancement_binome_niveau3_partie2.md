@@ -22,13 +22,13 @@
 
 ## Prérequis : niveau 3, partie 1 validée
 
-- [ ] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
-- [ ] Vérification de l'adresse e-mail fonctionnelle
+- [x] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
+- [x] Vérification de l'adresse e-mail fonctionnelle
 - [x] Journal des actions sensibles consultable par l'administrateur
 - [x] Historique des changements de statut visible dans le détail d'une commande
-- [ ] Les tests de sécurité de la partie 1 sont réussis
+- [x] Les tests de sécurité de la partie 1 sont réussis
 
-**Points de la partie 1 encore fragiles à corriger avant de continuer :** …
+**Points de la partie 1 encore fragiles à corriger avant de continuer :**  il y avait des mise au point à faire sur le mot de passe oublié et la vérification de l'adresse e-mail, mais ils sont maintenant fonctionnels.
 
 ---
 
@@ -49,19 +49,17 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [ ] | … | … |
-| Restauration d'un élément | [ ] | … | … |
-| Suppression définitive depuis la corbeille, réservée à l'administrateur | [ ] | … | … |
-| Restauration et suppression définitive écrites dans le journal | [ ] | … | … |
-| Règle appliquée aux données liées lors d'une restauration | [ ] | … | … |
+| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [x] | 17-12-2026 | ETU 2 |
+| Restauration d'un élément | [x] | 17-12-2026 | ETU 2 |
+| Suppression définitive depuis la corbeille, réservée à l'administrateur | [x] | 17-12-2026 | ETU 2 |
+| Restauration et suppression définitive écrites dans le journal | [x] | 17-12-2026 | ETU 2 |
+| Règle appliquée aux données liées lors d'une restauration | [x] | 17-12-2026 | ETU 2 |
 
 **Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses commandes ?) et justification :**
-
-…
+Restauration indépendante : restaurer un client ne restaure pas automatiquement ses animaux ni ses factures. Chaque élément conserve son propre état (deleted_at). Justification : cela évite de réafficher des données supprimées séparément ou anciennes par erreur, et limite les effets de bord. La suppression définitive d’un client/produit reste bloquée s’il possède des données liées.
 
 **Question à trancher et réponse du binôme : faut-il vider la corbeille automatiquement après un certain délai ? Pourquoi ?**
-
-…
+Non, pas dans cette version. Les données vétérinaires sont sensibles et une suppression définitive doit rester un choix explicite de l’administrateur, après vérification. Une purge automatique (ex. 30 ou 90 jours) ne sera envisagée que plus tard, après validation du responsable.
 
 ---
 
