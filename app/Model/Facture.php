@@ -198,6 +198,11 @@ class Facture extends ActiveRecord
             $params['cree_par'] = $creePar;
         }
 
+        if (($filters['retard'] ?? null) === true || ($filters['retard'] ?? null) === '1') {
+            $where[] = "f.statut IN ('brouillon', 'confirmee')";
+            $where[] = "date(f.date_creation) <= date('now', 'localtime', '-7 days')";
+        }
+
         $search = isset($filters['search']) ? trim((string) $filters['search']) : '';
         if ($search !== '') {
             $where[] = '(CAST(f.id AS TEXT) LIKE :search OR c.nom LIKE :search OR c.prenom LIKE :search OR u.nom_utilisateur LIKE :search)';
@@ -335,6 +340,24 @@ class Facture extends ActiveRecord
             'commandes_attente' => $commandesAttente,
             'evolution' => $evolution,
         ];
+    }
+
+    public function countFacturesEnRetard(?int $creePar = null): int
+    {
+        $sql = "SELECT COUNT(*) AS nb
+                FROM facture f
+                WHERE f.statut IN ('brouillon', 'confirmee')
+                  AND date(f.date_creation) <= date('now', 'localtime', '-7 days')";
+        $params = [];
+
+        if ($creePar !== null) {
+            $sql .= ' AND f.cree_par = :cree_par';
+            $params['cree_par'] = $creePar;
+        }
+
+        $rows = $this->query($sql, $params);
+
+        return is_array($rows) && isset($rows[0]) ? (int) $rows[0]->nb : 0;
     }
 
     /**

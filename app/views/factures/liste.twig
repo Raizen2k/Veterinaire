@@ -54,6 +54,12 @@
                 <label for="facture-date-to">Au</label>
                 <input id="facture-date-to" type="date" name="date_to" value="{{ dateTo|default('')|e }}">
             </div>
+            <div class="form-field">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="retard" value="1" {% if retard == '1' %}checked{% endif %}>
+                    En retard (&gt; 7 jours)
+                </label>
+            </div>
             <input type="hidden" name="sort" value="{{ sort|e }}">
             <input type="hidden" name="dir" value="{{ dir|lower|e }}">
             <div class="list-filters__actions">
@@ -61,6 +67,12 @@
                 <a class="btn btn--ghost" href="{{ base_url }}factures">Réinitialiser</a>
             </div>
         </form>
+
+        {% if retard == '1' %}
+            <p style="margin-bottom:1rem;">
+                <span class="badge badge--warning">Filtre actif : factures en retard (&gt; 7 jours, non finalisées)</span>
+            </p>
+        {% endif %}
 
         {% if factures is empty and search == '' and statut == null and dateFrom == null and dateTo == null %}
             <div class="empty-state" role="status">

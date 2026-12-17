@@ -42,6 +42,35 @@
                 </form>
             </div>
 
+            <div class="dashboard-alerts" aria-label="Alertes" style="margin-bottom:1.25rem;">
+                {% if stockBas > 0 or facturesEnRetard > 0 %}
+                    {% if stockBas > 0 %}
+                        <div class="alert alert--warning" role="status" style="margin-bottom:0.5rem;">
+                            <span class="alert__icon" aria-hidden="true">⚠</span>
+                            <div class="alert__content">
+                                <p>
+                                    <strong>Stock bas :</strong> {{ stockBas }} produit{% if stockBas > 1 %}s{% endif %} à réapprovisionner (seuil ≤ {{ seuilStockBas }}).
+                                    <a href="{{ base_url }}produits?stock=bas">Voir les produits</a>
+                                </p>
+                            </div>
+                        </div>
+                    {% endif %}
+                    {% if facturesEnRetard > 0 %}
+                        <div class="alert alert--warning" role="status">
+                            <span class="alert__icon" aria-hidden="true">⏰</span>
+                            <div class="alert__content">
+                                <p>
+                                    <strong>Factures en retard :</strong> {{ facturesEnRetard }} facture{% if facturesEnRetard > 1 %}s{% endif %} non finalisée{% if facturesEnRetard > 1 %}s{% endif %} depuis plus de 7 jours.
+                                    <a href="{{ base_url }}factures?retard=1">Voir les factures</a>
+                                </p>
+                            </div>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <p class="muted">Aucune alerte en cours.</p>
+                {% endif %}
+            </div>
+
             <div class="stats-grid">
                 <div class="card card--soft">
                     <span class="eyebrow">Aujourd'hui</span>

@@ -62,6 +62,7 @@ class FactureController
         $dateFrom = preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateFrom) === 1 ? $dateFrom : null;
         $dateTo = (string) ($query['date_to'] ?? '');
         $dateTo = preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateTo) === 1 ? $dateTo : null;
+        $retard = (string) ($query['retard'] ?? '') === '1' ? '1' : null;
 
         $sortAllowed = ['id', 'date_creation', 'client', 'total', 'statut'];
         $sortParam = (string) ($query['sort'] ?? 'date_creation');
@@ -73,6 +74,7 @@ class FactureController
             'statut' => $statut,
             'date_from' => $dateFrom,
             'date_to' => $dateTo,
+            'retard' => $retard,
             'sort' => $sort,
             'dir' => $dir,
         ];
@@ -94,6 +96,7 @@ class FactureController
             'statut' => $statut,
             'date_from' => $dateFrom,
             'date_to' => $dateTo,
+            'retard' => $retard,
         ];
         $queryString = http_build_query(array_filter(
             $queryParams,
@@ -114,6 +117,7 @@ class FactureController
             'statut' => $statut,
             'dateFrom' => $dateFrom,
             'dateTo' => $dateTo,
+            'retard' => $retard,
             'sort' => $sort,
             'dir' => $dir,
             'queryString' => $queryString,
@@ -122,6 +126,7 @@ class FactureController
                 'statut' => $statut,
                 'date_from' => $dateFrom,
                 'date_to' => $dateTo,
+                'retard' => $retard,
                 'sort' => $sort,
                 'dir' => strtolower($dir),
                 'page' => $pageCourante,
