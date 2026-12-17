@@ -112,25 +112,41 @@ Les libellés de l'application ne sont pas encore traduits dynamiquement : le ch
 |---|---|---|---|
 | Message clair lorsqu'une requête échoue faute de réseau | [x] | 17/12/2026 | ETU 1 |
 | Saisie du formulaire conservée après l'échec | [x] | 17/12/2026 | ETU1 |
-| Bouton pour réessayer | [ ] | … | … |
+| Bouton pour réessayer | [x] | 17/12/2026 | ETU 1 |
 | Détection de l'état en ligne ou hors ligne | [x] | 17/12/2026 | ETU 1 |
-| Aucun doublon créé lorsque l'utilisateur réessaie | [ ] | … | … |
+| Aucun doublon créé lorsque l'utilisateur réessaie | [x] | 17/12/2026 | ETU 1 |
 
 **Méthode du test (par exemple coupure du réseau dans les outils du navigateur) et résultat :**
 
+La vérification a été réalisée à l'aide des outils de développement du navigateur (DevTools), en simulant une coupure de connexion Internet avec l'option « Hors connexion ».
+
+Le formulaire de création d'un client a été rempli puis soumis hors connexion.
+
+Un message d'erreur indiquant l'indisponibilité du réseau s'est affiché.
+
+Les données saisies dans le formulaire ont été conservées.
+
+Après le rétablissement de la connexion, le bouton « Réessayer » a permis de soumettre à nouveau le formulaire.
+
+La création du client a été effectuée une seule fois, sans doublon.
+
+Résultat : Tous les tests ont été concluants. La gestion de la perte de connexion fonctionne correctement.
 …
 
 **Explication en 3 lignes : pourquoi un nouvel essai peut créer un doublon et comment l'éviter :**
 
+Un nouvel essai peut créer un doublon si le serveur a déjà traité la première requête, mais que le navigateur n'a pas reçu sa réponse à cause d'une coupure réseau.
+Pour éviter cela, il faut empêcher les soumissions multiples et vérifier si l'opération a déjà été effectuée.
+Dans notre application, le bouton « Réessayer » n'est activé qu'après le rétablissement de la connexion et la soumission est protégée contre les doubles clics.
 …
 
 ---
 
 ## Étape 5 : Contrôle qualité final
 
-- [ ] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
-- [ ] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
-- [ ] Base SQLite recréée de zéro à partir des scripts, sans erreur
+- [x] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
+- [x] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
+- [x] Base SQLite recréée de zéro à partir des scripts, sans erreur
 - [ ] Parcours principaux relus par le binôme sur téléphone et sur ordinateur
 - [ ] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
 - [ ] (Optionnel) Tests automatisés sur les parcours critiques
