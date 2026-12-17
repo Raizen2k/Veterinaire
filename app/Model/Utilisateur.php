@@ -371,6 +371,7 @@ public function updateRole(int $id, string $roleNom): bool
             'id' => $id,
         ]);
     }
+    /** @return array<string, mixed>|null */
     public function findByCourriel(string $courriel): ?array
     {
         $sql = "

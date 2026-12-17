@@ -9,8 +9,57 @@ CREATE TABLE IF NOT EXISTS utilisateur (
     courriel TEXT NOT NULL COLLATE NOCASE UNIQUE,
     mot_de_passe TEXT NOT NULL,
     role_id INTEGER,
+    email_verified_at TEXT DEFAULT NULL,
+    pending_email TEXT DEFAULT NULL,
     FOREIGN KEY (role_id) REFERENCES role(id) ON DELETE SET NULL
 );
+
+CREATE TABLE IF NOT EXISTS password_reset_tokens (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    utilisateur_id INTEGER NOT NULL,
+    token_hash TEXT NOT NULL UNIQUE,
+    expires_at TEXT NOT NULL,
+    used_at TEXT DEFAULT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (utilisateur_id) REFERENCES utilisateur(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_password_reset_tokens_utilisateur
+    ON password_reset_tokens(utilisateur_id);
+CREATE INDEX IF NOT EXISTS idx_password_reset_tokens_expiration
+    ON password_reset_tokens(expires_at);
+
+CREATE TABLE IF NOT EXISTS password_reset_requests (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    email_hash TEXT NOT NULL,
+    requested_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_password_reset_requests_email_date
+    ON password_reset_requests(email_hash, requested_at);
+
+CREATE TABLE IF NOT EXISTS email_verification_tokens (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    utilisateur_id INTEGER NOT NULL,
+    token_hash TEXT NOT NULL UNIQUE,
+    expires_at TEXT NOT NULL,
+    used_at TEXT DEFAULT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    purpose TEXT NOT NULL DEFAULT 'registration',
+    FOREIGN KEY (utilisateur_id) REFERENCES utilisateur(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_email_verification_user
+    ON email_verification_tokens(utilisateur_id);
+
+CREATE TABLE IF NOT EXISTS email_verification_requests (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    email_hash TEXT NOT NULL,
+    requested_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_email_verification_requests_email_date
+    ON email_verification_requests(email_hash, requested_at);
 
 CREATE TABLE IF NOT EXISTS client (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -85,14 +134,14 @@ CREATE INDEX IF NOT EXISTS idx_ligne_facture_animal ON ligne_facture(animal_id);
 CREATE INDEX IF NOT EXISTS idx_client_deleted_at ON client(deleted_at);
 CREATE INDEX IF NOT EXISTS idx_produit_deleted_at ON produit(deleted_at);
 
-CREATE TABLE audit_log (
-    id SERIAL PRIMARY KEY AUTOINCREMENT,
-    utilisateur_id INT NULL,
+CREATE TABLE IF NOT EXISTS audit_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NULL,
     action VARCHAR(255) NOT NULL,
     cible_type VARCHAR(255) NULL,
     cible_id INT NOT NULL,
     details TEXT NULL,
-    cree_le TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    cree_le TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES utilisateur(id) ON DELETE SET NULL
 );
 

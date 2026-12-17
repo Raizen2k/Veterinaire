@@ -1,4 +1,3 @@
-
 <?php
 
 /**
@@ -17,6 +16,7 @@
 
 use App\Utils\Config;
 use App\Utils\DatabaseFactory;
+use App\Utils\MailSimulator;
 use Dice\Dice;
 use flight\database\SimplePdo;
 use flight\debug\tracy\TracyExtensionLoader;
@@ -39,6 +39,8 @@ $logDir = $projectRoot . $ds . 'app' . $ds . 'log';
 if (!is_dir($logDir)) {
     mkdir($logDir, 0775, true);
 }
+
+$mailSimulator = new MailSimulator($config, $logDir);
 
 $debugMode = $config->isDebug();
 
@@ -202,6 +204,7 @@ $substitutions = [
     Config::class => $config,
     Environment::class => $twig,
     Session::class => $session,
+    MailSimulator::class => $mailSimulator,
 ];
 
 if ($db instanceof SimplePdo) {
@@ -215,6 +218,7 @@ $container = $container->addRule('*', [
 $container = $container->addRule(Config::class, ['shared' => true]);
 $container = $container->addRule(Environment::class, ['shared' => true]);
 $container = $container->addRule(Session::class, ['shared' => true]);
+$container = $container->addRule(MailSimulator::class, ['shared' => true]);
 
 if ($db instanceof SimplePdo) {
     $container = $container->addRule(SimplePdo::class, ['shared' => true]);

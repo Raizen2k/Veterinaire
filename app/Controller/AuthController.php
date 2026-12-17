@@ -12,16 +12,19 @@ use flight\Engine;
 use flight\Session;
 use App\Model\PasswordResetToken;
 use App\Utils\Config;
+use App\Utils\MailSimulator;
 use App\Model\EmailVerificationToken;
 
 class AuthController
 {
     private Engine $app;
+    private SimplePdo $db;
     private Session $session;
     private Utilisateur $utilisateurModel;
     private PasswordResetToken $passwordResetTokenModel;
     private Config $config;
     private EmailVerificationToken $emailVerificationTokenModel;
+    private MailSimulator $mailSimulator;
 
     public function __construct(
         Engine $app,
@@ -29,7 +32,9 @@ class AuthController
         Utilisateur $utilisateurModel,
         PasswordResetToken $passwordResetTokenModel,
         Config $config,
-        EmailVerificationToken $emailVerificationTokenModel
+        EmailVerificationToken $emailVerificationTokenModel,
+        SimplePdo $db,
+        MailSimulator $mailSimulator
     ) {
         $this->app = $app;
         $this->session = $session;
@@ -37,6 +42,8 @@ class AuthController
         $this->passwordResetTokenModel = $passwordResetTokenModel;
         $this->config = $config;
         $this->emailVerificationTokenModel = $emailVerificationTokenModel;
+        $this->db = $db;
+        $this->mailSimulator = $mailSimulator;
     }
 
     public function afficherFormulaire(): void
@@ -245,7 +252,7 @@ class AuthController
         $lien = $this->config->baseUrl()
             . 'verifier-email?token=' . urlencode($token);
 
-        error_log('Lien de vérification e-mail : ' . $lien);
+        $this->mailSimulator->envoyerLien('Lien de vérification e-mail', $lien);
         $this->session->delete('compte_en_attente');
         $this->flash('success', 'Le compte utilisateur a été créé.');
         $this->app->redirect($this->urlWithCurrentQuery('/utilisateurs'));
@@ -396,7 +403,7 @@ class AuthController
                     $lien = $this->config->baseUrl()
                         . 'reinitialiser-mot-de-passe?token=' . urlencode($token);
 
-                    error_log('Lien de réinitialisation : ' . $lien);
+                    $this->mailSimulator->envoyerLien('Lien de réinitialisation', $lien);
                 }
             }
         }
@@ -547,7 +554,7 @@ class AuthController
                     $lien = $this->config->baseUrl()
                         . 'verifier-email?token=' . urlencode($token);
 
-                    error_log('Lien de vérification e-mail : ' . $lien);
+                    $this->mailSimulator->envoyerLien('Lien de vérification e-mail', $lien);
                 }
             }
         }

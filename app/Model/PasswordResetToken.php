@@ -51,6 +51,7 @@ class PasswordResetToken
         $stmt->execute(['id' => $id]);
     }
 
+    /** @return array<string, mixed>|null */
     public function trouverValide(string $tokenHash): ?array
     {
         $sql = "

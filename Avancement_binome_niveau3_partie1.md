@@ -59,9 +59,9 @@ La suppression
 
 **Choix à justifier :**
 
-- Durée de validité du jeton et raison de ce choix : …
-- Jeton stocké en clair ou haché, avec la raison : …
-- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : …
+- Durée : 30 minutes, pour limiter le temps d’utilisation d’un lien compromis.
+- Stockage : hash SHA-256 uniquement ; le jeton brut n’est pas conservé en base.
+- Envoi : simulé avec `error_log` ; aucun serveur d’e-mail n’est configuré.
 
 **Explication en 3 lignes : pourquoi le jeton doit expirer et ne servir qu'une fois :**
 
@@ -164,6 +164,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
+| Sécurité | ChatGPT | Compléter les justifications et corriger les incohérences | Comparaison du code et des migrations | Schéma, injection DB, routes et migration audit |
 | Factures | ChatGPT | Historique des statuts | Code et PHPStan | Transaction, modèle, affichage |
 | Factures | ChatGPT | Corriger les lignes facultatives | Formulaire vérifié | Retrait de `required` |
 

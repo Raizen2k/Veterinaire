@@ -104,16 +104,9 @@ $router->group('', function (Router $router) use ($config, $app, $session) {
             $router->get('/journal', [AuditLogController::class, 'index']);
         }, [
             AuthMiddleware::class,
-            new RoleMiddleware($app, $session, 'administrateur'),
-        ]);
-
-        // Gestion des utilisateurs : administrateur uniquement
-        // Journal d'audit : administrateur uniquement
-        $router->group('/admin', function (Router $router) {
-            $router->get('/journal', [AuditLogController::class, 'index']);
-        }, [
-            AuthMiddleware::class,
-            new RoleMiddleware($app, $session, 'administrateur'),
+            static function () use ($app, $session): void {
+                (new RoleMiddleware($app, $session, 'administrateur'))->before([]);
+            },
         ]);
 
         // Gestion des utilisateurs : administrateur uniquement

@@ -10,6 +10,7 @@ use flight\Engine;
 use flight\Session;
 use App\Model\EmailVerificationToken;
 use App\Utils\Config;
+use App\Utils\MailSimulator;
 
 class ProfilController
 {
@@ -18,19 +19,22 @@ class ProfilController
     private Session $session;
     private EmailVerificationToken $emailVerificationTokenModel;
     private Config $config;
+    private MailSimulator $mailSimulator;
 
     public function __construct(
         Engine $app,
         SimplePdo $db,
         Session $session,
         EmailVerificationToken $emailVerificationTokenModel,
-        Config $config
+        Config $config,
+        MailSimulator $mailSimulator
     ) {
         $this->app = $app;
         $this->db = $db;
         $this->session = $session;
         $this->emailVerificationTokenModel = $emailVerificationTokenModel;
         $this->config = $config;
+        $this->mailSimulator = $mailSimulator;
     }
 
     public function index(): void
@@ -215,7 +219,7 @@ class ProfilController
 
         $lien = $this->config->baseUrl() . 'verifier-email?token=' . urlencode($token);
 
-        error_log('Lien de changement d’adresse e-mail : ' . $lien);
+        $this->mailSimulator->envoyerLien('Lien de changement d’adresse e-mail', $lien);
 
         $this->flash(
             'success',
