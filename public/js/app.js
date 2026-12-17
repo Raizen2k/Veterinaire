@@ -144,7 +144,7 @@
             if (event.defaultPrevented) {
                 return;
             }
-            if (!navigator.onLine) {
+           if (!navigator.onLine) {
     event.preventDefault();
 
     var networkError = form.querySelector('[data-network-error]');
@@ -158,11 +158,37 @@
     }
 
     networkError.textContent =
-        'Connexion Internet indisponible. Vos données sont conservées. Reconnectez-vous puis réessayez.';
+        'Connexion Internet indisponible. Vos données sont conservées.';
+
+    var retryButton = document.createElement('button');
+    retryButton.type = 'button';
+    retryButton.className = 'btn btn--secondary btn--sm';
+    retryButton.textContent = 'Réessayer';
+    retryButton.disabled = true;
+
+    networkError.appendChild(document.createElement('br'));
+    networkError.appendChild(retryButton);
+
+    function updateRetryButton() {
+        retryButton.disabled = !navigator.onLine;
+    }
+
+    window.addEventListener('online', updateRetryButton);
+
+    retryButton.addEventListener('click', function () {
+        if (!navigator.onLine) {
+            return;
+        }
+
+        window.removeEventListener('online', updateRetryButton);
+        networkError.remove();
+        form.requestSubmit();
+    });
+
+    updateRetryButton();
 
     return;
 }
-
             if (form.dataset.confirm && !window.confirm(form.dataset.confirm)) {
                 event.preventDefault();
                 return;

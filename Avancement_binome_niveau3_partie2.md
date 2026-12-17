@@ -110,10 +110,10 @@ Les libellés de l'application ne sont pas encore traduits dynamiquement : le ch
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Message clair lorsqu'une requête échoue faute de réseau | [ ] | … | … |
-| Saisie du formulaire conservée après l'échec | [ ] | … | … |
+| Message clair lorsqu'une requête échoue faute de réseau | [x] | 17/12/2026 | ETU 1 |
+| Saisie du formulaire conservée après l'échec | [x] | 17/12/2026 | ETU1 |
 | Bouton pour réessayer | [ ] | … | … |
-| Détection de l'état en ligne ou hors ligne | [ ] | … | … |
+| Détection de l'état en ligne ou hors ligne | [x] | 17/12/2026 | ETU 1 |
 | Aucun doublon créé lorsque l'utilisateur réessaie | [ ] | … | … |
 
 **Méthode du test (par exemple coupure du réseau dans les outils du navigateur) et résultat :**
