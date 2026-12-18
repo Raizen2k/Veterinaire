@@ -130,4 +130,7 @@ $router->group('', function (Router $router) use ($config, $app, $session) {
         }, [AuthMiddleware::class]);
     }
 
+    // API JSON
+    require __DIR__ . '/../Api/routes.php';
+
 }, [SecurityHeadersMiddleware::class]);

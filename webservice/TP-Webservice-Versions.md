@@ -194,7 +194,9 @@ Contrôlez : statut `200`, en-tête `Content-Type: application/json`, corps JSON
 ### Questions
 
 1. Que renvoie l'API quand la table est vide ? Est-ce du JSON valide ?
+Elle renverrait [] (tableau JSON vide). Oui, c’est du JSON valide (statut 200). Dans notre cas, la table contient des données.
 2. Comparez la page `/commandes` et la réponse JSON : quelles données sont identiques, lesquelles diffèrent ?
+Données métier identiques (issues du même modèle : id, client, statut, total, dates, etc.). Différence : la page web renvoie du HTML (présentation Twig, mise en page, formulaires) ; l’API renvoie du JSON brut (données seulement), adapté à un client logiciel.
 
 **Commit** : `feat(api): GET /api/v1/commandes`
 
