@@ -8,6 +8,7 @@
  * @var \App\Utils\Config $config
  */
 
+use App\Api\Reponse;
 use App\Controller\AuditLogController;
 use App\Controller\AuthController;
 use App\Controller\ClientController;
@@ -23,6 +24,19 @@ use App\Middleware\RoleMiddleware;
 use App\Middleware\SecurityHeadersMiddleware;
 use flight\net\Router;
 use App\Utils\DatabaseFactory;
+
+// 404 JSON pour l'API, HTML pour le reste du site.
+$app->map('notFound', function () use ($app): void {
+    $url = (string) $app->request()->url;
+    if (str_starts_with($url, '/api')) {
+        Reponse::erreur($app, 'Route introuvable', 404);
+        return;
+    }
+
+    $app->response()->clear();
+    $app->response()->status(404);
+    $app->render('errors/404');
+});
 
 /** @var \flight\Session $session */
 $router->group('', function (Router $router) use ($config, $app, $session) {

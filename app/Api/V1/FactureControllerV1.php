@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Api\V1;
 
+use App\Api\Reponse;
 use App\Model\Facture;
 use flight\database\SimplePdo;
 use flight\Engine;
@@ -26,7 +27,7 @@ class FactureControllerV1
         $factures = $total > 0 ? $modele->getFacturesAvecTotal($total, 0, null) : [];
 
         $liste = array_map([$this, 'toArray'], $factures);
-        $this->app->json($liste);
+        Reponse::ok($this->app, $liste);
     }
 
     public function lire(string $id): void
@@ -36,11 +37,11 @@ class FactureControllerV1
         $facture = $modele->getFactureAvecTotalById($factureId);
 
         if ($facture === null) {
-            $this->app->json(['erreur' => 'Facture introuvable'], 404);
+            Reponse::erreur($this->app, 'Facture introuvable', 404);
             return;
         }
 
-        $this->app->json($this->toArray($facture));
+        Reponse::ok($this->app, $this->toArray($facture));
     }
 
     /**
